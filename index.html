@@ -665,7 +665,7 @@ $("a-go").onclick=async()=>{
       else if(!d.city&&!$("a-city").value){needCity=true;setMode();msg.textContent="Choose your city to continue."}
       else{if(!d.city){const nd={...d,city:$("a-city").value};await ref.set(nd);needCity=false;setUser(u,nd)}else{needCity=false;setUser(u,d)}$("a-pass").value=""}
     }
-  }catch(e){msg.textContent="Error: "+(e.code||e.message||"try again")}
+  }catch(e){msg.textContent="Error: "+(e.code||"")+" "+String(e.message||"try again").slice(0,160)}
   $("a-go").disabled=false};
 function acct(){$("out").hidden=!profile;document.body.classList.toggle("lo",!profile);if(!profile&&view!=="all")setView("all")}
 $("out").onclick=()=>{profile=null;uid=null;try{localStorage.removeItem("sess")}catch(e){}$("m1").classList.remove("on");$("m2").classList.remove("on");$("m5").classList.remove("on");$("a-pass").value="";setMode("in");acct()};
