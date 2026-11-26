@@ -150,7 +150,7 @@ select:disabled{opacity:.55}
   <button type="button" class="vbf on" id="f-vb" aria-pressed="true"><span class="vbi"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="geometricPrecision"><path fill="#fff" d="M6.6 2.4c.7-.2 1.4.1 1.8.7l2 3.1c.4.6.3 1.4-.2 1.9l-1.4 1.4c1.2 2.4 3.1 4.3 5.6 5.6l1.4-1.4c.5-.5 1.3-.6 1.9-.2l3.1 2c.6.4.9 1.1.7 1.8l-.5 1.9c-.3 1.1-1.3 1.8-2.4 1.8C10.1 21 3 13.9 3 5.4c0-1.1.7-2.1 1.8-2.4z"/><path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" d="M14 3.5a6.5 6.5 0 0 1 6.5 6.5M14 7a3 3 0 0 1 3 3"/></svg></span><span class="vbt">Viber</span><span class="sw"></span></button>
   <textarea id="f-desc" rows="3" placeholder="Description" style="margin-bottom:8px"></textarea>
   <label class="btn ghost pick" for="f-img"><span data-ic="plus"></span><span id="pickt">Add photos</span></label><input id="f-img" class="vh" type="file" accept="image/*" multiple><div id="prev"></div>
-  <div class="note" id="imgnote">Up to 5 photos.</div>
+  <div class="note" id="imgnote">Up to 15 photos.</div>
   <div class="row" style="margin-top:12px"><button class="btn ghost" id="reset">Reset fields</button><button class="btn" id="save">Publish</button></div>
   <div class="note" id="msg"></div>
 </div></div>
@@ -190,6 +190,7 @@ select:disabled{opacity:.55}
 const SB_URL="https://ztjesocwvhkypjuvhfrn.supabase.co",SB_KEY="sb_publishable_X_0y3AH2HHn6NYBS4vgwMQ_ISz-9OI-";
 window.claude={use:async n=>{
  if(n==="user")return{isOwner:async()=>false};
+ if(n==="assets"){if(!(SB_URL&&SB_KEY))return null;const U=SB_URL.replace(/\/$/,"").replace(/\/rest\/v1$/,"");return{upload:async(b)=>{const x=((b.name||"").split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,5)||"jpg",nm=Date.now().toString(36)+Math.random().toString(36).slice(2,10)+"."+x,H={apikey:SB_KEY,"Content-Type":b.type||"image/jpeg"};if(!SB_KEY.startsWith("sb_"))H.Authorization="Bearer "+SB_KEY;const r=await fetch(U+"/storage/v1/object/photos/"+nm,{method:"POST",headers:H,body:b});if(!r.ok)throw{code:r.status,message:await r.text()};return{url:U+"/storage/v1/object/public/photos/"+nm}}}}
  if(n!=="db")return null;
  const subs={},fire=c=>(subs[c]||[]).forEach(f=>f());
  if(SB_URL&&SB_KEY){
@@ -226,7 +227,7 @@ const D={"hp":["KS","л.с.","KF"],"Power (kW)":["Snaga (kW)","Мощность 
 "Model (e.g. Golf 7)":["Model (npr. Golf 7)","Модель (напр. Golf 7)","Modeli (p.sh. Golf 7)"],"Year":["Godište","Год","Viti"],"Price €":["Cijena €","Цена €","Çmimi €"],
 "Mileage (km)":["Kilometraža (km)","Пробег (км)","Kilometrazhi (km)"],"Manual":["Manuelni","Механика","Manual"],"Automatic":["Automatik","Автомат","Automatik"],
 "Phone / Viber":["Telefon / Viber","Телефон / Viber","Telefon / Viber"],"Description":["Opis","Описание","Përshkrimi"],"Add photos":["Dodaj slike","Добавить фото","Shto foto"],"photos":["slike","фото","foto"],
-"Up to 5 photos.":["Do 5 slika.","До 5 фото.","Deri në 5 foto."],"Cancel":["Otkaži","Отмена","Anulo"],"Publish":["Objavi oglas","Опубликовать","Publiko"],
+"Up to 15 photos.":["Do 15 slika.","До 15 фото.","Deri në 15 foto."],"Cancel":["Otkaži","Отмена","Anulo"],"Publish":["Objavi oglas","Опубликовать","Publiko"],
 "Create your account":["Napravi nalog","Создайте аккаунт","Krijo llogarinë"],"Create account":["Napravi nalog","Создать аккаунт","Krijo llogarinë"],"Your name":["Tvoje ime","Ваше имя","Emri yt"],
 "Create a seller account to post cars. Your name and phone are shown on your listings.":["Napravi prodavački nalog da bi objavljivao aute. Ime i telefon se prikazuju na oglasima.","Создайте аккаунт продавца, чтобы публиковать авто. Имя и телефон показываются в объявлениях.","Krijo një llogari shitësi për të postuar makina. Emri dhe telefoni shfaqen te njoftimet."],
 "Delete":["Obriši","Удалить","Fshi"],"Close":["Zatvori","Закрыть","Mbyll"],"Tap again to confirm":["Dodirni ponovo za potvrdu","Нажмите ещё раз","Prek sërish për të konfirmuar"],"Seller:":["Prodavac:","Продавец:","Shitësi:"],"Show more":["Prikaži više","Показать больше","Shfaq më shumë"],"Show less":["Prikaži manje","Свернуть","Shfaq më pak"],"Body type":["Karoserija","Кузов","Karroceria"],"Sedan":["Limuzina","Седан","Sedan"],"Coupe":["Kupe","Купе","Kupe"],"Estate":["Karavan","Универсал","Karavan"],"Convertible":["Kabriolet","Кабриолет","Kabriolet"],"Van":["Van","Фургон","Furgon"],"No trade-in":["Bez kompenzacije","Без обмена","Pa shkëmbim"],"Registration":["Registracija","Регистрация","Regjistrimi"],"Registered":["Registrovan","Зарегистрирован","I regjistruar"],"Unregistered":["Neregistrovan","Не зарегистрирован","I paregjistruar"],"Registered until":["Registrovan do","Регистрация до","I regjistruar deri"],"Expired":["Istekla","Истекла","Ka skaduar"],"Ownership":["Vlasništvo","Владение","Pronësia"],"In buyer's name":["Na ime kupca","На имя покупателя","Në emër të blerësit"],"Transfer":["Prevod","Переоформление","Transferim"],"Transfer required":["Ide prevod","Требуется переоформление","Kërkohet transferim"],"registration date":["datum registracije","дату регистрации","datën e regjistrimit"],"Price":["Cijena","Цена","Çmimi"],"Fuel":["Gorivo","Топливо","Karburanti"],"Transmission":["Mjenjač","Коробка передач","Transmisioni"],"Semi-automatic":["Poluautomatik","Робот","Gjysmë-automatik"],"Engine size":["Kubikaža","Объём двигателя","Kubikazhi"],"fuel":["gorivo","топливо","karburantin"],"transmission":["mjenjač","коробку передач","transmisionin"],"Make":["Marka","Марка","Marka"],"Model":["Model","Модель","Modeli"],"Popular":["Popularne","Популярные","Të njohura"],"All makes":["Ostale marke","Другие марки","Markat e tjera"],"Popular models":["Popularni modeli","Популярные модели","Modelet e njohura"],"All models":["Ostali modeli","Другие модели","Modelet e tjera"],"Other":["Ostalo","Другое","Tjetër"],"No":["Ne","Нет","Jo"],"Yes":["Da","Да","Po"],"Trade-in":["Kompenzacija","Обмен","Shkëmbim"],"Trade-in OK":["Kompenzacija: Da","Обмен возможен","Shkëmbim: Po"]};
@@ -522,15 +523,15 @@ $("save").onclick=async()=>{
   $("save").disabled=true;$("msg").style.cssText="";$("msg").textContent="Publishing…";
   try{
     const imgs=[];
-    const files=[...$("f-img").files].slice(0,5);
+    const files=[...$("f-img").files].slice(0,15);
     let warn="";
     for(let i=0;i<files.length;i++){
       $("msg").textContent="Uploading photo "+(i+1)+" of "+files.length+"…";
       let blob;
-      try{blob=await shrink(files[i],1280,0.8)}catch(e){warn="Could not read photo "+(i+1)+" (unsupported format).";continue}
+      try{blob=files[i]}catch(e){warn="Could not read photo "+(i+1)+" (unsupported format).";continue}
       try{
         if(!assets)throw new Error("no assets");
-        const r=await assets.upload(blob,{type:"image/jpeg"});imgs.push(r.url);
+        const r=await assets.upload(blob,{type:blob.type||"image/jpeg"});imgs.push(r.url);
       }catch(e){
         try{
           if(imgs.filter(u=>u.startsWith("data:")).length>=2)throw new Error("too many");
@@ -669,7 +670,7 @@ $("a-go").onclick=async()=>{
   $("a-go").disabled=false};
 function acct(){$("out").hidden=!profile;document.body.classList.toggle("lo",!profile);if(!profile&&view!=="all")setView("all")}
 $("out").onclick=()=>{profile=null;uid=null;try{localStorage.removeItem("sess")}catch(e){}$("m1").classList.remove("on");$("m2").classList.remove("on");$("m5").classList.remove("on");$("a-pass").value="";setMode("in");acct()};
-function pick(){const fs=[...$("f-img").files].slice(0,5);$("pickt").textContent=fs.length?fs.length+" "+t("photos"):t("Add photos");$("prev").innerHTML="";fs.forEach(f=>{const i=document.createElement("img");i.src=URL.createObjectURL(f);$("prev").appendChild(i)})}
+function pick(){const fs=[...$("f-img").files].slice(0,15);$("pickt").textContent=fs.length?fs.length+" "+t("photos"):t("Add photos");$("prev").innerHTML="";fs.forEach(f=>{const i=document.createElement("img");i.src=URL.createObjectURL(f);$("prev").appendChild(i)})}
 $("f-img").onchange=pick;
 function shrink(file,max,q){return new Promise((res,rej)=>{
   const url=URL.createObjectURL(file),im=new Image();
@@ -685,7 +686,7 @@ function shrink(file,max,q){return new Promise((res,rej)=>{
     db=await claude.use("db");assets=await claude.use("assets");
     try{isAdmin=user?!!(await user.isOwner()):false}catch(e){}
     try{const su=localStorage.getItem("sess");if(su){const ps=await db.collection("accounts").doc(su).get();if(ps.exists)setUser(su,ps.data())}}catch(e){}
-    $("imgnote").textContent=assets?"Up to 5 photos.":"Photo upload is not enabled for this account, so up to 2 small photos are saved in compact form.";acct();applyLang();
+    $("imgnote").textContent=assets?"Up to 15 photos.":"Photo upload is not enabled for this account, so up to 2 small photos are saved in compact form.";acct();applyLang();
     if(!db)return;
     db.collection("cars").onSnapshot(s=>{cars=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
     db.collection("saves").onSnapshot(s=>{saveDocs=s.docs.map(d=>d.data());render();if($("m1").classList.contains("on")){const b=document.querySelector("#detail .sb");const x=b&&cars.find(c=>c.id===b.dataset.sv);if(x)b.outerHTML=sb(x,22)}},()=>{});
