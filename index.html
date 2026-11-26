@@ -193,7 +193,7 @@ window.claude={use:async n=>{
  if(n!=="db")return null;
  const subs={},fire=c=>(subs[c]||[]).forEach(f=>f());
  if(SB_URL&&SB_KEY){
-  const H={apikey:SB_KEY,"Content-Type":"application/json"};if(!SB_KEY.startsWith("sb_"))H.Authorization="Bearer "+SB_KEY,B=SB_URL.replace(/\/$/,"")+"/rest/v1/docs",q=encodeURIComponent;
+  const H={apikey:SB_KEY,"Content-Type":"application/json"};if(!SB_KEY.startsWith("sb_"))H.Authorization="Bearer "+SB_KEY;const B=SB_URL.replace(/\/$/,"").replace(/\/rest\/v1$/,"")+"/rest/v1/docs",q=encodeURIComponent;
   const rq=async(u,o)=>{const r=await fetch(u,{headers:H,...o});if(!r.ok)throw{code:r.status,message:await r.text()};return r.status===204?null:r.json().catch(()=>null)};
   const list=async c=>(await rq(B+"?col=eq."+q(c)+"&select=id,data"))||[];
   return{collection:c=>({
