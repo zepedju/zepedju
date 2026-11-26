@@ -1,0 +1,802 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>AutoPlac</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f5f7;--card:#fff;--tx:#14161a;--mu:#6b7280;--ac:#e63946;--bd:#e3e5e8;--in:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#181b21;--tx:#eceef2;--mu:#98a0ae;--ac:#ff5a67;--bd:#2a2e36;--in:#20242c}}
+:root[data-theme="dark"]{--bg:#0f1115;--card:#181b21;--tx:#eceef2;--mu:#98a0ae;--ac:#ff5a67;--bd:#2a2e36;--in:#20242c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;padding:10px 14px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+.logo{font-weight:800;font-size:19px;flex:1}.logo b{color:var(--ac)}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:600}
+.ghost{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+main{max-width:1000px;margin:0 auto;padding:12px 16px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.filters .wide{grid-column:1/-1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;cursor:pointer}
+.ph{aspect-ratio:4/3;background:var(--bd) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:40px}
+.cb{padding:10px 12px}.t{font-weight:700}.p{color:var(--ac);font-weight:800;font-size:18px;margin:2px 0}.m{color:var(--mu);font-size:13px}
+.empty{text-align:center;color:var(--mu);padding:40px 10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.car{position:relative;overflow:hidden;border-radius:10px;touch-action:pan-y;user-select:none;-webkit-user-select:none;aspect-ratio:4/3;margin-bottom:10px;background:var(--bd)}
+.trk{display:flex;position:relative;left:-100%;width:100%;height:100%}
+.sl{flex:0 0 100%;height:100%;overflow:hidden}
+.sl img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 2px rgba(0,0,0,.5)}.dots i.on{background:#fff}
+.dots.fade{opacity:0;transition:opacity .25s}.dots.fade.show{opacity:1}
+.lb{position:fixed;inset:0;background:#000;z-index:40;display:none}.lb.on{display:block}
+.lb .car{aspect-ratio:auto;height:100%;border-radius:0;margin:0;background:#000}.lb .sl img{object-fit:contain}
+.lbx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:2;background:rgba(0,0,0,.55);border:0;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.lbx .ic{color:#fff}
+.lbn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 20px);left:14px;z-index:2;color:#fff;font-weight:600;text-shadow:0 0 4px #000}
+.btn.call{width:100%}
+.card .car{margin:0;border-radius:0}
+.sheet{overscroll-behavior:contain}
+.lb .car{touch-action:none}
+.note{font-size:12px;color:var(--mu)}
+#m6{align-items:center}#m6 .sheet{border-radius:18px;margin:14px;border:1px solid var(--bd)}.pkd{white-space:pre-wrap;word-break:break-word;margin-top:12px;line-height:1.45}.card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+a.call{display:flex;text-decoration:none}
+:root{--ic:#000}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ic:#fff}}
+:root[data-theme="dark"]{--ic:#fff}
+.ic{flex:none;display:block}
+.ghost .ic,.mi .ic,.ph .ic,.lg .ic{color:var(--ic)}
+.logo{display:flex;align-items:center;gap:8px}
+.lg{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;border:2px solid var(--ic)}
+.mi{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0}
+.mi span{display:inline-flex;align-items:center;gap:4px}
+.ph .ic{opacity:.55}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+label.pick{cursor:pointer;width:100%}
+#prev{display:flex;gap:6px;overflow-x:auto;margin:6px 0}#prev img{height:60px;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.lang{border:1.5px solid var(--bd);border-radius:8px;background:none;color:var(--tx);font:700 13px/1 system-ui,sans-serif;letter-spacing:.5px;padding:0 8px;height:30px;flex:none}
+.btn[hidden]{display:none}
+.hb{display:inline-flex;align-items:center;gap:5px;background:transparent;border:0;padding:4px 2px;color:var(--tx);font-weight:600}
+.sb{display:inline-flex;align-items:center;gap:5px;background:transparent;border:0;padding:4px 0;margin-left:auto;color:var(--tx);font-weight:600}
+.sb .ic{color:var(--ic)}.sb.on .ic{fill:var(--ac);stroke:var(--ac);color:var(--ac)}
+.hb .ic{color:var(--ic)}.hb.on .ic{fill:var(--ac);stroke:var(--ac);color:var(--ac)}.hrow{margin-top:4px;display:flex;align-items:center;justify-content:flex-end;gap:14px}
+body.mc .filters{display:none}
+#mine.on{background:var(--ac);border-color:var(--ac)}.pt{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:10px;padding:10px;background:var(--in);cursor:pointer}.pt input{width:auto;margin:0;accent-color:var(--ac)}
+.pl{font-size:12px;font-weight:600;color:var(--mu);margin-left:6px}
+#m5 .btn{width:100%;margin-bottom:8px;justify-content:flex-start}#mine.on .ic{color:#fff}
+#m3{align-items:center}
+#m3 .sheet{border-radius:18px;margin:14px;border:1px solid var(--bd)}
+body.lo #mine{display:none}
+#login{display:none}body.lo #login{display:inline-flex}
+@media (max-width:440px){header{gap:6px;padding:10px}.btn{padding:8px 10px;font-size:14px}.logo{font-size:17px}.lg{width:30px;height:30px}}
+@media (max-width:380px){.logo{font-size:15px;gap:6px;min-width:0}.logo span:last-child{white-space:nowrap}}
+.btn.tg{padding:6px 12px;font-size:13px;border-radius:8px;border:1px solid var(--ac)}.btn.tg.ghost{border-color:var(--bd)}
+.mi .vbadge{display:inline-flex;align-items:center;gap:5px;background:#7360f2;color:#fff;font-weight:700;font-size:12.5px;line-height:1;padding:5px 9px 5px 7px;border-radius:999px;-webkit-font-smoothing:antialiased}
+.vbadge svg{display:block;flex:none}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--bd);margin:-6px auto 12px}
+.dh{display:flex;align-items:flex-start;gap:12px}.dh h2{flex:1;min-width:0}.dh .sb{margin:3px 0 0;flex:none}
+.pr{display:flex;align-items:center;gap:14px}.pr .p{flex:1;min-width:0}.pr .sb,.pr .ib{margin:0;flex:none}
+.fs{margin-bottom:10px}.fl{font-size:11.5px;font-weight:700;color:var(--mu);margin:0 2px 5px;text-transform:uppercase;letter-spacing:.5px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:var(--in);border:1px solid var(--bd);border-radius:11px}
+.seg button{border:0;background:none;color:var(--tx);border-radius:8px;padding:8px 6px;font-weight:600;font-size:14px;transition:background .15s,color .15s}
+.seg button.on{background:var(--ac);color:#fff}
+select:disabled{opacity:.55}
+#m2 select:invalid{color:var(--mu)}#m2 select option,#m2 select optgroup{color:var(--tx)}
+.vbf{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px 7px 7px;margin-bottom:10px;background:var(--in);border:1px solid var(--bd);border-radius:11px;color:var(--tx);font-weight:600;font-size:15px;text-align:left}
+.vbi{width:32px;height:32px;border-radius:9px;background:#7360f2;display:flex;align-items:center;justify-content:center;flex:none;transition:opacity .2s}.vbi svg{display:block}
+.vbf:not(.on) .vbi{opacity:.45}.vbt{flex:1}
+.sw{position:relative;width:44px;height:26px;border-radius:13px;background:var(--bd);flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.vbf.on .sw{background:#7360f2}.vbf.on .sw::after{transform:translateX(18px)}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.it{display:flex;gap:9px;align-items:flex-start;padding:10px 11px;border:1px solid var(--bd);border-radius:12px;background:var(--in)}
+.it .ic{color:var(--ic);margin-top:2px}.it small{display:block;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.4px}
+.it b{display:block;font-size:14px;margin-top:2px;line-height:1.25}
+.it.ok{border-color:rgba(22,163,74,.35)}.it.ok .ic,.it.ok b{color:#16a34a}.it.bad .ic,.it.bad b{color:var(--ac)}
+.desc{white-space:pre-line;margin:10px 0 2px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}.desc.open{display:block;-webkit-line-clamp:unset;line-clamp:none}
+.more{background:none;border:0;padding:2px 0 10px;color:var(--ac);font-weight:600}
+.ib{background:none;border:0;padding:4px 0;margin-top:3px;flex:none;color:var(--ic)}.ib .ic{color:var(--ic)}.ib.arm .ic{color:var(--ac)}
+</style>
+<header>
+  <div class="logo" id="home" role="link" tabindex="0" aria-label="Home" style="cursor:pointer"><span class="lg" data-ic="car" data-s="22"></span><span>Auto<b>Plac</b></span></div>
+  <button class="lang" id="lang" aria-label="Language"></button>
+  <button class="btn ghost" id="mine" aria-label="My cars" title="My cars"><span data-ic="car"></span><span id="minet" class="vh">My cars</span></button>
+  <button class="btn" id="post" aria-label="Post" title="Post"><span data-ic="plus"></span></button>
+  <button class="btn ghost" id="login" aria-label="Log in" title="Log in"><span data-ic="user"></span></button>
+  <button class="btn ghost" id="out" hidden aria-label="Log out" title="Log out"><span data-ic="out"></span></button>
+</header>
+<main>
+  <div class="filters">
+    <input class="wide" id="q" placeholder="Search make or model…">
+    <select id="fuel"><option value="">Any fuel</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option><option>LPG</option></select>
+    <select id="city"><option value="">Any city</option></select>
+    <input id="maxp" type="number" inputmode="numeric" placeholder="Max price €">
+    <select id="sort"><option value="new">Newest</option><option value="pa">Price ↑</option><option value="pd">Price ↓</option><option value="ya">Year ↓</option></select>
+  </div>
+  <h2 id="mytitle" hidden style="margin:4px 2px 12px"></h2>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>No cars found yet. Be the first to post one!</div>
+</main>
+
+<div class="modal" id="m1"><div class="sheet" id="detail"></div></div>
+
+<div class="modal" id="m2"><div class="sheet">
+  <div class="grab"></div>
+  <h2>Post your car</h2>
+  <div class="row"><div style="position:relative"><input id="f-make" autocomplete="off" autocapitalize="words" maxlength="40"><div id="mk-list" hidden style="position:absolute;left:0;top:100%;margin-top:4px;min-width:100%;width:max-content;max-width:78vw;max-height:240px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.18)"></div></div><div style="position:relative"><input id="f-model" autocomplete="off" autocapitalize="words" maxlength="40" disabled><div id="md-list" hidden style="position:absolute;right:0;top:100%;margin-top:4px;min-width:100%;width:max-content;max-width:78vw;max-height:240px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.18)"></div></div></div>
+  <div class="row" id="f-ow" hidden><input id="f-make-o" placeholder="Make (e.g. VW)"><input id="f-model-o" placeholder="Model (e.g. Golf 7)"></div>
+  <div class="row" id="f-gw" hidden><div style="position:relative"><input id="f-gen" autocomplete="off" maxlength="30" placeholder="Generation"><div id="gn-list" hidden style="position:absolute;left:0;top:100%;margin-top:4px;min-width:100%;width:max-content;max-width:78vw;max-height:240px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.18)"></div></div><div style="position:relative"><input id="f-ver" autocomplete="off" maxlength="30" placeholder="Version"><div id="vr-list" hidden style="position:absolute;left:0;top:100%;margin-top:4px;min-width:100%;width:max-content;max-width:78vw;max-height:240px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.18)"></div></div></div>
+  <div class="row"><select id="f-cc" required><option value="" disabled selected hidden>Volume</option><option>0.6</option><option>0.7</option><option>0.8</option><option>0.9</option><option>1.0</option><option>1.1</option><option>1.2</option><option>1.3</option><option>1.4</option><option>1.5</option><option>1.6</option><option>1.7</option><option>1.8</option><option>1.9</option><option>2.0</option><option>2.2</option><option>2.3</option><option>2.4</option><option>2.5</option><option>2.7</option><option>2.8</option><option>3.0</option><option>3.2</option><option>3.5</option><option>3.6</option><option>3.8</option><option>4.0</option><option>4.2</option><option>4.4</option><option>4.7</option><option>5.0</option><option>5.2</option><option>5.5</option><option>5.7</option><option>6.0</option></select><input id="f-year" type="number" inputmode="numeric" placeholder="Year"></div>
+  <div class="row"><select id="f-fuel" required><option value="" disabled selected hidden>Fuel</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option><option>LPG</option></select>
+    <select id="f-gear" required><option value="" disabled selected hidden>Transmission</option><option>Manual</option><option>Automatic</option><option>Semi-automatic</option></select></div>
+  <div class="row"><select id="f-dr" required><option value="" disabled selected hidden>Drive</option><option value="fwd">Front-wheel drive</option><option value="rwd">Rear-wheel drive</option><option value="awd">4x4</option></select><select id="f-body" required><option value="" disabled selected hidden>Body type</option><option>Hatchback</option><option>Sedan</option><option>Estate</option><option>Coupe</option><option>Convertible</option><option>SUV</option><option>Minivan</option><option>Van</option><option>Pickup</option></select></div>
+  <div class="row"><select id="f-pw"><option value="" disabled selected hidden>Engine power (kW)</option></select><input id="f-km" type="number" inputmode="numeric" placeholder="Mileage (km)"></div>
+  <div class="fs"><div class="fl">Registration</div>
+    <div class="seg" id="f-reg"><button type="button" data-v="1">Registered</button><button type="button" data-v="0">Unregistered</button></div>
+    <div id="f-regw" style="margin-top:8px"><div class="fl">Registered until</div><select id="f-regd"><option value="" disabled selected hidden>Month</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select><div class="note" id="f-regh"></div></div></div>
+  <div class="fs"><div class="fl">Ownership</div>
+    <div class="seg" id="f-own"><button type="button" data-v="buyer">In buyer's name</button><button type="button" data-v="tr">Transfer</button></div></div>
+  <input id="f-price" type="number" inputmode="numeric" placeholder="Price €" style="margin-bottom:10px;font-size:17px;font-weight:700">
+  <div class="fs"><div class="fl">Price</div>
+    <div class="seg" id="f-pt"><button type="button" data-v="neg">Negotiable</button><button type="button" data-v="fix">Fixed price</button></div></div>
+  <div class="fs"><div class="fl">Trade-in</div>
+    <div class="seg" id="f-cmp"><button type="button" data-v="0">No</button><button type="button" data-v="1">Yes</button></div></div>
+  <button type="button" class="vbf on" id="f-vb" aria-pressed="true"><span class="vbi"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="geometricPrecision"><path fill="#fff" d="M6.6 2.4c.7-.2 1.4.1 1.8.7l2 3.1c.4.6.3 1.4-.2 1.9l-1.4 1.4c1.2 2.4 3.1 4.3 5.6 5.6l1.4-1.4c.5-.5 1.3-.6 1.9-.2l3.1 2c.6.4.9 1.1.7 1.8l-.5 1.9c-.3 1.1-1.3 1.8-2.4 1.8C10.1 21 3 13.9 3 5.4c0-1.1.7-2.1 1.8-2.4z"/><path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" d="M14 3.5a6.5 6.5 0 0 1 6.5 6.5M14 7a3 3 0 0 1 3 3"/></svg></span><span class="vbt">Viber</span><span class="sw"></span></button>
+  <textarea id="f-desc" rows="3" placeholder="Description" style="margin-bottom:8px"></textarea>
+  <label class="btn ghost pick" for="f-img"><span data-ic="plus"></span><span id="pickt">Add photos</span></label><input id="f-img" class="vh" type="file" accept="image/*" multiple><div id="prev"></div>
+  <div class="note" id="imgnote">Up to 5 photos.</div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" id="reset">Reset fields</button><button class="btn" id="save">Publish</button></div>
+  <div class="note" id="msg"></div>
+</div></div>
+
+<div class="modal" id="m3"><div class="sheet">
+  <h2 id="a-title">Log in</h2>
+  <div class="row"><button class="btn" id="a-tin">Log in</button><button class="btn ghost" id="a-tup">Sign up</button></div>
+  <input id="a-user" placeholder="Username" autocomplete="username" autocapitalize="none" style="margin-bottom:8px">
+  <input id="a-pass" type="password" placeholder="Password" autocomplete="current-password" style="margin-bottom:8px">
+  <input id="a-phone" type="tel" placeholder="Phone / Viber" style="margin-bottom:8px" hidden>
+  <select id="a-city" style="margin-bottom:8px" hidden><option value="" disabled selected hidden>City</option></select>
+  <button class="btn" id="a-go" style="width:100%">Log in</button>
+  <button class="btn ghost" id="a-x" style="width:100%;margin-top:8px">Close</button>
+  <div class="note" id="a-msg" style="color:var(--ac);font-weight:600;margin-top:8px"></div>
+</div></div>
+
+<div class="modal" id="m5"><div class="sheet">
+  <h2>My cars</h2>
+  <button class="btn" id="v-mine"><span data-ic="car"></span><span>My cars</span></button>
+  <button class="btn ghost" id="v-saved"><span data-ic="bookmark"></span><span>Saved vehicles</span></button>
+  <button class="btn ghost" id="v-x" style="justify-content:center"><span>Close</span></button>
+</div></div>
+
+<div class="modal" id="m6"><div class="sheet" id="pk"></div></div>
+<div class="modal" id="m4"><div class="sheet">
+  <div class="grab"></div>
+  <h2 id="ph-num"></h2>
+  <a class="btn" id="ph-call" style="width:100%;margin-bottom:8px"><span data-ic="phone"></span>Call</a>
+  <a class="btn" id="ph-vb" style="width:100%;margin-bottom:8px;background:#7360f2" hidden><span data-ic="msg"></span>Viber message</a>
+  <button class="btn ghost" id="ph-copy" style="width:100%;margin-bottom:8px">Copy number</button>
+</div></div>
+
+<div class="lb" id="lb"><div class="lbn" id="lbn"></div><button class="lbx" id="lbx" aria-label="Close"><span data-ic="x" data-s="22"></span></button><div id="lbc" style="height:100%"></div></div>
+
+<script>
+/* === PODEŠAVANJE: upiši podatke iz Supabase (Project Settings -> API). Ako ostanu prazni, koristi se localStorage. === */
+const SB_URL="",SB_KEY="";
+window.claude={use:async n=>{
+ if(n==="user")return{isOwner:async()=>false};
+ if(n!=="db")return null;
+ const subs={},fire=c=>(subs[c]||[]).forEach(f=>f());
+ if(SB_URL&&SB_KEY){
+  const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},B=SB_URL.replace(/\/$/,"")+"/rest/v1/docs",q=encodeURIComponent;
+  const rq=async(u,o)=>{const r=await fetch(u,{headers:H,...o});if(!r.ok)throw{code:r.status,message:await r.text()};return r.status===204?null:r.json().catch(()=>null)};
+  const list=async c=>(await rq(B+"?col=eq."+q(c)+"&select=id,data"))||[];
+  return{collection:c=>({
+   doc:id=>({get:async()=>{const r=await rq(B+"?col=eq."+q(c)+"&id=eq."+q(id)+"&select=data");return{exists:!!(r&&r[0]),data:()=>r&&r[0]&&r[0].data}},
+    set:async d=>{await rq(B+"?on_conflict=col,id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({col:c,id,data:d})});fire(c)},
+    delete:async()=>{await rq(B+"?col=eq."+q(c)+"&id=eq."+q(id),{method:"DELETE"});fire(c)}}),
+   onSnapshot:(cb,er)=>{let last="",stop=false;const f=async()=>{if(stop||document.hidden)return;try{const r=await list(c),k=JSON.stringify(r);if(k!==last){last=k;cb({docs:r.map(x=>({id:x.id,data:()=>x.data}))})}}catch(e){er&&er(e)}};
+    (subs[c]=subs[c]||[]).push(f);f();const t=setInterval(f,6000);return()=>{stop=true;clearInterval(t)}}})}}
+ const K="ap_",ld=c=>{try{return JSON.parse(localStorage.getItem(K+c)||"{}")}catch(e){return{}}},sv=(c,o)=>localStorage.setItem(K+c,JSON.stringify(o)),snap=c=>({docs:Object.entries(ld(c)).map(([id,v])=>({id,data:()=>v}))});
+ return{collection:c=>({
+  doc:id=>({get:async()=>{const v=ld(c)[id];return{exists:v!==undefined,data:()=>v}},
+   set:async d=>{const o=ld(c);o[id]=JSON.parse(JSON.stringify(d));try{sv(c,o)}catch(e){throw{code:"storage-full",message:"Storage full"}}fire(c)},
+   delete:async()=>{const o=ld(c);delete o[id];sv(c,o);fire(c)}}),
+  onSnapshot:cb=>{const f=()=>cb(snap(c));(subs[c]=subs[c]||[]).push(f);f();return()=>{subs[c]=subs[c].filter(x=>x!==f)}}})}}};
+</script>
+<script>
+document.body.classList.add("lo");
+const CITIES=["Podgorica","Nikšić","Budva","Bar","Herceg Novi","Kotor","Tivat","Bijelo Polje","Cetinje","Pljevlja","Other"];
+const $=id=>document.getElementById(id);
+const P={shift:'<circle cx="6" cy="5" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="18" cy="5" r="1.6"/><circle cx="6" cy="19" r="1.6"/><circle cx="12" cy="19" r="1.6"/><circle cx="18" cy="19" r="1.6"/><path d="M6 6.6v10.8M12 6.6v10.8M18 6.6v10.8M6 12h12"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',plus:'<path d="M12 5v14M5 12h14"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',gauge:'<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',fuel:'<path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M3 22h12M15 12h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9l-3-3"/><path d="M6 8h6"/>',pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>'};
+const D={"hp":["KS","л.с.","KF"],"Power (kW)":["Snaga (kW)","Мощность (кВт)","Fuqia (kW)"],"Drive":["Pogon","Привод","Ngasja"],"Front-wheel drive":["Prednji pogon","Передний привод","Ngasje e përparme"],"Rear-wheel drive":["Zadnji pogon","Задний привод","Ngasje e pasme"],"4x4":["4x4","4x4","4x4"],"Engine power (kW)":["Snaga motora (kW)","Мощность (кВт)","Fuqia e motorit (kW)"],"None of these":["Nije ni jedna od ovih","Ничего из этого","Asnjëra nga këto"],"Month":["Mjesec","Месяц","Muaji"],"January":["Januar","Январь","Janar"],"February":["Februar","Февраль","Shkurt"],"March":["Mart","Март","Mars"],"April":["April","Апрель","Prill"],"May":["Maj","Май","Maj"],"June":["Jun","Июнь","Qershor"],"July":["Jul","Июль","Korrik"],"August":["Avgust","Август","Gusht"],"September":["Septembar","Сентябрь","Shtator"],"October":["Oktobar","Октябрь","Tetor"],"November":["Novembar","Ноябрь","Nëntor"],"December":["Decembar","Декабрь","Dhjetor"],"Version":["Oznaka / verzija","Версия / обозначение","Shenja / versioni"],"Volume":["Zapremina","Объём","Vëllimi"],"City":["Grad","Город","Qyteti"],"Generation":["Generacija","Поколение","Gjenerata"],"Viber: Yes":["Viber: Da","Viber: Да","Viber: Po"],"Viber: No":["Viber: Ne","Viber: Нет","Viber: Jo"],"Reset fields":["Resetuj polja","Сбросить поля","Rivendos fushat"],"Please add:":["Molimo dodaj:","Пожалуйста, добавьте:","Ju lutem shto:"],"and":["i","и","dhe"],"generation":["generaciju","поколение","gjeneratën"],"make":["marku","марку","markën"],"model":["model","модель","modelin"],"year":["godište","год","vitin"],"price":["cijenu","цену","çmimin"],"mileage":["kilometražu","пробег","kilometrazhin"],"phone number":["broj telefona","номер телефона","numrin e telefonit"],"a valid phone number":["ispravan broj telefona","корректный номер телефона","një numër telefoni të vlefshëm"],"at least one photo":["bar jednu sliku","хотя бы одно фото","të paktën një foto"],"Call":["Pozovi","Позвонить","Telefono"],"Viber message":["Viber poruka","Сообщение в Viber","Mesazh në Viber"],"Copy number":["Kopiraj broj","Скопировать номер","Kopjo numrin"],"Copied":["Kopirano","Скопировано","U kopjua"],"You haven't posted any cars yet.":["Još nisi objavio nijedan auto.","Вы ещё не разместили ни одного авто.","Ende nuk ke postuar asnjë makinë."],"Log in":["Prijava","Войти","Hyr"],"Sign up":["Registracija","Регистрация","Regjistrohu"],"Username":["Korisničko ime","Имя пользователя","Përdoruesi"],"Password":["Lozinka","Пароль","Fjalëkalimi"],"Negotiable":["Po dogovoru","Договорная","Me marrëveshje"],"Fixed price":["Fiksna cijena","Фиксированная цена","Çmim fiks"],
+"Saved vehicles":["Sačuvana vozila","Сохранённые авто","Makinat e ruajtura"],"Save":["Sačuvaj","Сохранить","Ruaj"],"Saved":["Sačuvano","Сохранено","Ruajtur"],"You haven't saved any vehicles yet.":["Još nisi sačuvao nijedno vozilo.","Вы ещё не сохранили ни одного авто.","Ende nuk ke ruajtur asnjë makinë."],
+"My cars":["Moja auta","Мои авто","Makinat e mia"],"All cars":["Sva auta","Все авто","Të gjitha"],"Post":["Objavi","Подать","Posto"],
+"Search make or model…":["Pretraga marke ili modela…","Поиск марки или модели…","Kërko markën ose modelin…"],
+"Any fuel":["Sva goriva","Любое топливо","Çdo karburant"],"Petrol":["Benzin","Бензин","Benzinë"],"Diesel":["Dizel","Дизель","Naftë"],"Hybrid":["Hibrid","Гибрид","Hibrid"],"Electric":["Električni","Электро","Elektrik"],"LPG":["Plin (LPG)","Газ (LPG)","Gaz (LPG)"],
+"Any city":["Svi gradovi","Любой город","Çdo qytet"],"Max price €":["Maks. cijena €","Макс. цена €","Çmimi maks. €"],"Newest":["Najnovije","Новые","Më të rejat"],
+"Price ↑":["Cijena ↑","Цена ↑","Çmimi ↑"],"Price ↓":["Cijena ↓","Цена ↓","Çmimi ↓"],"Year ↓":["Godište ↓","Год ↓","Viti ↓"],
+"No cars found yet. Be the first to post one!":["Još nema oglasa. Budi prvi koji će objaviti!","Пока нет объявлений. Будьте первым!","Ende s’ka makina. Bëhu i pari që poston!"],
+"Post your car":["Objavi svoj auto","Разместить авто","Posto makinën tënde"],"Make (e.g. VW)":["Marka (npr. VW)","Марка (напр. VW)","Marka (p.sh. VW)"],
+"Model (e.g. Golf 7)":["Model (npr. Golf 7)","Модель (напр. Golf 7)","Modeli (p.sh. Golf 7)"],"Year":["Godište","Год","Viti"],"Price €":["Cijena €","Цена €","Çmimi €"],
+"Mileage (km)":["Kilometraža (km)","Пробег (км)","Kilometrazhi (km)"],"Manual":["Manuelni","Механика","Manual"],"Automatic":["Automatik","Автомат","Automatik"],
+"Phone / Viber":["Telefon / Viber","Телефон / Viber","Telefon / Viber"],"Description":["Opis","Описание","Përshkrimi"],"Add photos":["Dodaj slike","Добавить фото","Shto foto"],"photos":["slike","фото","foto"],
+"Up to 5 photos.":["Do 5 slika.","До 5 фото.","Deri në 5 foto."],"Cancel":["Otkaži","Отмена","Anulo"],"Publish":["Objavi oglas","Опубликовать","Publiko"],
+"Create your account":["Napravi nalog","Создайте аккаунт","Krijo llogarinë"],"Create account":["Napravi nalog","Создать аккаунт","Krijo llogarinë"],"Your name":["Tvoje ime","Ваше имя","Emri yt"],
+"Create a seller account to post cars. Your name and phone are shown on your listings.":["Napravi prodavački nalog da bi objavljivao aute. Ime i telefon se prikazuju na oglasima.","Создайте аккаунт продавца, чтобы публиковать авто. Имя и телефон показываются в объявлениях.","Krijo një llogari shitësi për të postuar makina. Emri dhe telefoni shfaqen te njoftimet."],
+"Delete":["Obriši","Удалить","Fshi"],"Close":["Zatvori","Закрыть","Mbyll"],"Tap again to confirm":["Dodirni ponovo za potvrdu","Нажмите ещё раз","Prek sërish për të konfirmuar"],"Seller:":["Prodavac:","Продавец:","Shitësi:"],"Show more":["Prikaži više","Показать больше","Shfaq më shumë"],"Show less":["Prikaži manje","Свернуть","Shfaq më pak"],"Body type":["Karoserija","Кузов","Karroceria"],"Sedan":["Limuzina","Седан","Sedan"],"Coupe":["Kupe","Купе","Kupe"],"Estate":["Karavan","Универсал","Karavan"],"Convertible":["Kabriolet","Кабриолет","Kabriolet"],"Van":["Van","Фургон","Furgon"],"No trade-in":["Bez kompenzacije","Без обмена","Pa shkëmbim"],"Registration":["Registracija","Регистрация","Regjistrimi"],"Registered":["Registrovan","Зарегистрирован","I regjistruar"],"Unregistered":["Neregistrovan","Не зарегистрирован","I paregjistruar"],"Registered until":["Registrovan do","Регистрация до","I regjistruar deri"],"Expired":["Istekla","Истекла","Ka skaduar"],"Ownership":["Vlasništvo","Владение","Pronësia"],"In buyer's name":["Na ime kupca","На имя покупателя","Në emër të blerësit"],"Transfer":["Prevod","Переоформление","Transferim"],"Transfer required":["Ide prevod","Требуется переоформление","Kërkohet transferim"],"registration date":["datum registracije","дату регистрации","datën e regjistrimit"],"Price":["Cijena","Цена","Çmimi"],"Fuel":["Gorivo","Топливо","Karburanti"],"Transmission":["Mjenjač","Коробка передач","Transmisioni"],"Semi-automatic":["Poluautomatik","Робот","Gjysmë-automatik"],"Engine size":["Kubikaža","Объём двигателя","Kubikazhi"],"fuel":["gorivo","топливо","karburantin"],"transmission":["mjenjač","коробку передач","transmisionin"],"Make":["Marka","Марка","Marka"],"Model":["Model","Модель","Modeli"],"Popular":["Popularne","Популярные","Të njohura"],"All makes":["Ostale marke","Другие марки","Markat e tjera"],"Popular models":["Popularni modeli","Популярные модели","Modelet e njohura"],"All models":["Ostali modeli","Другие модели","Modelet e tjera"],"Other":["Ostalo","Другое","Tjetër"],"No":["Ne","Нет","Jo"],"Yes":["Da","Да","Po"],"Trade-in":["Kompenzacija","Обмен","Shkëmbim"],"Trade-in OK":["Kompenzacija: Da","Обмен возможен","Shkëmbim: Po"]};
+const LG=["en","me"];
+const FLAGS={me:"ME",en:"EN"};
+let lang;try{lang=localStorage.getItem("lang")}catch(e){}
+if(!LG.includes(lang))lang="me";
+const t=s=>{const d=D[s],i=LG.indexOf(lang)-1;return d&&i>=0&&d[i]||s};
+function applyLang(){
+  document.documentElement.lang=lang==="me"?"cnr":"en";$("lang").innerHTML=FLAGS[lang];$("lang").title=lang==="me"?"Crnogorski":"English";
+  document.querySelectorAll("option").forEach(o=>{if(!o.hasAttribute("value"))o.setAttribute("value",o.textContent)});
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){if(n.parentElement.closest("#grid,#detail,#minet,#f-vb,#f-make,#f-model,#a-go,#a-title,#ph-copy,script,style"))continue;const s=n.nodeValue.trim();if(!s)continue;if(n.__o===undefined)n.__o=s;if(D[n.__o])n.nodeValue=t(n.__o)}
+  document.querySelectorAll("[placeholder]").forEach(e=>{if(e.__p===undefined)e.__p=e.getAttribute("placeholder");e.setAttribute("placeholder",t(e.__p))});
+  $("minet").textContent=t(view==="saved"?"Saved vehicles":"My cars");
+  setMode();ptUpd();vbUpd();cmUpd();segUpd();fillMake();$("m1").classList.remove("on");render();
+}
+$("lang").onclick=()=>{lang=lang==="me"?"en":"me";try{localStorage.setItem("lang",lang)}catch(x){}applyLang()};
+P.bookmark='<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>';
+P.viber='<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M9.3 8.2c.3 2.9 2.8 5.4 5.7 5.7l1.2-1.2-2-1-.9.7a3.5 3.5 0 0 1-1.9-1.9l.7-.9-1-2z"/>';
+const VB='<path fill="#7360f2" d="M12 1.5c-4.600 0-7.500.700-8.900 2.100C1.700 5 1.300 6.900 1.300 10.300c0 3.300.4 5.500 2 6.900.8.700 1.800 1 2.900 1.100v2.800c0 .6.700.8 1.100.4l2.700-3c.6 0 1.300.1 2 .1 4.600 0 7.500-.7 8.900-2.100 1.400-1.400 1.800-3.300 1.800-6.200s-.4-4.800-1.800-6.200C19.500 2.200 16.600 1.500 12 1.500z"/><path fill="#fff" d="M8.800 5.900c-.4-.1-.8 0-1.100.3l-.6.600c-.6.600-.7 1.400-.4 2.100 1.100 2.500 2.700 4.300 5 5.700.8.500 1.600.4 2.200-.2l.6-.6c.3-.3.400-.7.200-1.100l-.8-1.500c-.2-.4-.6-.5-1-.4l-.9.300c-.3.100-.5 0-.7-.2-.6-.5-1.100-1.100-1.500-1.800-.1-.3-.1-.5.100-.7l.5-.5c.3-.3.300-.6.200-.9z"/><path fill="none" stroke="#fff" stroke-width="1.100" stroke-linecap="round" d="M13.200 5.400a4.600 4.600 0 0 1 4.700 4.700M13.200 7.700a2.300 2.300 0 0 1 2.300 2.300"/>';
+const vi=x=>x.viber?`<span class="vbadge" role="img" aria-label="Viber"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="geometricPrecision"><path fill="#fff" d="M6.6 2.4c.7-.2 1.4.1 1.8.7l2 3.1c.4.6.3 1.4-.2 1.9l-1.4 1.4c1.2 2.4 3.1 4.3 5.6 5.6l1.4-1.4c.5-.5 1.3-.6 1.9-.2l3.1 2c.6.4.9 1.1.7 1.8l-.5 1.9c-.3 1.1-1.3 1.8-2.4 1.8C10.1 21 3 13.9 3 5.4c0-1.1.7-2.1 1.8-2.4z"/><path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" d="M14 3.5a6.5 6.5 0 0 1 6.5 6.5M14 7a3 3 0 0 1 3 3"/></svg>Viber</span>`:"";
+P.msg='<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>';
+P.shield='<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>';
+P.doc='<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>';
+P.engine='<path d="M5 10h2l2-2h6l2 2h2v3h2v-2h1v6h-1v-2h-2v3h-2l-2 2H9l-2-2H5z"/><path d="M3 12v4M9 5h6M12 5v3"/>';
+P.swap='<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>';
+if(!P.search)P.search='<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>';
+const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=ic(e.dataset.ic,+e.dataset.s||18));
+let db=null,assets=null,uid=null,profile=null,savedProfile=null,isAdmin=false,cars=[],saveDocs=[],view="all";
+const isSaved=id=>!!uid&&saveDocs.some(v=>v.car===id&&v.user===uid);
+const sb=(x,s,lbl)=>`<button class="sb${isSaved(x.id)?" on":""}" data-sv="${esc(x.id)}" aria-label="Save">${ic("bookmark",s)}${lbl?`<span>${t(isSaved(x.id)?"Saved":"Save")}</span>`:""}</button>`;
+async function toggleSave(id){
+  if(!uid||!profile){setMode("in");$("m3").classList.add("on");return}
+  if(!db)return;
+  const ref=db.collection("saves").doc(id+"__"+uid);
+  try{if(isSaved(id))await ref.delete();else await ref.set({car:id,user:uid,created:Date.now()})}catch(e){}
+}
+document.addEventListener("click",e=>{const b=e.target.closest(".sb");if(!b)return;e.stopPropagation();toggleSave(b.dataset.sv)},true);
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ACR=new Set(["vw","bmw","gti","tdi","tsi","tfsi","fsi","amg","suv","gt","gtd","cdi","hdi","dci","crdi","cdti","mg","rs","ds","mpv"]);
+const cap=x=>String(x||"").trim().replace(/\s+/g," ").replace(/(^|[\s\-\/(])(\p{L})(\p{L}*)/gu,(m,p,f,r)=>{const w=f+r;return p+(ACR.has(w.toLowerCase())&&w===w.toLowerCase()?w.toUpperCase():f.toUpperCase()+r)});
+let ptv="neg";
+function ptUpd(){$("f-pt").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===ptv))}
+$("f-pt").onclick=e=>{const b=e.target.closest("button");if(b){ptv=b.dataset.v;ptUpd()}};
+let vbv=true;
+function vbUpd(){$("f-vb").classList.toggle("on",vbv);$("f-vb").setAttribute("aria-pressed",vbv)}
+$("f-vb").onclick=()=>{vbv=!vbv;vbUpd()};
+let cmv=false;
+function cmUpd(){$("f-cmp").querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===cmv))}
+$("f-cmp").onclick=e=>{const b=e.target.closest("button");if(b){cmv=b.dataset.v==="1";cmUpd()}};
+const POPM=["Volkswagen","Audi","BMW","Mercedes-Benz","Opel","Škoda","Renault","Peugeot","Ford","Toyota","Fiat","Citroën","Hyundai","Kia","Seat"];
+const OTHM=["Alfa Romeo","BYD","Bentley","Cadillac","Chevrolet","Chrysler","Cupra","DS","Dacia","Daewoo","Dodge","Ferrari","Honda","Infiniti","Isuzu","Iveco","Jaguar","Jeep","Lada","Lamborghini","Lancia","Land Rover","Lexus","MG","Maserati","Mazda","Mini","Mitsubishi","Nissan","Polestar","Porsche","Rover","Saab","Smart","SsangYong","Subaru","Suzuki","Tesla","Volvo","Zastava"];
+const MOD={"Volkswagen":[["Golf","Passat","Polo","Tiguan","Touran","Caddy","Jetta","Touareg"],["Amarok","Arteon","Beetle","Bora","CC","Eos","Fox","ID.3","ID.4","Lupo","Multivan","Phaeton","Scirocco","Sharan","T-Cross","T-Roc","Taigo","Transporter","Up!","Vento"]],
+"Audi":[["A4","A6","A3","Q5","Q7","A5","Q3"],["80","100","A1","A2","A7","A8","Q2","Q8","R8","TT","e-tron"]],
+"BMW":[["3 Series","5 Series","1 Series","7 Series","X5","X3","X1"],["2 Series","4 Series","6 Series","8 Series","M3","M5","X2","X4","X6","X7","Z4","i3","i4","iX"]],
+"Mercedes-Benz":[["C-Class","E-Class","A-Class","B-Class","S-Class","GLC","ML / GLE","Vito","Sprinter"],["190","CLA","CLK","CLS","Citan","EQC","G-Class","GL / GLS","GLA","GLB","SL","SLK","V-Class"]],
+"Opel":[["Astra","Corsa","Insignia","Vectra","Zafira","Meriva","Mokka"],["Adam","Agila","Antara","Combo","Crossland","Frontera","Grandland","Kadett","Movano","Omega","Signum","Tigra","Vivaro"]],
+"Škoda":[["Octavia","Fabia","Superb","Rapid","Kodiaq","Karoq"],["Citigo","Enyaq","Felicia","Kamiq","Roomster","Scala","Yeti"]],
+"Renault":[["Clio","Megane","Scenic","Captur","Kangoo","Laguna"],["Arkana","Austral","Espace","Fluence","Kadjar","Koleos","Master","Modus","Talisman","Thalia","Trafic","Twingo","Zoe"]],
+"Peugeot":[["206","207","208","307","308","3008","508"],["107","108","2008","301","406","407","5008","Boxer","Expert","Partner","RCZ","Rifter"]],
+"Ford":[["Focus","Fiesta","Mondeo","Kuga","C-Max","Transit"],["B-Max","EcoSport","Edge","Escort","Fusion","Galaxy","Ka","Mustang","Puma","Ranger","S-Max","Tourneo"]],
+"Toyota":[["Corolla","Yaris","RAV4","Auris","C-HR","Land Cruiser"],["Avensis","Aygo","Camry","Hilux","Prius","Proace","Supra","Verso"]],
+"Fiat":[["Punto","Panda","500","Tipo","Doblo","Bravo"],["500L","500X","Croma","Ducato","Fiorino","Freemont","Grande Punto","Idea","Linea","Multipla","Qubo","Sedici","Stilo","Uno"]],
+"Citroën":[["C3","C4","C5","Berlingo","C4 Picasso"],["C1","C2","C3 Aircross","C4 Cactus","C5 Aircross","C8","DS3","Jumper","Jumpy","Nemo","Saxo","Xsara"]],
+"Hyundai":[["i30","Tucson","i20","i10","Santa Fe"],["Accent","Atos","Bayon","Elantra","Getz","Ioniq","Kona","Matrix","Sonata","ix20","ix35"]],
+"Kia":[["Sportage","Ceed","Rio","Picanto","Sorento"],["Carens","Cerato","EV6","Niro","Optima","Soul","Stinger","Stonic","Venga","XCeed"]],
+"Seat":[["Leon","Ibiza","Ateca","Altea","Toledo"],["Alhambra","Arona","Cordoba","Exeo","Mii","Tarraco"]],
+"Dacia":[["Duster","Sandero","Logan"],["Dokker","Jogger","Lodgy","Spring"]],
+"Mazda":[["3","6","CX-5"],["2","5","CX-3","CX-30","CX-60","MX-5"]],
+"Nissan":[["Qashqai","Juke","Micra","X-Trail"],["Almera","Leaf","Navara","Note","Pathfinder","Patrol","Primera","Pulsar"]],
+"Volvo":[["XC60","XC90","V40","S60"],["C30","S40","S80","S90","V50","V60","V70","V90","XC40"]],
+"Honda":[["Civic","CR-V","Jazz","Accord"],["HR-V","Insight","ZR-V"]],
+"Suzuki":[["Vitara","Swift","SX4","Jimny"],["Alto","Baleno","Celerio","Grand Vitara","Ignis","S-Cross","Splash"]],
+"Alfa Romeo":[["Giulietta","147","159","Giulia","Stelvio"],["156","166","4C","Brera","GT","MiTo","Tonale"]],
+"Land Rover":[["Range Rover Sport","Range Rover Evoque","Discovery","Defender"],["Discovery Sport","Freelander","Range Rover","Range Rover Velar"]],
+"Jeep":[["Compass","Renegade","Grand Cherokee"],["Avenger","Cherokee","Patriot","Wrangler"]],
+"Mini":[["Cooper","Countryman"],["Cabrio","Clubman","Paceman"]],
+"Mitsubishi":[["Outlander","ASX","Lancer","Pajero"],["Colt","Eclipse Cross","L200","Space Star"]],
+"Porsche":[["Cayenne","Macan","911"],["Boxster","Cayman","Panamera","Taycan"]],
+"Tesla":[["Model 3","Model Y"],["Model S","Model X"]],
+"Lexus":[["RX","NX","IS"],["CT","ES","GS","LS","UX"]],
+"Chevrolet":[["Aveo","Cruze","Spark","Captiva"],["Camaro","Lacetti","Matiz","Orlando","Trax"]],
+"Zastava":[["Yugo","Florida","101"],["128","750"]],
+"Cupra":[["Formentor","Born","Leon"],["Ateca"]],
+"Lada":[["Niva"],["Granta","Kalina","Samara","Vesta"]]};
+const GEN={};
+function G(mk,ms,d){if(mk!=="Volkswagen")return;const a=d.split(";").map(x=>{const[n,r]=x.split(" "),[p,q]=r.split("-"),y=v=>(v>=70?"19":"20")+v;const yr=y(p)+"\u2013"+(q?y(q):"");return n.replace(/^Mk/,"")});ms.split(",").forEach(m=>GEN[mk+"|"+m]=a)}
+G("Volkswagen","Golf","Mk1 74-83;Mk2 83-92;Mk3 91-97;Mk4 97-03;Mk5 03-08;Mk6 08-12;Mk7 12-17;Mk7.5 17-19;Mk8 19-");
+G("Volkswagen","Passat","B2 80-88;B3 88-93;B4 93-96;B5 96-00;B5.5 00-05;B6 05-10;B7 10-14;B8 14-23");
+G("Volkswagen","Polo","Mk2 81-94;6N 94-01;9N 01-09;6R 09-17;AW 17-");
+G("Volkswagen","Tiguan","5N 07-16;AD1 16-24;Mk3 24-");
+G("Volkswagen","Touran","1T 03-15;5T 15-");
+G("Volkswagen","Caddy","9K 95-03;2K 03-20;SB 20-");
+G("Audi","A3","8L 96-03;8P 03-12;8V 12-20;8Y 20-");
+G("Audi","A4","B5 94-01;B6 00-04;B7 04-08;B8 07-15;B9 15-");
+G("Audi","A6","C4 94-97;C5 97-04;C6 04-11;C7 11-18;C8 18-");
+G("Audi","A5","8T 07-16;F5 16-");
+G("Audi","Q5","8R 08-17;FY 17-");
+G("Audi","Q7","4L 05-15;4M 15-");
+G("Audi","Q3","8U 11-18;F3 18-");
+G("Audi","80","B3 86-91;B4 91-95");
+G("Audi","100","C3 82-91;C4 91-94");
+G("BMW","1 Series","E87 04-13;F20 11-19;F40 19-24");
+G("BMW","3 Series","E30 82-94;E36 90-00;E46 98-06;E90 05-13;F30 11-19;G20 18-");
+G("BMW","5 Series","E28 81-88;E34 88-96;E39 95-03;E60 03-10;F10 10-17;G30 17-23;G60 23-");
+G("BMW","7 Series","E32 86-94;E38 94-01;E65 01-08;F01 08-15;G11 15-22;G70 22-");
+G("BMW","X1","E84 09-15;F48 15-22;U11 22-");
+G("BMW","X3","E83 03-10;F25 10-17;G01 17-24");
+G("BMW","X5","E53 99-06;E70 06-13;F15 13-18;G05 18-");
+G("BMW","X6","E71 08-14;F16 14-19;G06 19-");
+G("Mercedes-Benz","C-Class","W202 93-00;W203 00-07;W204 07-14;W205 14-21;W206 21-");
+G("Mercedes-Benz","E-Class","W124 84-95;W210 95-02;W211 02-09;W212 09-16;W213 16-23;W214 23-");
+G("Mercedes-Benz","A-Class","W168 97-04;W169 04-12;W176 12-18;W177 18-");
+G("Mercedes-Benz","B-Class","W245 05-11;W246 11-18;W247 18-");
+G("Mercedes-Benz","S-Class","W126 79-91;W140 91-98;W220 98-05;W221 05-13;W222 13-20;W223 20-");
+G("Mercedes-Benz","ML / GLE","W163 97-05;W164 05-11;W166 11-18;W167 18-");
+G("Mercedes-Benz","GLC","X253 15-22;X254 22-");
+G("Opel","Astra","F 91-98;G 98-04;H 04-10;J 09-15;K 15-21;L 21-");
+G("Opel","Corsa","A 82-93;B 93-00;C 00-06;D 06-14;E 14-19;F 19-");
+G("Opel","Insignia","A 08-17;B 17-22");
+G("Opel","Vectra","A 88-95;B 95-02;C 02-08");
+G("Opel","Zafira","A 99-05;B 05-14;C 11-19");
+G("Opel","Mokka","A 12-19;B 20-");
+G("\u0160koda","Octavia","I 96-10;II 04-13;III 12-20;IV 19-");
+G("\u0160koda","Fabia","I 99-07;II 07-14;III 14-21;IV 21-");
+G("\u0160koda","Superb","I 01-08;II 08-15;III 15-23;IV 23-");
+G("Renault","Clio","1 90-98;2 98-05;3 05-12;4 12-19;5 19-");
+G("Renault","Megane","I 95-02;II 02-08;III 08-16;IV 16-23");
+G("Renault","Scenic","I 96-03;II 03-09;III 09-16;IV 16-22");
+G("Renault","Kangoo","I 97-07;II 07-21;III 21-");
+G("Renault","Laguna","I 93-01;II 01-07;III 07-15");
+G("Renault","Captur","I 13-19;II 19-");
+G("Peugeot","308","T7 07-13;T9 13-21;P5 21-");
+G("Peugeot","3008","I 08-16;II 16-23");
+G("Peugeot","508","I 10-18;II 18-");
+G("Ford","Focus","Mk1 98-04;Mk2 04-11;Mk3 10-18;Mk4 18-");
+G("Ford","Fiesta","Mk4 95-02;Mk5 01-08;Mk6 08-17;Mk7 17-23");
+G("Ford","Mondeo","Mk1 93-96;Mk2 96-00;Mk3 00-07;Mk4 07-14;Mk5 14-22");
+G("Ford","Kuga","Mk1 08-12;Mk2 12-19;Mk3 19-");
+G("Toyota","Corolla","E100 91-99;E110 97-02;E120 01-07;E150 06-13;E170 13-19;E210 18-");
+G("Toyota","Yaris","XP10 99-05;XP90 05-11;XP130 11-20;XP210 20-");
+G("Toyota","RAV4","XA10 94-00;XA20 00-05;XA30 05-12;XA40 12-18;XA50 18-");
+G("Toyota","Auris","E150 06-12;E180 12-18");
+G("Toyota","Avensis","T220 97-03;T250 03-08;T270 08-18");
+G("Fiat","Punto","I 93-99;II 99-10");
+G("Fiat","Panda","I 80-03;II 03-12;III 11-24");
+G("Fiat","Doblo","I 00-10;II 10-22;III 22-");
+G("Citro\u00ebn","C3","I 02-09;II 09-16;III 16-24;IV 24-");
+G("Citro\u00ebn","C4","I 04-10;II 10-18;III 20-");
+G("Citro\u00ebn","C5","I 01-08;II 08-17");
+G("Citro\u00ebn","Berlingo","I 96-08;II 08-18;III 18-");
+G("Hyundai","i30","FD 07-11;GD 11-17;PD 17-23");
+G("Hyundai","Tucson","JM 04-10;LM 10-15;TL 15-20;NX4 20-");
+G("Hyundai","i20","PB 08-14;GB 14-20;BC3 20-");
+G("Hyundai","i10","PA 07-13;IA 13-19;AC3 19-");
+G("Hyundai","Santa Fe","SM 00-06;CM 06-12;DM 12-18;TM 18-23;MX5 23-");
+G("Kia","Sportage","KM 04-10;SL 10-15;QL 15-21;NQ5 21-");
+G("Kia","Ceed","ED 06-12;JD 12-18;CD 18-");
+G("Kia","Rio","JB 05-11;UB 11-17;YB 17-23");
+G("Kia","Picanto","SA 04-11;TA 11-17;JA 17-");
+G("Kia","Sorento","BL 02-09;XM 09-14;UM 14-20;MQ4 20-");
+G("Seat","Leon","1M 99-05;1P 05-12;5F 12-20;KL 20-");
+G("Seat","Ibiza","6K 93-02;6L 02-08;6J 08-17;KJ 17-");
+G("Dacia","Duster","I 10-17;II 17-23;III 24-");
+G("Dacia","Sandero","I 08-12;II 12-20;III 20-");
+G("Dacia","Logan","I 04-12;II 12-20;III 20-");
+G("Mazda","3","BK 03-09;BL 09-13;BM 13-19;BP 19-");
+G("Mazda","6","GG 02-07;GH 07-12;GJ 12-");
+G("Mazda","CX-5","KE 12-17;KF 17-");
+G("Nissan","Qashqai","J10 06-13;J11 13-21;J12 21-");
+G("Nissan","Juke","F15 10-19;F16 19-");
+G("Nissan","Micra","K12 02-10;K13 10-16;K14 16-23");
+G("Nissan","X-Trail","T30 01-07;T31 07-13;T32 13-21;T33 21-");
+G("Volvo","XC60","I 08-17;II 17-");
+G("Volvo","XC90","I 02-14;II 14-");
+G("Volvo","V40","I 95-04;II 12-19");
+G("Volvo","S60","I 00-09;II 10-18;III 18-23");
+G("Honda","Civic","VI 96-00;VII 00-05;VIII 05-11;IX 11-16;X 16-21;XI 21-");
+G("Honda","CR-V","I 95-01;II 01-06;III 06-12;IV 12-18;V 17-22;VI 22-");
+G("Honda","Jazz","I 01-08;II 08-15;III 15-20;IV 20-");
+G("Suzuki","Swift","Mk3 04-10;Mk4 10-17;Mk5 17-");
+G("Suzuki","Jimny","III 98-18;IV 18-");
+G("Land Rover","Discovery","I 89-98;II 98-04;3 04-09;4 09-16;5 16-");
+G("Land Rover","Defender","Classic 83-16;L663 19-");
+G("Mini","Cooper","R50 01-06;R56 06-13;F56 13-24");
+G("Jeep","Grand Cherokee","ZJ 93-98;WJ 99-04;WK 05-10;WK2 10-21;WL 21-");
+G("Jeep","Wrangler","TJ 96-06;JK 06-18;JL 18-");
+G("Porsche","911","964 89-94;993 93-98;996 97-05;997 04-12;991 11-19;992 18-");
+G("Lexus","RX","XU30 03-09;AL10 08-15;AL20 15-22;AL30 22-");
+function genUpd(){const v=$("f-model").value,on=v.includes("|"),was=!$("f-gw").hidden;$("f-gw").hidden=!on;if(on&&!was)$("f-gen").value=v.split("|")[1]||"";if(!on)$("f-gen").value="";$("f-gen").placeholder=t("Generation")}
+function mopts(a,mk){return a.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>'+(GEN[mk+"|"+x]?'<option value="'+esc(x+"|")+'">'+esc(x+" · "+t("Generation")+"…")+'</option>':"")).join("")}
+const opts=a=>a.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+function fillMake(){const s=$("f-make"),cur=s.value;s.innerHTML=`<option value="" disabled hidden>${esc(t("Make"))}</option><optgroup label="${esc(t("Popular"))}">${opts(POPM)}</optgroup><optgroup label="${esc(t("All makes"))}">${opts(OTHM)}</optgroup><option value="__o">${esc(t("Other"))}</option>`;s.value=cur;if(!cur)s.selectedIndex=0;fillModel(true)}
+function fillModel(keep){const s=$("f-model"),cur=keep?s.value:"",mkv=$("f-make").value,m=MOD[mkv];
+  s.innerHTML=`<option value="" disabled hidden>${esc(t("Model"))}</option>`+(m?`<optgroup label="${esc(t("Popular models"))}">${mopts(m[0],mkv)}</optgroup><optgroup label="${esc(t("All models"))}">${mopts(m[1],mkv)}</optgroup>`:"")+(mkv?`<option value="__o">${esc(t("Other"))}</option>`:"");
+  s.value=cur;if(!cur)s.selectedIndex=0;s.disabled=!mkv||mkv==="__o";owUpd()}
+function owUpd(){const om=$("f-make").value==="__o",oo=om||$("f-model").value==="__o";$("f-make-o").hidden=!om;$("f-model-o").hidden=!oo;$("f-ow").hidden=!oo;genUpd();gateUpd()}
+function gateUpd(){let lock=false;const G=["f-make","f-model","f-year","f-km","f-fuel","f-gear","f-cc","f-dr","f-body","f-regd","f-price"],skip=["f-make-o","f-model-o","f-gen","f-ver","reset","save"];document.querySelectorAll("#m2 .sheet input,#m2 .sheet select,#m2 .sheet textarea,#m2 .sheet button").forEach(e=>{if(skip.includes(e.id))return;e.disabled=lock;e.style.opacity=lock?".45":"";if(G.includes(e.id)){const f=e.id==="f-make"?mk():e.id==="f-model"?md():e.id==="f-regd"?(regv!=="1"||e.value):e.value;if(!String(f).trim())lock=true}})}
+$("f-make").onchange=()=>fillModel();$("f-model").onchange=owUpd;$("f-make-o").oninput=$("f-model-o").oninput=gateUpd;
+const mk=()=>($("f-make").value==="__o"?$("f-make-o").value:$("f-make").value).trim();
+const md=()=>($("f-make").value==="__o"||$("f-model").value==="__o"?$("f-model-o").value:$("f-model").value.split("|")[0]).trim();
+let regv="1",ownv="buyer";
+function segUpd(){$("f-reg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===regv));$("f-own").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===ownv));$("f-regw").hidden=regv!=="1";$("f-own").parentElement.style.display=regv==="1"?"none":""}
+$("f-reg").onclick=e=>{const b=e.target.closest("button");if(b){regv=b.dataset.v;segUpd()}};
+$("f-own").onclick=e=>{const b=e.target.closest("button");if(b){ownv=b.dataset.v;segUpd()}};
+const fmtM=s=>{const m=/^(\d{4})-(\d{2})/.exec(s||"");return m?m[2]+"/"+m[1]:""};
+function infoB(x){const has=typeof x.reg==="boolean",ho=!!x.own;if(!has&&!ho)return"";let r="";
+  if(has){const d=fmtM(x.regd),exp=x.reg&&!!d&&x.regd<new Date().toISOString().slice(0,7);
+    r=`<div class="it ${x.reg&&!exp?"ok":"bad"}">${ic("shield",18)}<div><small>${esc(t("Registration"))}</small><b>${esc(!x.reg?t("Unregistered"):exp?t("Expired")+" "+d:d?t("Registered until")+" "+d:t("Registered"))}</b></div></div>`}
+  const o=ho?`<div class="it">${ic("doc",18)}<div><small>${esc(t("Ownership"))}</small><b>${esc(t(x.own==="tr"?"Transfer required":"In buyer's name"))}</b></div></div>`:"";
+  return `<div class="info">${r}${o}</div>`}
+const ptl=x=>x.pt==="fix"?`<span class="pl">${esc(t("Fixed price"))}</span>`:x.pt==="neg"?`<span class="pl">${esc(t("Negotiable"))}</span>`:"";
+const eur=n=>"€"+Number(n||0).toLocaleString("en-US");
+for(const c of CITIES){$("city").add(new Option(c,c));$("a-city").add(new Option(c,c));}
+
+
+
+function render(){
+  const q=$("q").value.trim().toLowerCase(),f=$("fuel").value,c=$("city").value,mp=+$("maxp").value||0;
+  let l=cars.filter(x=>(!q||(x.make+" "+x.model+" "+(x.gen||"")+" "+(x.ver||"")).toLowerCase().includes(q))&&(!f||x.fuel===f)&&(!c||x.city===c)&&(!mp||x.price<=mp)&&(view!=="mine"||x.owner===uid)&&(view!=="saved"||isSaved(x.id)));
+  const s=$("sort").value;
+  l.sort((a,b)=>s==="pa"?a.price-b.price:s==="pd"?b.price-a.price:s==="ya"?b.year-a.year:(b.created||0)-(a.created||0));
+  $("grid").innerHTML=l.map(x=>`<div class="card" data-id="${esc(x.id)}"><div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb"><div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="p">${eur(x.price)}${ptl(x)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
+  l.forEach(x=>{if(x.imgs&&x.imgs.length>1){const el=document.querySelector('.card[data-id="'+CSS.escape(x.id)+'"] .ph');if(el){el.removeAttribute("style");el.className="";carousel(el,x.imgs,{fade:true,onTap:()=>open(x.id)})}}});
+  $("empty").textContent=t(view==="mine"?"You haven't posted any cars yet.":view==="saved"?"You haven't saved any vehicles yet.":"No cars found yet. Be the first to post one!");$("mytitle").hidden=view==="all";$("mytitle").textContent=t(view==="saved"?"Saved vehicles":"My cars");$("empty").hidden=l.length>0;
+}
+$("grid").onclick=e=>{if(e.target.closest(".car"))return;const k=e.target.closest(".card");if(k)open(k.dataset.id)};
+["q","fuel","city","maxp","sort"].forEach(i=>$(i).oninput=render);
+
+function open(id){if(Date.now()<lpBlock)return;
+  const x=cars.find(c=>c.id===id);if(!x)return;
+  const mine=!!uid&&x.owner===uid;
+  $("detail").innerHTML=`${x.imgs&&x.imgs.length?`<div id="gal"></div>`:""}
+  <div class="dh"><h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2>${sb(x,22)}</div><div class="pr"><div class="p">${eur(x.price)}${ptl(x)}</div>${mine?`<button class="ib" id="del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
+  <div class="m mi"><span>${ic("shift",16)}${esc(t(x.gear))}</span>${x.pw?`<span>${ic("engine",16)}${esc(x.pw)} kW (${Math.round(x.pw*1.35962)} ${esc(t("hp"))})</span>`:""}${x.dr?`<span>${ic("drive",16)}${esc(t(DRN[x.dr]||x.dr))}</span>`:""}${x.body?`<span>${ic("car",16)}${esc(t(x.body))}</span>`:""}${typeof x.cmp==="boolean"?`<span>${ic("swap",16)}${esc(t(x.cmp?"Trade-in OK":"No trade-in"))}</span>`:""}<span>${ic("pin",16)}${esc(x.city)}</span>${vi(x)}</div>${infoB(x)}
+  ${x.seller?`<div class="note">${t("Seller:")} ${esc(x.seller)}</div>`:""}${x.desc?`<p class="desc" id="desc">${esc(x.desc)}</p><button class="more" id="more" hidden>${t("Show more")}</button>`:""}
+  ${x.phone?`<button class="btn call" id="callb">${ic("phone",18)}${esc(x.phone)}</button>`:""}
+  <div class="note" id="dmsg" style="color:var(--ac);font-weight:600"></div>`;
+  $("m1").classList.add("on");
+  {const de=$("desc"),mo=$("more");if(de&&de.scrollHeight>de.clientHeight+2){mo.hidden=false;mo.onclick=()=>{const o=de.classList.toggle("open");mo.textContent=t(o?"Show less":"Show more")}}}
+  if(x.imgs&&x.imgs.length)carousel($("gal"),x.imgs,{onTap:k=>openLb(x.imgs,k)});
+  if($("callb"))$("callb").onclick=()=>openPhone(x.phone,x.viber);
+  if(mine){let armed=false;$("del").onclick=async()=>{
+    if(!armed){armed=true;$("del").classList.add("arm");$("dmsg").textContent=t("Tap again to confirm");return}
+    $("del").disabled=true;
+    try{await db.collection("cars").doc(id).delete();saveDocs.filter(v=>v.car===id).forEach(v=>db.collection("saves").doc(id+"__"+v.user).delete().catch(()=>{}));$("m1").classList.remove("on")}
+    catch(e){$("del").disabled=false;armed=false;$("del").classList.remove("arm");$("dmsg").textContent="Could not delete: "+(e.code||e.message||"error")}}}
+}
+$("m1").onclick=e=>{if(e.target===$("m1"))$("m1").classList.remove("on")};
+function setView(v){view=v;document.body.classList.toggle("mc",v!=="all");$("mine").classList.toggle("on",v!=="all");
+  $("mine").querySelector("[data-ic]").innerHTML=ic(v==="saved"?"bookmark":"car");
+  $("minet").textContent=t(v==="saved"?"Saved vehicles":"My cars");window.scrollTo(0,0);render()}
+function setMine(v){setView(v?"mine":"all")}
+function menuState(){[["v-mine","mine"],["v-saved","saved"]].forEach(([i,k])=>$(i).className="btn"+(view===k?"":" ghost"))}
+$("mine").onclick=()=>{menuState();$("m5").classList.add("on")};
+[["v-mine","mine"],["v-saved","saved"]].forEach(([i,k])=>$(i).onclick=()=>{$("m5").classList.remove("on");setView(k)});
+$("v-x").onclick=()=>$("m5").classList.remove("on");
+$("m5").onclick=e=>{if(e.target===$("m5"))$("m5").classList.remove("on")};
+function goHome(){["m1","m2","m3","m5"].forEach(i=>$(i).classList.remove("on"));["q","maxp"].forEach(i=>$(i).value="");["fuel","city"].forEach(i=>$(i).value="");$("sort").value="new";setMine(false)}
+$("home").onclick=goHome;$("home").onkeydown=e=>{if(e.key==="Enter")goHome()};
+
+$("post").onclick=()=>{
+  if(!profile){setMode("in");$("m3").classList.add("on");return}
+  if(!db){$("msg").textContent="Sign in to claude.ai to post a car.";$("m2").classList.add("on");return}
+  $("msg").textContent="";if(!profile){$("m3").classList.add("on");return}
+  if(!profile.city){needCity=true;setMode("in");$("a-msg").textContent="Choose your city to continue.";$("m3").classList.add("on");return}$("m2").classList.add("on");
+};
+$("reset").onclick=()=>{["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="buyer";$("f-regd").value="";segUpd();$("msg").style.cssText="";$("msg").textContent=""};
+let m2dn=null;$("m2").addEventListener("pointerdown",e=>{m2dn=e.target});
+$("m2").onclick=e=>{if(e.target===$("m2")&&m2dn===$("m2"))$("m2").classList.remove("on")};
+(function(){const sh=document.querySelector("#m2 .sheet");let y0=null,dy=0,drag=false;
+  const reset=()=>{if(y0===null)return;y0=null;sh.style.transition="transform .2s";
+    if(drag&&dy>110){sh.style.transform="translateY(100%)";setTimeout(()=>{$("m2").classList.remove("on");sh.style.transition="";sh.style.transform=""},180)}
+    else{sh.style.transform="";setTimeout(()=>{sh.style.transition=""},220)}
+    drag=false};
+  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;drag=false;sh.style.transition="none"},{passive:true});
+  sh.addEventListener("touchmove",e=>{if(y0===null)return;
+    if(!drag&&sh.scrollTop>0){y0=e.touches[0].clientY;return}
+    const d=e.touches[0].clientY-y0;
+    if(!drag){if(d>6)drag=true;else return}
+    dy=Math.max(0,d);e.preventDefault();sh.style.transform="translateY("+dy+"px)"},{passive:false});
+  sh.addEventListener("touchend",reset);sh.addEventListener("touchcancel",reset);
+})();
+$("save").onclick=async()=>{
+  const v=i=>$(i).value.trim();
+  const miss=[];if(!mk())miss.push("make");if(!md())miss.push("model");if(!+v("f-year"))miss.push("year");if(!+v("f-price"))miss.push("price");if(v("f-km")==="")miss.push("mileage");if(!$("f-fuel").value)miss.push("fuel");if(!$("f-gear").value)miss.push("transmission");if(regv==="1"&&!v("f-regd"))miss.push("registration date");if(!$("f-img").files.length)miss.push("at least one photo");
+  if(miss.length){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent=t("Please add:")+" "+(miss.length>1?miss.slice(0,-1).map(k=>t(k)).join(", ")+" "+t("and")+" "+t(miss[miss.length-1]):t(miss[0]))+".";$("msg").scrollIntoView({block:"nearest"});return}
+  if(!db){$("msg").textContent="Sign in to claude.ai to post a car.";return}
+  if(!$("f-img").files.length){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent="Add at least one photo to publish.";return}
+  $("save").disabled=true;$("msg").style.cssText="";$("msg").textContent="Publishing…";
+  try{
+    const imgs=[];
+    const files=[...$("f-img").files].slice(0,5);
+    let warn="";
+    for(let i=0;i<files.length;i++){
+      $("msg").textContent="Uploading photo "+(i+1)+" of "+files.length+"…";
+      let blob;
+      try{blob=await shrink(files[i],1280,0.8)}catch(e){warn="Could not read photo "+(i+1)+" (unsupported format).";continue}
+      try{
+        if(!assets)throw new Error("no assets");
+        const r=await assets.upload(blob,{type:"image/jpeg"});imgs.push(r.url);
+      }catch(e){
+        try{
+          if(imgs.filter(u=>u.startsWith("data:")).length>=2)throw new Error("too many");
+          const small=await shrink(files[i],640,0.55);
+          if(small.size>60000)throw new Error("big");
+          imgs.push(await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(small)}));
+        }catch(e2){warn="Photo "+(i+1)+" failed: "+((e&&(e.code||e.message))||"upload error")}
+      }
+    }
+    if(files.length&&!imgs.length){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent=(warn||"Photo upload failed.")+" Photos were cleared. Please pick different photos.";$("f-img").value="";pick();$("save").disabled=false;$("msg").scrollIntoView({block:"nearest"});return}
+    const id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value,city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,desc:v("f-desc"),imgs,seller:profile?cap(profile.name):"",owner:uid,created:Date.now()});
+    $("m2").classList.remove("on");
+    ["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="buyer";$("f-regd").value="";segUpd();
+  }catch(e){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent="Could not publish: "+(e.code||"")+" "+(e.message||"error");$("msg").scrollIntoView({block:"nearest"})}
+  $("save").disabled=false;
+};
+
+function carousel(el,imgs,o){
+  o=o||{};let i=o.start||0,x0=null,y0=0,dx=0,dy=0,w=0,busy=false,ft=0,started=false,axis=null;
+  const n=imgs.length,ptrs=new Map();
+  let pinching=false,panMode=false,pd0=1,s0=1,z={s:1,tx:0,ty:0},pan0=null,moved=0,lastTap=0,lx=0,ly=0;
+  const at=k=>imgs[((k%n)+n)%n],cur=()=>((i%n)+n)%n;
+  el.classList.add("car");
+  el.innerHTML='<div class="trk"></div>'+(n>1?'<div class="dots'+(o.fade?' fade':'')+'"></div>':"");
+  const trk=el.firstChild,dots=el.querySelector(".dots");
+  const zimg=()=>trk.children[1]&&trk.children[1].firstChild;
+  function applyZ(anim){const im=zimg();if(!im)return;im.style.transition=anim?"transform .2s":"none";im.style.transform=z.s>1?`translate(${z.tx}px,${z.ty}px) scale(${z.s})`:""}
+  function clampZ(){const mx=el.clientWidth*(z.s-1)/2,my=el.clientHeight*(z.s-1)/2;z.tx=Math.max(-mx,Math.min(mx,z.tx));z.ty=Math.max(-my,Math.min(my,z.ty))}
+  function toggleZ(px,py){if(z.s>1){z={s:1,tx:0,ty:0}}else{const r=el.getBoundingClientRect();z.s=2.5;z.tx=-(px-(r.left+r.width/2))*(z.s-1);z.ty=-(py-(r.top+r.height/2))*(z.s-1);clampZ()}applyZ(true)}
+  const dist=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+  function draw(){z={s:1,tx:0,ty:0};trk.style.transition="none";trk.style.transform="translateX(0)";
+    trk.innerHTML=[i-1,i,i+1].map(k=>`<div class="sl"><img src="${esc(at(k))}" alt="" draggable="false"></div>`).join("");
+    if(dots)dots.innerHTML=imgs.map((_,k)=>`<i class="${k===cur()?"on":""}"></i>`).join("");
+    if(o.fade&&dots&&started){dots.classList.add("show");clearTimeout(ft);ft=setTimeout(()=>dots.classList.remove("show"),1000)}started=true;
+    if(o.onChange)o.onChange(cur())}
+  el.addEventListener("pointerdown",e=>{
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    try{el.setPointerCapture(e.pointerId)}catch(_){}
+    if(o.zoom&&ptrs.size===2){pinching=true;panMode=false;x0=null;axis=null;trk.style.transform="translateX(0)";pd0=dist()||1;s0=z.s;return}
+    if(busy||ptrs.size>1||(n<2&&!o.onTap&&!o.onDown&&!o.zoom))return;
+    x0=e.clientX;y0=e.clientY;axis=null;dy=0;dx=0;moved=0;w=el.clientWidth;el.style.transition="none";trk.style.transition="none";
+    if(o.zoom&&z.s>1){panMode=true;pan0={x:e.clientX,y:e.clientY,tx:z.tx,ty:z.ty}}
+  });
+  el.addEventListener("pointermove",e=>{
+    if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinching&&ptrs.size>=2){z.s=Math.max(1,Math.min(4,s0*dist()/pd0));clampZ();applyZ(false);return}
+    if(x0===null)return;
+    dx=e.clientX-x0;const ddy=e.clientY-y0;moved=Math.max(moved,Math.hypot(dx,ddy));
+    if(panMode){z.tx=pan0.tx+(e.clientX-pan0.x);z.ty=pan0.ty+(e.clientY-pan0.y);clampZ();applyZ(false);return}
+    if(o.onDown&&axis===null&&(Math.abs(dx)>8||Math.abs(ddy)>8))axis=Math.abs(ddy)>Math.abs(dx)?"y":"x";
+    if(axis==="y"){dy=Math.max(0,ddy);el.style.transform=`translateY(${dy}px)`;el.style.opacity=1-Math.min(.6,dy/400);return}
+    if(n>1)trk.style.transform=`translateX(${dx}px)`});
+  el.addEventListener("pointerup",e=>{
+    ptrs.delete(e.pointerId);
+    if(pinching){if(ptrs.size<2){pinching=false;panMode=false;x0=null;if(z.s<1.05){z={s:1,tx:0,ty:0};applyZ(true)}}return}
+    if(x0===null)return;
+    const d=dx,px=x0,py=y0;x0=null;
+    if(panMode){panMode=false;if(moved>=6)return}
+    else if(axis==="y"){axis=null;if(dy>110){o.onDown()}else{el.style.transition="transform .2s,opacity .2s";el.style.transform="";el.style.opacity=""}dy=0;return}
+    if(moved<6){trk.style.transform="translateX(0)";
+      if(o.zoom){const now=Date.now();if(now-lastTap<320&&Math.abs(px-lx)<30&&Math.abs(py-ly)<30){lastTap=0;toggleZ(px,py)}else{lastTap=now;lx=px;ly=py}}
+      if(o.onTap)o.onTap(cur());return}
+    if(n>1&&Math.abs(d)>w*0.2){busy=true;const dir=d<0?1:-1;trk.style.transition="transform .25s";trk.style.transform=`translateX(${-dir*w}px)`;setTimeout(()=>{i+=dir;draw();busy=false},260)}
+    else{trk.style.transition="transform .2s";trk.style.transform="translateX(0)"}});
+  el.addEventListener("pointercancel",e=>{
+    ptrs.delete(e.pointerId);if(ptrs.size<2)pinching=false;
+    if(x0===null)return;x0=null;panMode=false;axis=null;trk.style.transition="transform .2s";trk.style.transform="translateX(0)";el.style.transform="";el.style.opacity=""});
+  if(o.zoom)el.addEventListener("wheel",e=>{e.preventDefault();z.s=Math.max(1,Math.min(4,z.s*(e.deltaY<0?1.15:1/1.15)));clampZ();applyZ(false)},{passive:false});
+  draw();
+  return{go:k=>{i=k;draw()},get i(){return cur()}};
+}
+(function(){const sh=$("detail"),m=$("m1");let y0=null,x0=0,dy=0,drag=false;
+  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;drag=false;sh.style.transition="none"},{passive:true});
+  sh.addEventListener("touchmove",e=>{if(y0===null)return;const t=e.touches[0],ddy=t.clientY-y0,ddx=t.clientX-x0;
+    if(!drag){if(sh.scrollTop>0){y0=t.clientY;x0=t.clientX;return}
+      if(ddy>8&&ddy>Math.abs(ddx)*1.5)drag=true;else return}
+    dy=Math.max(0,ddy);sh.style.transform=`translateY(${dy}px)`;e.preventDefault()},{passive:false});
+  const end=()=>{if(y0===null)return;y0=null;if(!drag)return;drag=false;sh.style.transition="transform .2s";
+    if(dy>110){sh.style.transform="translateY(100%)";setTimeout(()=>{m.classList.remove("on");sh.style.transition="none";sh.style.transform=""},200)}else sh.style.transform=""};
+  sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)})();
+let lbCar=null;
+function openLb(imgs,k){
+  const host=document.createElement("div");host.style.height="100%";$("lbc").innerHTML="";$("lbc").appendChild(host);
+  lbCar=carousel(host,imgs,{start:k,zoom:true,onDown:closeLb,onChange:j=>{$("lbn").textContent=imgs.length>1?(j+1)+" / "+imgs.length:""}});
+  $("lb").classList.add("on");
+}
+function closeLb(){$("lb").classList.remove("on");$("lbc").innerHTML="";lbCar=null}
+$("lbx").onclick=closeLb;
+document.addEventListener("keydown",e=>{if(!$("lb").classList.contains("on"))return;if(e.key==="Escape")closeLb();if(lbCar&&e.key==="ArrowLeft")lbCar.go(lbCar.i-1);if(lbCar&&e.key==="ArrowRight")lbCar.go(lbCar.i+1)});
+function vnum(p){let n=String(p).replace(/[^+\d]/g,"");if(n.startsWith("00"))n="+"+n.slice(2);else if(n.startsWith("0"))n="+382"+n.slice(1);else if(!n.startsWith("+"))n="+"+n;return n}
+function openPhone(p,v){$("ph-num").textContent=p;$("ph-call").href="tel:"+p.replace(/[^+\d]/g,"");$("ph-vb").hidden=!v;$("ph-vb").href="viber://chat?number="+encodeURIComponent(vnum(p));$("ph-copy").textContent=t("Copy number");$("m4").classList.add("on")}
+$("m4").onclick=e=>{if(e.target===$("m4"))$("m4").classList.remove("on")};
+$("ph-call").onclick=()=>setTimeout(()=>$("m4").classList.remove("on"),300);
+$("ph-vb").onclick=()=>setTimeout(()=>$("m4").classList.remove("on"),300);
+$("ph-copy").onclick=async()=>{const p=$("ph-num").textContent;let ok=false;
+  try{await navigator.clipboard.writeText(p);ok=true}catch(e){try{const a=document.createElement("textarea");a.value=p;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove()}catch(e2){}}
+  $("ph-copy").textContent=ok?t("Copied"):p;if(ok)setTimeout(()=>$("m4").classList.remove("on"),700)};
+(function(){const sh=document.querySelector("#m4 .sheet"),m=$("m4");let y0=null,dy=0,drag=false;
+  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;drag=false;sh.style.transition="none"},{passive:true});
+  sh.addEventListener("touchmove",e=>{if(y0===null)return;const d=e.touches[0].clientY-y0;
+    if(!drag){if(d>8)drag=true;else return}
+    dy=Math.max(0,d);sh.style.transform="translateY("+dy+"px)";e.preventDefault()},{passive:false});
+  const end=()=>{if(y0===null)return;y0=null;if(!drag)return;drag=false;sh.style.transition="transform .2s";
+    if(dy>80){sh.style.transform="translateY(100%)";setTimeout(()=>{m.classList.remove("on");sh.style.transition="none";sh.style.transform=""},200)}else sh.style.transform=""};
+  sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)})();
+let mode="in",needCity=false;
+$("login").onclick=()=>{setMode("in");$("m3").classList.add("on")};
+$("a-x").onclick=()=>$("m3").classList.remove("on");
+$("m3").onclick=e=>{if(e.target===$("m3"))$("m3").classList.remove("on")};
+function setMode(m){if(m)mode=m;$("a-tin").className="btn"+(mode==="in"?"":" ghost");$("a-tup").className="btn"+(mode==="up"?"":" ghost");$("a-phone").hidden=mode!=="up";$("a-city").hidden=!(mode==="up"||needCity);const l=t(mode==="up"?"Sign up":"Log in");$("a-go").textContent=l;$("a-title").textContent=l;$("a-msg").textContent=""}
+$("a-tin").onclick=()=>setMode("in");$("a-tup").onclick=()=>setMode("up");
+async function hashPw(p,salt){const e=new TextEncoder(),k=await crypto.subtle.importKey("raw",e.encode(p),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:e.encode(salt),iterations:100000,hash:"SHA-256"},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function setUser(name,d){uid=name;profile={name,phone:d.phone||"",city:d.city||""};try{localStorage.setItem("sess",name)}catch(e){}$("m3").classList.remove("on");acct();render()}
+$("a-go").onclick=async()=>{
+  const u=$("a-user").value.trim().toLowerCase(),p=$("a-pass").value,msg=$("a-msg");
+  if(!/^[a-z0-9_.]{3,20}$/.test(u)){msg.textContent="Username: 3-20 letters, numbers, _ or .";return}
+  if(u==="admin"&&p==="admin"&&mode!=="up"){isAdmin=true;const o=$("a-city").options,d={phone:"",city:(o[1]&&o[1].value)||"Admin"};needCity=false;setUser("admin",d);$("a-pass").value="";return}
+  if(p.length<6){msg.textContent="Password must be at least 6 characters.";return}
+  if(!db){msg.textContent="Service unavailable. Open this page while signed in to claude.ai.";return}
+  $("a-go").disabled=true;msg.textContent="";
+  try{
+    const ref=db.collection("accounts").doc(u),s=await ref.get();
+    if(mode==="up"){
+      const ph=$("a-phone").value.trim();
+      if(s.exists)msg.textContent="That username is taken.";
+      else if(ph.length<6)msg.textContent="Enter a valid phone number.";
+      else if(!$("a-city").value)msg.textContent="Choose your city.";
+      else{const salt=crypto.randomUUID(),hash=await hashPw(p,salt),d={salt,hash,phone:ph,city:$("a-city").value,created:Date.now()};await ref.set(d);needCity=false;setUser(u,d);$("a-pass").value=""}
+    }else{
+      const d=s.exists&&s.data();
+      if(!d||(await hashPw(p,d.salt))!==d.hash)msg.textContent="Wrong username or password.";
+      else if(!d.city&&!$("a-city").value){needCity=true;setMode();msg.textContent="Choose your city to continue."}
+      else{if(!d.city){const nd={...d,city:$("a-city").value};await ref.set(nd);needCity=false;setUser(u,nd)}else{needCity=false;setUser(u,d)}$("a-pass").value=""}
+    }
+  }catch(e){msg.textContent="Error: "+(e.code||e.message||"try again")}
+  $("a-go").disabled=false};
+function acct(){$("out").hidden=!profile;document.body.classList.toggle("lo",!profile);if(!profile&&view!=="all")setView("all")}
+$("out").onclick=()=>{profile=null;uid=null;try{localStorage.removeItem("sess")}catch(e){}$("m1").classList.remove("on");$("m2").classList.remove("on");$("m5").classList.remove("on");$("a-pass").value="";setMode("in");acct()};
+function pick(){const fs=[...$("f-img").files].slice(0,5);$("pickt").textContent=fs.length?fs.length+" "+t("photos"):t("Add photos");$("prev").innerHTML="";fs.forEach(f=>{const i=document.createElement("img");i.src=URL.createObjectURL(f);$("prev").appendChild(i)})}
+$("f-img").onchange=pick;
+function shrink(file,max,q){return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const ar=4/3,sw=im.width/im.height>ar?im.height*ar:im.width,sh=sw/ar,sx=(im.width-sw)/2,sy=(im.height-sh)/2,c=document.createElement("canvas");
+    c.width=Math.round(Math.min(max,sw));c.height=Math.round(c.width/ar);
+    c.getContext("2d").drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    c.toBlob(b=>b?res(b):rej(new Error("encode")),"image/jpeg",q)};
+  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("decode"))};im.src=url})}
+(async()=>{
+  applyLang();
+  try{
+    const user=await claude.use("user");
+    db=await claude.use("db");assets=await claude.use("assets");
+    try{isAdmin=user?!!(await user.isOwner()):false}catch(e){}
+    try{const su=localStorage.getItem("sess");if(su){const ps=await db.collection("accounts").doc(su).get();if(ps.exists)setUser(su,ps.data())}}catch(e){}
+    $("imgnote").textContent=assets?"Up to 5 photos.":"Photo upload is not enabled for this account, so up to 2 small photos are saved in compact form.";acct();applyLang();
+    if(!db)return;
+    db.collection("cars").onSnapshot(s=>{cars=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+    db.collection("saves").onSnapshot(s=>{saveDocs=s.docs.map(d=>d.data());render();if($("m1").classList.contains("on")){const b=document.querySelector("#detail .sb");const x=b&&cars.find(c=>c.id===b.dataset.sv);if(x)b.outerHTML=sb(x,22)}},()=>{});
+  }catch(e){}
+})();
+function fillMake(){const m=t("Make");$("f-make").placeholder=m==="Make"?"Manufacturer":m;$("f-model").placeholder=t("Model");$("f-cc").placeholder="";gateM()}
+function fillModel(keep){if(!keep)$("f-model").value="";gateM()}
+function owUpd(){gateM()}
+var gk="";P.drive='<rect x="2" y="6" width="4" height="12" rx="1.5"/><rect x="18" y="6" width="4" height="12" rx="1.5"/><path d="M6 12h12"/><circle cx="12" cy="12" r="2"/>';var DRN={fwd:"Front-wheel drive",rwd:"Rear-wheel drive",awd:"4x4"};
+var VER={"Volkswagen|Golf":["GTI","GTD","R","R-Line","Variant","GTE","Alltrack","Cabrio","R32"],"Volkswagen|Passat":["Variant","R-Line","GT","Alltrack","CC","GTE"],"Volkswagen|Polo":["GTI","R-Line","Cross"],"Audi|A3":["Sportback","S3","RS3","Cabrio"],"Audi|A4":["Avant","S4","Allroad","RS4"],"Audi|A6":["Avant","Allroad","S6","RS6"],"BMW|1 Series":["118","116","120","114","125","130","135","123","M135"],"BMW|3 Series":["320","318","330","325","316","328","335","323","340","M3"],"BMW|5 Series":["520","530","525","523","528","535","518","540","550","M5"],"BMW|7 Series":["730","740","750","725","728","735"],"Mercedes-Benz|C-Class":["C 220","C 200","C 180","C 250","C 300","C 350","C 63 AMG"],"Mercedes-Benz|E-Class":["E 220","E 200","E 250","E 300","E 350","E 400","E 63 AMG"],"Škoda|Octavia":["Combi","RS","Scout"],"Ford|Focus":["Titanium","ST","RS"],"Opel|Astra":["Sports Tourer","GTC","OPC"]};
+var LK={};[...Object.keys(GEN),...Object.keys(VER)].forEach(k=>LK[k.toLowerCase()]=k);
+var ENG={"Volkswagen":["TDI","TSI","GTI","GTD","TFSI","BlueMotion"],"Audi":["TDI","TFSI","quattro","S line","TSI","FSI"],"Seat":["TDI","TSI","FR","Cupra"],"Škoda":["TDI","TSI","RS","TFSI","Greenline"],"BMW":["d","xDrive","i","M Sport"],"Mercedes-Benz":["CDI","d","AMG","BlueTEC","4MATIC"],"Opel":["CDTI","Turbo","OPC","ecoFLEX"],"Ford":["TDCi","EcoBoost","ST","ST-Line"],"Renault":["dCi","TCe","RS","Energy"],"Peugeot":["HDi","BlueHDi","PureTech","THP","GTi"],"Citroën":["HDi","BlueHDi","PureTech","VTi"],"Fiat":["MultiJet","JTD","TwinAir","T-Jet"],"Toyota":["D-4D","Hybrid","VVT-i"],"Hyundai":["CRDi","GDi","T-GDi","N Line"],"Kia":["CRDi","GDi","T-GDi","GT Line"],"Honda":["i-DTEC","i-VTEC","Type R"],"Mazda":["SkyActiv-D","SkyActiv-G","MPS"],"Nissan":["dCi","DIG-T"],"Volvo":["D4","D5","D3","T5","T6","Recharge"],"Dacia":["dCi","TCe","ECO-G"],"Suzuki":["DDiS","Boosterjet"],"Mini":["Cooper","Cooper S","One","JCW"]};
+function vlist(){const mv=mk().toLowerCase(),k=LK[(mk()+"|"+md()).toLowerCase()]||"",c=Object.keys(ENG).find(x=>x.toLowerCase()===mv)||"",a=/^(BMW|Mercedes-Benz)\|/.test(k)?[...(VER[k]||[]),...(ENG[c]||[])]:[...(ENG[c]||[]),...(VER[k]||[])];return a.filter((x,i)=>a.indexOf(x)===i)}
+function gv(x){return(x.gen?" "+x.gen.split(" ")[0]:"")+(x.ver?" "+x.ver:"")}
+function genUpd(){if(!LK)return;const k=LK[(mk()+"|"+md()).toLowerCase()]||"",g=GEN[k]||[],v=vlist(),ck=(mk()+"|"+md()).toLowerCase();if(ck!==gk){gk=ck;$("f-gen").value="";$("f-ver").value=""}$("f-gw").hidden=!(g.length||v.length);$("f-gen").parentElement.style.display=g.length?"":"none";$("f-ver").parentElement.style.display=v.length?"":"none";$("f-gw").style.gridTemplateColumns=g.length&&v.length?"":"1fr";ccUpd()}
+function lstShow(inp,list,head,arr,none,lab){const q=inp.value.trim().toLowerCase(),a=arr.filter(x=>x.toLowerCase().includes(q)),nn=none?'<div class="mki" data-none="1" style="border-top:1px solid var(--bd)">'+esc(t("None of these"))+'</div>':"";list.innerHTML=(a.length?'<div class="mkh">'+esc(head)+'</div>'+a.map(x=>'<div class="mki" data-v="'+esc(x)+'">'+esc(lab?lab(x):x)+'</div>').join(""):"")+nn;list.hidden=!list.innerHTML}
+function lstAttach(id,lid,head,get){const inp=$(id),list=$(lid),show=()=>lstShow(inp,list,t(head),get(),false,id==="f-pw"?(x=>x+" kW \u00b7 "+Math.round(x*1.35962)+" "+t("hp")):null);inp.addEventListener("focus",show);inp.addEventListener("input",show);inp.addEventListener("blur",()=>setTimeout(()=>{list.hidden=true},200));list.addEventListener("mousedown",e=>e.preventDefault());list.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});list.addEventListener("click",e=>{const i=e.target.closest(".mki");if(!i)return;if(i.dataset.none){inp.value="";list.hidden=true;inp.blur();return}inp.value=i.dataset.v;list.hidden=true;if(id==="f-ver")fuelFromTag(i.dataset.v);if(id==="f-pw")pwHint();if(id==="f-gen"&&!$("f-ver").parentElement.style.display)$("f-ver").focus()})}
+lstAttach("f-gen","gn-list","Generation",()=>GEN[LK[(mk()+"|"+md()).toLowerCase()]]||[]);
+lstAttach("f-ver","vr-list","Version",vlist);
+var FUELTAG={Diesel:["tdi","d","cdi","bluetec","cdti","tdci","dci","hdi","bluehdi","multijet","jtd","d-4d","crdi","i-dtec","skyactiv-d","ddis","d3","d4","d5","gtd","greenline","bluemotion"],Petrol:["tsi","tfsi","fsi","gti","r","r32","vti","puretech","thp","tce","ecoboost","dig-t","gdi","t-gdi","i-vtec","skyactiv-g","boosterjet","vvt-i","t-jet","twinair","t5","t6","i","mps","type r","opc","cupra"],Hybrid:["hybrid","gte","recharge"],LPG:["eco-g"]};
+function fuelFromTag(v){v=(v||"").trim().toLowerCase();const f=Object.keys(FUELTAG).find(k=>FUELTAG[k].includes(v));if(f)$("f-fuel").value=f;gateM()}
+$("f-ver").addEventListener("change",()=>fuelFromTag($("f-ver").value));$("f-ver").addEventListener("input",gateM);
+var PWT={Petrol:{"1.0":[44,55,59,66,70,74,81,85,92,96,103,110],"1.1":[44,48,51,55],"1.2":[44,51,55,63,66,77,81,85,96,103,110],"1.3":[51,55,63,74,77,88],"1.4":[55,59,66,70,77,92,96,103,110,118,125],"1.5":[81,85,96,110,125],"1.6":[55,66,74,77,81,85,88,92,96,103,110],"1.8":[66,92,110,118,125,132,140,147],"2.0":[85,92,103,110,125,132,140,147,155,162,169,180],"2.2":[107,118],"2.4":[125],"2.5":[141,150],"2.8":[147],"3.0":[160,170,190,200,225,240,250,265],"3.2":[177,191],"3.5":[200,225]},Diesel:{"1.2":[55,66],"1.3":[51,55,66,70,74,88],"1.4":[51,55,59,66],"1.5":[55,63,66,70,74,81,85,88],"1.6":[66,77,81,85,88,96,100,110],"1.7":[55,74,81,92],"1.8":[66,74,85,96],"1.9":[50,66,74,77,85,96],"2.0":[81,85,100,103,105,110,120,125,130,135,140,147],"2.1":[100,125],"2.2":[110,125,129],"2.4":[96,115,129],"2.5":[85,110,120,150],"3.0":[160,170,180,195,210,225]}};
+var PWTAG={"gti":[110,132,147,155,162,169,180,195,221],"gtd":[125,135,147],"r":[188,195,206,221,235],"r32":[177,184],"s3":[154,195,213,221],"rs3":[250,270,294],"rs4":[309,331],"m5":[294,373,412,441,460]};
+function pwList(){const cc=$("f-cc").value,vv=($("f-ver").value||"").trim().toLowerCase(),pg=($("f-gen").value||"").trim().split(" ")[0];if(PWGEN[vv+"|"+pg])return PWGEN[vv+"|"+pg].map(String);if(PWTAG[vv])return PWTAG[vv].map(String);if(!cc)return[];let f=$("f-fuel").value;if(!f)f=Object.keys(FUELTAG).find(k=>FUELTAG[k].includes(vv))||"";if(f==="Electric")return[];const P=PWT.Petrol[cc]||[],D=PWT.Diesel[cc]||[];let a=f==="Diesel"?D:f?P:[...P,...D];a=a.filter((x,i)=>a.indexOf(x)===i).sort((x,y)=>x-y);return a.map(String)}
+var lpBlock=0;
+function peek(id){const x=cars.find(c=>c.id===id);if(!x)return;$("pk").innerHTML=`<h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)} \u00b7 ${Number(x.km||0).toLocaleString("en-US")} km \u00b7 ${esc(t(x.fuel))}</span></h2><div class="p">${eur(x.price)}${ptl(x)}</div>${x.desc?`<div class="pkd">${esc(x.desc)}</div>`:""}`;$("m6").classList.add("on")}
+(function(){const g=$("grid");let tm=0,sx=0,sy=0;const clr=()=>{clearTimeout(tm);tm=0};g.addEventListener("pointerdown",e=>{if(e.button>0||e.target.closest(".sb"))return;const k=e.target.closest(".card");if(!k)return;sx=e.clientX;sy=e.clientY;clr();tm=setTimeout(()=>{tm=0;lpBlock=Date.now()+700;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}peek(k.dataset.id)},450)},true);g.addEventListener("pointermove",e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)clr();else if(!tm&&$("m6").classList.contains("on")&&e.clientY-sy>45)$("m6").classList.remove("on")},true);["pointerup","pointercancel","pointerleave"].forEach(n=>g.addEventListener(n,()=>{clr();if($("m6").classList.contains("on"))lpBlock=Date.now()+400},true));g.addEventListener("contextmenu",e=>{if(e.target.closest(".card"))e.preventDefault()});$("m6").onclick=e=>{if(e.target===$("m6")&&Date.now()>lpBlock)$("m6").classList.remove("on")};document.addEventListener("keydown",e=>{if(e.key==="Escape")$("m6").classList.remove("on")})})();
+(function(){const m=$("m6"),pk=$("pk"),cl=()=>m.classList.remove("on");let ty=0;m.addEventListener("touchstart",e=>{ty=e.touches[0].clientY},{passive:true});m.addEventListener("touchmove",e=>{const dy=e.touches[0].clientY-ty;if(dy>45&&(!pk.contains(e.target)||pk.scrollTop<=0))cl()},{passive:true});m.addEventListener("wheel",e=>{if(e.deltaY>0&&(!pk.contains(e.target)||pk.scrollTop+pk.clientHeight>=pk.scrollHeight-1))cl()},{passive:true})})();
+var DRMK={"Volkswagen":["fwd","awd"],"Audi":["fwd","awd"],"Seat":["fwd","awd"],"\u0160koda":["fwd","awd"],"BMW":["rwd","awd"],"Mercedes-Benz":["rwd","awd"],"Opel":["fwd"],"Ford":["fwd","awd"],"Renault":["fwd"],"Peugeot":["fwd"],"Citro\u00ebn":["fwd"],"Fiat":["fwd","awd"],"Toyota":["fwd","awd"],"Hyundai":["fwd","awd"],"Kia":["fwd","awd"],"Honda":["fwd","awd"],"Mazda":["fwd","awd"],"Nissan":["fwd","awd"],"Volvo":["fwd","awd"],"Dacia":["fwd","awd"],"Suzuki":["fwd","awd"],"Mini":["fwd","awd"]};
+var DRM={"Volkswagen|Polo":["fwd"],"Volkswagen|Touran":["fwd"],"Audi|A1":["fwd"],"BMW|X1":["fwd","awd"],"BMW|X3":["awd"],"BMW|X5":["awd"],"BMW|M3":["rwd"],"Mercedes-Benz|A-Class":["fwd","awd"],"\u0160koda|Fabia":["fwd"],"\u0160koda|Rapid":["fwd"],"Seat|Ibiza":["fwd"],"Ford|Fiesta":["fwd"],"Ford|Focus":["fwd"],"Ford|Mustang":["rwd"],"Renault|Clio":["fwd"],"Renault|Megane":["fwd"],"Fiat|Punto":["fwd"],"Toyota|Yaris":["fwd"],"Toyota|Corolla":["fwd"],"Toyota|Avensis":["fwd"],"Toyota|Land Cruiser":["awd"],"Honda|Civic":["fwd"],"Mazda|3":["fwd"],"Mazda|6":["fwd"]};
+var DRTAG={"quattro":["awd"],"xdrive":["awd"],"4matic":["awd"],"alltrack":["awd"],"allroad":["awd"],"scout":["awd"],"r":["awd"],"r32":["awd"],"s3":["awd"],"rs3":["awd"],"s4":["awd"],"rs4":["awd"],"s6":["awd"],"rs6":["awd"],"gti":["fwd"],"gtd":["fwd"],"m3":["rwd"],"m5":["rwd","awd"]};
+var drk="";
+function drUpd(){if(!DRMK)return;const m=mk().trim(),lk=(m+"|"+md().trim()).toLowerCase(),vv=($("f-ver").value||"").trim().toLowerCase(),key=lk+"|"+vv;if(key===drk)return;drk=key;let a=DRTAG[vv];if(!a){for(const x in DRM)if(x.toLowerCase()===lk)a=DRM[x];if(!a)for(const x in DRMK)if(x.toLowerCase()===m.toLowerCase())a=DRMK[x]}a=a||["fwd","rwd","awd"];const s=$("f-dr"),cur=s.value;s.innerHTML='<option value="" disabled selected hidden>'+esc(t("Drive"))+'</option>'+a.map(x=>'<option value="'+x+'">'+esc(t(DRN[x]))+'</option>').join("");if(a.includes(cur))s.value=cur;else if(a.length===1)s.value=a[0]}
+var GCC={"volkswagen|golf|gti":{"1":["1.6","1.8"],"2":["1.8"],"3":["2.0"],"4":["1.8"],"5":["2.0"],"6":["2.0"],"7":["2.0"],"7.5":["2.0"],"8":["2.0"]},"volkswagen|golf|gtd":{"6":["2.0"],"7":["2.0"],"7.5":["2.0"],"8":["2.0"]},"volkswagen|golf|r":{"6":["2.0"],"7":["2.0"],"7.5":["2.0"],"8":["2.0"]},"volkswagen|golf|r32":{"4":["3.2"],"5":["3.2"]},"volkswagen|golf|tdi":{"2":["1.6"],"3":["1.9"],"4":["1.9"],"5":["1.9","2.0"],"6":["1.6","2.0"],"7":["1.6","2.0"],"7.5":["1.6","2.0"],"8":["2.0"]},"volkswagen|golf|tsi":{"5":["1.4"],"6":["1.2","1.4"],"7":["1.0","1.2","1.4","1.5"],"7.5":["1.0","1.5"],"8":["1.0","1.5"]},"volkswagen|golf|":{"1":["1.1","1.3","1.5","1.6","1.8"],"2":["1.0","1.3","1.6","1.8","1.9"],"3":["1.4","1.6","1.8","1.9","2.0","2.8"],"4":["1.4","1.6","1.8","1.9","2.0","2.3","2.8","3.2"],"5":["1.4","1.6","1.9","2.0","3.2"],"6":["1.2","1.4","1.6","2.0"],"7":["1.0","1.2","1.4","1.5","1.6","2.0"],"7.5":["1.0","1.5","1.6","2.0"],"8":["1.0","1.5","2.0"]}};
+var PWGEN={"gti|4":[110,132],"gti|5":[147],"gti|6":[155],"gti|7":[162,169,195],"gti|7.5":[169,180,213],"gti|8":[180,221],"gtd|7":[135],"gtd|7.5":[135],"gtd|8":[147],"r|6":[188],"r|7":[206],"r|7.5":[221],"r|8":[235]};
+var pwk="",ALLPW=null;
+function pwUpd(){const s=$("f-pw");if(!s||!PWT)return;if(!ALLPW){const u=[];[...Object.values(PWT.Petrol),...Object.values(PWT.Diesel),...Object.values(PWTAG)].forEach(a=>a.forEach(x=>{if(!u.includes(x))u.push(x)}));ALLPW=u.sort((x,y)=>x-y).map(String)}const a=pwList(),l=a.length?a:ALLPW,key=l.join();if(key===pwk)return;pwk=key;const cur=s.value;s.innerHTML='<option value="" disabled selected hidden>'+esc(t("Engine power (kW)"))+'</option>'+l.map(x=>'<option value="'+x+'">'+x+" kW ("+Math.round(x*1.35962)+" "+t("hp")+")</option>").join("");if(l.includes(cur))s.value=cur}
+function pwHint(){const e=$("f-pwh");if(!e)return;const v=+$("f-pw").value;e.textContent=v?"= "+Math.round(v*1.35962)+" "+t("hp"):""}
+
+var CCFULL=["0.6","0.7","0.8","0.9","1.0","1.1","1.2","1.3","1.4","1.5","1.6","1.7","1.8","1.9","2.0","2.2","2.3","2.4","2.5","2.7","2.8","3.0","3.2","3.5","3.6","3.8","4.0","4.2","4.4","4.7","5.0","5.2","5.5","5.7","6.0"];
+var CCM={"Volkswagen|Golf":["1.0","1.2","1.4","1.5","1.6","1.8","1.9","2.0","2.8","3.2"],"Volkswagen|Passat":["1.4","1.5","1.6","1.8","1.9","2.0","2.5","2.8","3.2","3.6"],"Volkswagen|Polo":["1.0","1.2","1.4","1.6","1.9","2.0"],"Volkswagen|Tiguan":["1.4","1.5","1.6","2.0"],"Volkswagen|Touran":["1.2","1.4","1.5","1.6","1.9","2.0"],"Volkswagen|Caddy":["1.2","1.4","1.6","1.9","2.0"],"Audi|A3":["1.0","1.2","1.4","1.5","1.6","1.8","1.9","2.0","2.5"],"Audi|A4":["1.4","1.8","1.9","2.0","2.4","2.5","2.7","3.0","3.2","4.2"],"Audi|A6":["1.8","1.9","2.0","2.4","2.5","2.7","2.8","3.0","3.2","4.2"],"BMW|1 Series":["1.5","1.6","1.8","2.0","3.0"],"BMW|3 Series":["1.6","1.8","1.9","2.0","2.2","2.3","2.5","2.8","3.0","3.2","4.0"],"BMW|5 Series":["2.0","2.2","2.5","2.8","3.0","3.5","4.0","4.4","5.0"],"BMW|7 Series":["2.5","2.8","3.0","3.5","4.0","4.4"],"BMW|X5":["3.0","3.5","4.0","4.4","4.8"],"BMW|X3":["2.0","2.5","3.0"],"BMW|X1":["1.5","1.8","2.0"],"Mercedes-Benz|C-Class":["1.6","1.8","2.0","2.1","2.2","2.5","3.0","3.5","6.2"],"Mercedes-Benz|E-Class":["1.8","2.0","2.1","2.2","2.5","2.6","2.7","3.0","3.2","3.5","4.0","5.0","6.2"],"Mercedes-Benz|A-Class":["1.5","1.6","1.7","1.8","2.0"],"Opel|Astra":["1.2","1.4","1.6","1.7","1.8","1.9","2.0"],"Opel|Corsa":["1.0","1.2","1.3","1.4","1.5","1.7"],"Opel|Insignia":["1.4","1.5","1.6","1.8","2.0","2.8"],"Ford|Focus":["1.0","1.4","1.5","1.6","1.8","2.0","2.5"],"Ford|Fiesta":["1.0","1.1","1.3","1.4","1.5","1.6"],"Ford|Mondeo":["1.5","1.6","1.8","2.0","2.2","2.5","3.0"],"Renault|Clio":["1.0","1.2","1.4","1.5","1.6","1.9","2.0"],"Renault|Megane":["1.2","1.4","1.5","1.6","1.9","2.0"],"Renault|Laguna":["1.5","1.6","1.8","1.9","2.0","2.2","3.0"],"\u0160koda|Octavia":["1.2","1.4","1.5","1.6","1.8","1.9","2.0"],"\u0160koda|Fabia":["1.0","1.2","1.4","1.6","1.9"],"\u0160koda|Superb":["1.4","1.5","1.6","1.8","1.9","2.0","2.5","2.8","3.6"],"Seat|Leon":["1.0","1.2","1.4","1.5","1.6","1.8","1.9","2.0"],"Seat|Ibiza":["1.0","1.2","1.4","1.6","1.9"],"Toyota|Corolla":["1.3","1.4","1.6","1.8","2.0","2.2"],"Toyota|Yaris":["1.0","1.3","1.4","1.5"],"Toyota|Avensis":["1.6","1.8","2.0","2.2"],"Toyota|RAV4":["2.0","2.2","2.4","2.5"],"Honda|Civic":["1.3","1.4","1.5","1.6","1.8","2.0"],"Mazda|3":["1.5","1.6","2.0","2.2","2.5"],"Mazda|6":["2.0","2.2","2.5"],"Fiat|Punto":["1.1","1.2","1.3","1.4","1.6","1.9"]};
+var CCK={"Volkswagen":["1.0","1.2","1.4","1.5","1.6","1.8","1.9","2.0","2.5","2.8","3.0","3.2","3.6"],"Audi":["1.0","1.2","1.4","1.5","1.6","1.8","1.9","2.0","2.4","2.5","2.7","3.0","3.2","4.2"],"Seat":["1.0","1.2","1.4","1.5","1.6","1.8","1.9","2.0"],"\u0160koda":["1.0","1.2","1.4","1.5","1.6","1.8","1.9","2.0"],"BMW":["1.5","1.6","1.8","2.0","2.2","2.5","2.8","3.0","3.5","4.0","4.4"],"Mercedes-Benz":["1.5","1.6","1.8","2.0","2.1","2.2","2.5","3.0","3.5","4.0","5.0","6.2"],"Opel":["1.0","1.2","1.3","1.4","1.6","1.7","1.8","1.9","2.0","2.2"],"Ford":["1.0","1.1","1.3","1.4","1.5","1.6","1.8","2.0","2.2","2.5","3.0"],"Renault":["1.0","1.2","1.4","1.5","1.6","1.9","2.0","2.2"],"Peugeot":["1.0","1.1","1.2","1.4","1.5","1.6","1.8","2.0","2.2"],"Citro\u00ebn":["1.0","1.1","1.2","1.4","1.5","1.6","1.8","2.0","2.2"],"Fiat":["0.9","1.1","1.2","1.3","1.4","1.6","1.9","2.0","2.4"],"Toyota":["1.0","1.3","1.4","1.5","1.6","1.8","2.0","2.2","2.4","2.5"],"Hyundai":["1.0","1.1","1.2","1.4","1.6","1.7","2.0","2.2","2.4"],"Kia":["1.0","1.1","1.2","1.4","1.6","1.7","2.0","2.2","2.4"],"Honda":["1.3","1.4","1.5","1.6","1.8","2.0","2.2","2.4"],"Mazda":["1.3","1.5","1.6","2.0","2.2","2.5"],"Nissan":["1.2","1.5","1.6","2.0","2.2"],"Volvo":["1.6","1.8","1.9","2.0","2.4","2.5","3.0"],"Dacia":["0.9","1.0","1.2","1.4","1.5","1.6"],"Suzuki":["1.0","1.2","1.3","1.6"],"Mini":["1.2","1.4","1.5","1.6","2.0"]};
+var cck="";
+var TAGCC={"114":["1.4","1.6"],"116":["1.5","1.6"],"118":["1.5","1.8","2.0"],"120":["2.0"],"123":["2.0"],"125":["2.0","3.0"],"130":["3.0"],"135":["3.0"],"m135":["3.0"],"316":["1.6","1.8","2.0"],"318":["1.8","1.9","2.0"],"320":["2.0","2.2"],"323":["2.3","2.5"],"325":["2.5"],"328":["2.8"],"330":["3.0"],"335":["3.0"],"340":["3.0"],"m3":["3.0","3.2","4.0"],"518":["1.8","2.0"],"520":["2.0","2.2"],"523":["2.5"],"525":["2.5","3.0"],"528":["2.0","2.8"],"530":["3.0"],"535":["3.0","3.5"],"540":["4.0"],"550":["4.4"],"m5":["5.0"],"725":["2.5"],"728":["2.8"],"730":["3.0"],"735":["3.5"],"740":["3.0","4.0"],"750":["4.4"],"c 180":["1.6","1.8"],"c 200":["1.6","1.8","2.0","2.1"],"c 220":["2.1","2.2"],"c 250":["1.8","2.1","2.2"],"c 300":["2.0","3.0","3.5"],"c 350":["3.0","3.5"],"c 63 amg":["6.2"],"e 200":["1.8","2.0","2.1"],"e 220":["2.0","2.1","2.2"],"e 250":["1.8","2.0","2.1","2.2"],"e 300":["2.0","3.0","3.5"],"e 350":["3.0","3.5"],"e 400":["3.0","3.5"],"e 63 amg":["5.0","6.2"],"tdi":["1.2","1.4","1.6","1.9","2.0","2.5","3.0","4.2"],"tsi":["1.0","1.2","1.4","1.5","1.8","2.0"],"tfsi":["1.4","1.8","2.0","2.5","3.0"],"fsi":["1.4","1.6","2.0","3.2"],"gti":["1.8","2.0"],"gtd":["2.0"],"r32":["3.2"],"s3":["2.0"],"rs3":["2.5"],"s4":["3.0","3.2","4.2"],"rs4":["4.2"],"cdi":["2.1","2.2","3.0"],"cdti":["1.3","1.7","1.9","2.0"],"tdci":["1.5","1.6","1.8","2.0","2.2"],"ecoboost":["1.0","1.5","1.6","2.0"],"dci":["1.5","1.9","2.0","2.2"],"tce":["0.9","1.2","1.3"],"hdi":["1.4","1.6","2.0","2.2"],"bluehdi":["1.5","1.6","2.0"],"puretech":["1.0","1.2"],"thp":["1.6"],"multijet":["1.3","1.6","1.9","2.0","2.4"],"jtd":["1.3","1.6","1.9","2.0","2.4"],"twinair":["0.9"],"t-jet":["1.4"],"d-4d":["1.4","2.0","2.2"],"crdi":["1.1","1.4","1.6","1.7","2.0","2.2"],"gdi":["1.0","1.2","1.4","1.6"],"t-gdi":["1.0","1.6"],"i-dtec":["1.6","2.2"],"i-vtec":["1.3","1.5","1.6","1.8","2.0"],"skyactiv-d":["1.5","2.2"],"skyactiv-g":["1.5","2.0","2.5"],"ddis":["1.3","1.9"],"boosterjet":["1.0","1.4"],"vvt-i":["1.0","1.3","1.4","1.6","1.8"],"dig-t":["1.2","1.6"],"d3":["2.0","2.4"],"d4":["2.0","2.4"],"d5":["2.4"],"t5":["2.0","2.3","2.5"],"t6":["3.0"],"eco-g":["1.0"],"vti":["1.2","1.6"],"opc":["1.6","2.0"]};
+function ccUpd(){if(!CCM)return;const m=mk().trim(),mm=md().trim(),vv=($("f-ver").value||"").trim().toLowerCase(),lk=(m+"|"+mm).toLowerCase(),gg=($("f-gen").value||"").trim().split(" ")[0],ck2=lk+"|"+vv+"|"+gg;if(ck2===cck)return;cck=ck2;const s=$("f-cc"),cur=s.value;let a=null;for(const x in CCM)if(x.toLowerCase()===lk)a=CCM[x];if(!a)for(const x in CCK)if(x.toLowerCase()===m.toLowerCase())a=CCK[x];a=a||CCFULL;const tl=TAGCC[vv];if(tl){const f=a.filter(x=>tl.includes(x));if(f.length)a=f}const gl=(GCC[lk+"|"+vv]||{})[gg]||(GCC[lk+"|"]||{})[gg];if(gl){const f2=tl?gl.filter(x=>tl.includes(x)):gl;a=f2.length?f2:gl}s.innerHTML='<option value="" disabled selected hidden>'+esc(t("Volume"))+'</option>'+a.map(x=>'<option value="'+x+'">'+x+'</option>').join("");if(a.includes(cur))s.value=cur}
+var SP={},FM={P:"Petrol",D:"Diesel",H:"Hybrid",E:"Electric",L:"LPG"},GM={M:"Manual",A:"Automatic",S:"Semi-automatic"},DM={F:"fwd",R:"rwd",A:"awd"},BM={H:"Hatchback",S:"Sedan",E:"Estate",V:"Convertible",C:"Coupe",U:"SUV",M:"Minivan",A:"Van",K:"Pickup"};
+function SPD(k,b,e){SP[k.toLowerCase()]={b:b.split("").map(x=>BM[x]),e:e.split(";").map(r=>{const q=r.split(":");return{f:FM[q[0][0]],c:q[0].slice(1),p:q[1].split("-").map(Number),g:q[2].split("").map(x=>GM[x]),d:q[3].split("").map(x=>DM[x])}})}}
+SPD("Volkswagen|Golf","HEV","P1.0:63-81-85:MS:F;P1.2:51-63-77-81-85:MS:F;P1.4:55-59-66-90-103-110-118-125:MS:F;P1.5:96-110:MS:F;P1.6:55-74-75-85:MA:F;P1.8:66-92-110-132:MA:F;P2.0:85-110-155-162-169-180-195-213-221:MS:F;P2.0:188-206-221-235:MS:A;P3.2:177-184:MS:A;D1.6:66-77-81-85:MS:F;D1.9:50-66-74-77-81-96:MS:F;D2.0:81-103-110-135-147:MS:F;D2.0:110-135:MS:A;H1.4:150:S:F");
+SPD("Volkswagen|Passat","SE","P1.4:90-110:MS:F;P1.5:110:MS:F;P1.6:75-85:M:F;P1.8:88-118-132:MA:F;P2.0:110-147-155-162-206:MS:F;P3.6:220-221:S:A;D1.6:77-88:MS:F;D1.9:74-77-85-96:MS:F;D2.0:81-103-110-125-140:MS:F;D2.0:110-140-176:S:A;H1.4:160:S:F");
+SPD("Volkswagen|Polo","H","P1.0:44-55-59-70-81-85:MS:F;P1.2:44-51-55-66-77-81:MS:F;P1.4:55-59-63-66-74-77:MA:F;P1.6:55-77:MA:F;P2.0:147-152:MS:F;D1.2:55:M:F;D1.4:51-59-66:M:F;D1.6:55-66-77-81:MS:F;D1.9:47-74:M:F");
+SPD("Volkswagen|Tiguan","U","P1.4:90-110-118:MS:FA;P1.5:96-110:MS:FA;P2.0:132-155-162-169-180-221:MS:A;D2.0:81-103-110-130-140-147:MS:FA");
+SPD("Volkswagen|Touran","M","P1.2:77-81:M:F;P1.4:103-110-125:MS:F;P1.6:75:M:F;D1.6:77-81-85:MS:F;D1.9:74-77:M:F;D2.0:81-103-125-135:MS:F");
+SPD("Audi|A3","HSV","P1.0:85:MS:F;P1.2:63-81:MS:F;P1.4:90-110:MS:F;P1.5:110:MS:F;P1.6:75:M:F;P1.8:118-132:MS:FA;P2.0:147:MS:FA;P2.0:154-195-213-221:MS:A;D1.6:66-77-85:MS:F;D1.9:77:M:F;D2.0:81-103-110-135:MS:FA");
+SPD("Audi|A4","SE","P1.8:88-120-125:MS:FA;P2.0:110-155-185-195:MS:FA;P3.0:150-200:SA:A;D1.9:74-85-96:M:F;D2.0:90-105-110-130-140:MS:FA;D3.0:150-176-195:SA:A");
+SPD("Audi|A6","SE","P2.0:132-185-195:SA:FA;P3.0:228-245-250:SA:A;D2.0:105-120-140-150:MS:FA;D3.0:150-180-200-210-230:SA:A");
+SPD("Audi|Q5","U","P2.0:132-165-185-195-221:SA:A;D2.0:105-110-130-140-150:MS:FA;D3.0:150-195-210-230:SA:A");
+SPD("BMW|1 Series","H","P1.5:80-100-103:MS:FR;P1.6:75-100-125:MA:R;P2.0:125-135-170-185-195:MA:RA;P3.0:195-250-265:MA:RA;D1.5:70-85:MS:FR;D2.0:85-105-110-120-140-165:MA:RA");
+SPD("BMW|3 Series","SE","P1.6:85-90-100:MA:R;P1.8:85-105:MA:R;P2.0:110-115-135-135-185:MA:RA;P2.5:141-150-160:MA:R;P3.0:170-190-200-225-240-250:MA:RA;D2.0:85-105-110-135-140-150-155:MA:RA;D3.0:135-155-190-200-210-230:A:RA");
+SPD("BMW|5 Series","SE","P2.0:135-185-190:A:RA;P2.5:141-160-190:MA:R;P3.0:200-225-250-270:MA:RA;D2.0:110-135-140-155:MA:RA;D3.0:155-190-195-210-230:A:RA");
+SPD("BMW|X5","U","P3.0:225-250-290:A:A;P4.4:300-330-390:A:A;D3.0:155-173-180-190-195-210-230-250:A:A");
+SPD("BMW|X3","U","P2.0:135-185-190:A:A;D2.0:110-135-140-150:MA:A;D3.0:190-195-210-230:A:A");
+SPD("Mercedes-Benz|C-Class","SE","P1.6:75-95-115:MA:R;P1.8:115-135-150:MA:R;P2.0:135-155-190:A:RA;D2.0:85-100-125-143:MA:RA;D2.2:75-100-125-150:MA:RA;D3.0:165-185-195:A:RA");
+SPD("Mercedes-Benz|E-Class","SE","P1.8:120-135-150:MA:R;P2.0:135-155-190-220:A:RA;P3.5:185-225:A:RA;D2.0:110-143-145-195:A:RA;D2.2:100-125-150-170:MA:RA;D3.0:155-185-195:A:RA");
+SPD("Mercedes-Benz|A-Class","HS","P1.3:80-100-120:SA:F;P1.6:75-90-115:MA:F;P2.0:165-185-225:A:FA;D1.5:70-80:MA:F;D1.8:80-100:MA:F;D2.0:110-140:A:FA");
+SPD("Opel|Astra","HSE","P1.4:66-74-88-103-110:MA:F;P1.6:77-85-132:MA:F;P1.8:92-103:MA:F;D1.3:66-70:M:F;D1.6:81-100:MA:F;D1.7:74-92:M:F;D2.0:96-121-125:MA:F");
+SPD("Opel|Corsa","H","P1.2:51-55-63:MA:F;P1.4:66-74-88-110:MA:F;D1.3:55-66-70:M:F;D1.7:74:M:F");
+SPD("Škoda|Octavia","HSE","D1.9:66-77-81-96:M:F;D2.0:81-110-135-147:MS:FA");
+SPD("Škoda|Fabia","HE","P1.0:44-55-70:MS:F;P1.2:44-51-63-77-81:MS:F;P1.4:55-59-77:MS:F;P1.6:77:M:F;D1.4:51-59-66:M:F;D1.6:55-66-77:MS:F;D1.9:47-74:M:F");
+SPD("Škoda|Superb","SHE","P1.4:92-110:MS:F;P1.8:118-132:MS:F;P2.0:162-206-200:MS:FA;D1.6:88:MS:F;D2.0:103-110-125-140-147:MS:FA");
+SPD("Renault|Clio","HE","P1.0:49-67-74:MA:F;P1.2:43-55-73:MA:F;D1.5:50-55-66-70:M:F");
+SPD("Ford|Focus","HSE","P1.0:74-92-103:MA:F;P1.4:59-66:M:F;P1.6:74-85-92:MA:F;P2.0:107-110-125-184-206:MA:F;D1.5:70-88:MA:F;D1.6:66-80-85:M:F;D2.0:81-110-120:MA:F");
+SPD("Toyota|Corolla","HSE","P1.2:85:MA:F;P1.3:63-74:M:F;P1.6:81-97:MA:F;H1.8:90-103:A:F;H2.0:112-132:A:F;D1.4:66:M:F;D2.0:93:M:F");
+SPD("Dacia|Duster","U","P1.0:74-81:M:F;P1.3:96-110:MA:FA;P1.6:77-84:M:FA;D1.5:66-80-85:MA:FA");
+
+D["Hatchback"]=["Hečbek","Хэтчбек","Hatchback"];D["SUV"]=["SUV","Внедорожник","SUV"];D["Minivan"]=["Monovolumen","Минивэн","Minivan"];D["Pickup"]=["Pik-ap","Пикап","Pick-up"];
+var BODYALL=["Hatchback","Sedan","Estate","Coupe","Convertible","SUV","Minivan","Van","Pickup"];
+function spSet(id,vals,lab,ph){const s=$(id),sig=["",...vals].join("|");if([...s.options].map(o=>o.value).join("|")!==sig){const c=s.value;s.innerHTML='<option value="" disabled hidden>'+esc(t(ph))+'</option>'+vals.map(v=>'<option value="'+esc(v)+'">'+esc(lab(v))+'</option>').join("");s.value=vals.includes(c)?c:""}
+ let ch=0;if(!s.value&&vals.length===1){s.value=vals[0];ch=1}if(s.value&&!vals.includes(s.value)){s.value="";ch=1}if(!s.value)s.selectedIndex=0;return ch}
+function specUpd(){const sp=SP[(mk()+"|"+md()).toLowerCase()],V=id=>$(id).value,u=a=>a.filter((x,i)=>a.indexOf(x)===i);
+ if(!sp){spSet("f-body",BODYALL,x=>t(x),"Body type");return}
+ for(let i=0;i<4;i++){const c={f:V("f-fuel"),c:V("f-cc"),g:V("f-gear"),d:V("f-dr"),p:V("f-pw")},
+  ok=(r,k)=>(k==="f"||!c.f||r.f===c.f)&&(k==="c"||!c.c||r.c===c.c)&&(k==="g"||!c.g||r.g.includes(c.g))&&(k==="d"||!c.d||r.d.includes(c.d))&&(k==="p"||!c.p||r.p.includes(+c.p)),
+  R=k=>sp.e.filter(r=>ok(r,k));let ch=0;
+  ch|=spSet("f-fuel",u(R("f").map(r=>r.f)),x=>t(x),"Fuel");
+  ch|=spSet("f-cc",u(R("c").map(r=>r.c)).sort((a,b)=>a-b),x=>x,"Volume");
+  ch|=spSet("f-gear",u(R("g").flatMap(r=>r.g)),x=>t(x),"Transmission");
+  ch|=spSet("f-dr",u(R("d").flatMap(r=>r.d)),x=>t(DRN[x]),"Drive");
+  ch|=spSet("f-pw",u(R("p").flatMap(r=>r.p)).sort((a,b)=>a-b).map(String),x=>x+" kW ("+Math.round(x*1.35962)+" "+t("hp")+")","Engine power (kW)");
+  if(!ch)break}
+ spSet("f-body",sp.b,x=>t(x),"Body type")}
+function gateM(){$("f-model").disabled=!mk();genUpd();pwUpd();drUpd();specUpd();gateUpd();regHint()}
+function regYM(m){const n=new Date(),y=n.getFullYear(),c=n.getMonth()+1;return(+m<c?y+1:y)+"-"+m}
+function regHint(){const m=$("f-regd").value;$("f-regh").textContent=m?"\u2192 "+fmtM(regYM(m)):""}
+D["Make"]=["Proizvođač","Производитель","Prodhuesi"];D["make"]=["proizvođača","производителя","prodhuesin"];
+$("f-make").onchange=null;$("f-make").oninput=$("f-model").oninput=gateM;
+const sh2=document.querySelector("#m2 .sheet");sh2.addEventListener("input",gateM);sh2.addEventListener("change",gateM);sh2.addEventListener("click",()=>setTimeout(gateM,0));
+const mkl=$("mk-list"),mst=document.createElement("style");mst.textContent=".mkh{padding:6px 12px;font-size:11px;font-weight:700;opacity:.6;text-transform:uppercase}.mki{padding:10px 12px;cursor:pointer}.mki:hover,.mki:active{background:var(--in)}";document.head.appendChild(mst);
+function mkShow(){const q=$("f-make").value.trim().toLowerCase(),f=a=>a.filter(x=>x.toLowerCase().includes(q)),sec=(h,a)=>a.length?'<div class="mkh">'+esc(h)+'</div>'+a.map(x=>'<div class="mki" data-v="'+esc(x)+'">'+esc(x)+'</div>').join(""):"";mkl.innerHTML=sec(t("Popular"),f(POPM))+sec(t("All makes"),f(OTHM));mkl.hidden=!mkl.innerHTML}
+$("f-make").addEventListener("focus",mkShow);$("f-make").addEventListener("input",mkShow);$("f-make").addEventListener("blur",()=>setTimeout(()=>{mkl.hidden=true},200));
+mkl.addEventListener("mousedown",e=>e.preventDefault());
+mkl.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});
+mkl.addEventListener("click",e=>{const i=e.target.closest(".mki");if(!i)return;if($("f-make").value!==i.dataset.v)$("f-model").value="";$("f-make").value=i.dataset.v;mkl.hidden=true;gateM();$("f-model").focus()});
+const mdl=$("md-list"),modFor=v=>{v=v.trim().toLowerCase();const k=Object.keys(MOD).find(x=>x.toLowerCase()===v);return k?MOD[k]:null};
+function mdShow(){const m=modFor($("f-make").value);if(!m){mdl.hidden=true;return}const q=$("f-model").value.trim().toLowerCase(),f=a=>a.filter(x=>x.toLowerCase().includes(q)),sec=(h,a)=>a.length?'<div class="mkh">'+esc(h)+'</div>'+a.map(x=>'<div class="mki" data-v="'+esc(x)+'">'+esc(x)+'</div>').join(""):"";mdl.innerHTML=sec(t("Popular models"),f(m[0]))+sec(t("All models"),f(m[1]));mdl.hidden=!mdl.innerHTML}
+$("f-model").addEventListener("focus",mdShow);$("f-model").addEventListener("input",mdShow);$("f-model").addEventListener("blur",()=>setTimeout(()=>{mdl.hidden=true},200));
+mdl.addEventListener("mousedown",e=>e.preventDefault());
+mdl.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});
+mdl.addEventListener("click",e=>{const i=e.target.closest(".mki");if(!i)return;$("f-model").value=i.dataset.v;mdl.hidden=true;gateM()});
+gateM();
+</script>
+
+</body></html>
