@@ -648,7 +648,6 @@ function setUser(name,d){uid=name;profile={name,phone:d.phone||"",city:d.city||"
 $("a-go").onclick=async()=>{
   const u=$("a-user").value.trim().toLowerCase(),p=$("a-pass").value,msg=$("a-msg");
   if(!/^[a-z0-9_.]{3,20}$/.test(u)){msg.textContent="Username: 3-20 letters, numbers, _ or .";return}
-  if(u==="admin"&&p==="admin"&&mode!=="up"){isAdmin=true;const o=$("a-city").options,d={phone:"",city:(o[1]&&o[1].value)||"Admin"};needCity=false;setUser("admin",d);$("a-pass").value="";return}
   if(p.length<6){msg.textContent="Password must be at least 6 characters.";return}
   if(!db){msg.textContent="Service unavailable. Open this page while signed in to claude.ai.";return}
   $("a-go").disabled=true;msg.textContent="";
@@ -766,7 +765,7 @@ D["Hatchback"]=["Hečbek","Хэтчбек","Hatchback"];D["SUV"]=["SUV","Вне�
 var BODYALL=["Hatchback","Sedan","Estate","Coupe","Convertible","SUV","Minivan","Van","Pickup"];
 function spSet(id,vals,lab,ph){const s=$(id),sig=["",...vals].join("|");if([...s.options].map(o=>o.value).join("|")!==sig){const c=s.value;s.innerHTML='<option value="" disabled hidden>'+esc(t(ph))+'</option>'+vals.map(v=>'<option value="'+esc(v)+'">'+esc(lab(v))+'</option>').join("");s.value=vals.includes(c)?c:""}
  let ch=0;if(!s.value&&vals.length===1){s.value=vals[0];ch=1}if(s.value&&!vals.includes(s.value)){s.value="";ch=1}if(!s.value)s.selectedIndex=0;return ch}
-function specUpd(){const sp=SP[(mk()+"|"+md()).toLowerCase()],V=id=>$(id).value,u=a=>a.filter((x,i)=>a.indexOf(x)===i);
+function specUpd(){if(!SP)return;const sp=SP[(mk()+"|"+md()).toLowerCase()],V=id=>$(id).value,u=a=>a.filter((x,i)=>a.indexOf(x)===i);
  if(!sp){spSet("f-body",BODYALL,x=>t(x),"Body type");return}
  for(let i=0;i<4;i++){const c={f:V("f-fuel"),c:V("f-cc"),g:V("f-gear"),d:V("f-dr"),p:V("f-pw")},
   ok=(r,k)=>(k==="f"||!c.f||r.f===c.f)&&(k==="c"||!c.c||r.c===c.c)&&(k==="g"||!c.g||r.g.includes(c.g))&&(k==="d"||!c.d||r.d.includes(c.d))&&(k==="p"||!c.p||r.p.includes(+c.p)),
