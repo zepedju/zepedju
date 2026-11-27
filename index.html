@@ -20,6 +20,11 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--i
 .filters .wide{grid-column:1/-1}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;cursor:pointer}
+.card{-webkit-touch-callout:default}
+.grid.fb{grid-template-columns:repeat(2,1fr);gap:14px 8px}@media(min-width:700px){.grid.fb{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+.grid.fb .card{border:0;background:transparent;border-radius:10px}.grid.fb .ph{aspect-ratio:1/1;border-radius:10px}.grid.fb .cb{display:flex;flex-direction:column;padding:8px 2px 2px}
+.grid.fb .p{order:1;font-weight:800;font-size:18px}.grid.fb .t2{order:2;display:block;font-size:14px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.grid.fb .t,.grid.fb .mi,.grid.fb .hrow{display:none}.t2{display:none}
+#vm{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}#vm svg{width:20px;height:20px}
 .ph{aspect-ratio:4/3;background:var(--bd) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:40px}
 .cb{padding:10px 12px}.t{font-weight:700}.p{color:var(--ac);font-weight:800;font-size:18px;margin:2px 0}.m{color:var(--mu);font-size:13px}
 .empty{text-align:center;color:var(--mu);padding:40px 10px}
@@ -45,7 +50,7 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--i
 .sheet{overscroll-behavior:contain}
 .lb .car{touch-action:none}
 .note{font-size:12px;color:var(--mu)}
-#m6{align-items:center}#m6 .sheet{border-radius:18px;margin:14px;border:1px solid var(--bd)}.pkd{white-space:pre-wrap;word-break:break-word;margin-top:12px;line-height:1.45}.card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#m6{align-items:center}#m6 .sheet{border-radius:18px;margin:14px;border:1px solid var(--bd)}.pkd{white-space:pre-wrap;word-break:break-word;margin-top:12px;line-height:1.45}
 a.call{display:flex;text-decoration:none}
 :root{--ic:#000}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ic:#fff}}
@@ -106,6 +111,7 @@ select:disabled{opacity:.55}
 <header>
   <div class="logo" id="home" role="link" tabindex="0" aria-label="Home" style="cursor:pointer"><span class="lg" data-ic="car" data-s="22"></span><span>Auto<b>Plac</b></span></div>
   <button class="lang" id="lang" aria-label="Language"></button>
+  <button class="btn ghost" id="vm" aria-label="View" title="View"></button>
   <button class="btn ghost" id="mine" aria-label="My cars" title="My cars"><span data-ic="car"></span><span id="minet" class="vh">My cars</span></button>
   <button class="btn" id="post" aria-label="Post" title="Post"><span data-ic="plus"></span></button>
   <button class="btn ghost" id="login" aria-label="Log in" title="Log in"><span data-ic="user"></span></button>
@@ -132,7 +138,7 @@ select:disabled{opacity:.55}
   <div class="row"><div style="position:relative"><input id="f-make" autocomplete="off" autocapitalize="words" maxlength="40"><div id="mk-list" hidden style="position:absolute;left:0;top:100%;margin-top:4px;min-width:100%;width:max-content;max-width:78vw;max-height:240px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.18)"></div></div><div style="position:relative"><input id="f-model" autocomplete="off" autocapitalize="words" maxlength="40" disabled><div id="md-list" hidden style="position:absolute;right:0;top:100%;margin-top:4px;min-width:100%;width:max-content;max-width:78vw;max-height:240px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.18)"></div></div></div>
   <div class="row" id="f-ow" hidden><input id="f-make-o" placeholder="Make (e.g. VW)"><input id="f-model-o" placeholder="Model (e.g. Golf 7)"></div>
   <div class="row" id="f-gw" hidden><div style="position:relative"><input id="f-gen" autocomplete="off" maxlength="30" placeholder="Generation"><div id="gn-list" hidden style="position:absolute;left:0;top:100%;margin-top:4px;min-width:100%;width:max-content;max-width:78vw;max-height:240px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.18)"></div></div><div style="position:relative"><input id="f-ver" autocomplete="off" maxlength="30" placeholder="Version"><div id="vr-list" hidden style="position:absolute;left:0;top:100%;margin-top:4px;min-width:100%;width:max-content;max-width:78vw;max-height:240px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.18)"></div></div></div>
-  <div class="row"><select id="f-cc" required><option value="" disabled selected hidden>Volume</option><option>0.6</option><option>0.7</option><option>0.8</option><option>0.9</option><option>1.0</option><option>1.1</option><option>1.2</option><option>1.3</option><option>1.4</option><option>1.5</option><option>1.6</option><option>1.7</option><option>1.8</option><option>1.9</option><option>2.0</option><option>2.2</option><option>2.3</option><option>2.4</option><option>2.5</option><option>2.7</option><option>2.8</option><option>3.0</option><option>3.2</option><option>3.5</option><option>3.6</option><option>3.8</option><option>4.0</option><option>4.2</option><option>4.4</option><option>4.7</option><option>5.0</option><option>5.2</option><option>5.5</option><option>5.7</option><option>6.0</option></select><input id="f-year" type="number" inputmode="numeric" placeholder="Year"></div>
+  <div class="row"><select id="f-cc" required><option value="" disabled selected hidden>Volume</option><option>0.6</option><option>0.7</option><option>0.8</option><option>0.9</option><option>1.0</option><option>1.1</option><option>1.2</option><option>1.3</option><option>1.4</option><option>1.5</option><option>1.6</option><option>1.7</option><option>1.8</option><option>1.9</option><option>2.0</option><option>2.2</option><option>2.3</option><option>2.4</option><option>2.5</option><option>2.7</option><option>2.8</option><option>3.0</option><option>3.2</option><option>3.5</option><option>3.6</option><option>3.8</option><option>4.0</option><option>4.2</option><option>4.4</option><option>4.7</option><option>5.0</option><option>5.2</option><option>5.5</option><option>5.7</option><option>6.0</option></select><select id="f-year"><option value="" disabled selected hidden>Year</option></select></div>
   <div class="row"><select id="f-fuel" required><option value="" disabled selected hidden>Fuel</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option><option>LPG</option></select>
     <select id="f-gear" required><option value="" disabled selected hidden>Transmission</option><option>Manual</option><option>Automatic</option><option>Semi-automatic</option></select></div>
   <div class="row"><select id="f-dr" required><option value="" disabled selected hidden>Drive</option><option value="fwd">Front-wheel drive</option><option value="rwd">Rear-wheel drive</option><option value="awd">4x4</option></select><select id="f-body" required><option value="" disabled selected hidden>Body type</option><option>Hatchback</option><option>Sedan</option><option>Estate</option><option>Coupe</option><option>Convertible</option><option>SUV</option><option>Minivan</option><option>Van</option><option>Pickup</option></select></div>
@@ -317,7 +323,7 @@ const MOD={"Volkswagen":[["Golf","Passat","Polo","Tiguan","Touran","Caddy","Jett
 "Cupra":[["Formentor","Born","Leon"],["Ateca"]],
 "Lada":[["Niva"],["Granta","Kalina","Samara","Vesta"]]};
 const GEN={};
-function G(mk,ms,d){if(mk!=="Volkswagen")return;const a=d.split(";").map(x=>{const[n,r]=x.split(" "),[p,q]=r.split("-"),y=v=>(v>=70?"19":"20")+v;const yr=y(p)+"\u2013"+(q?y(q):"");return n.replace(/^Mk/,"")});ms.split(",").forEach(m=>GEN[mk+"|"+m]=a)}
+const YR={},YM={};function G(mk,ms,d){const a=d.split(";").map(x=>{const[n,r]=x.split(" "),[p,q]=r.split("-"),y=v=>(v>=70?"19":"20")+v,l=n.replace(/^Mk/,"").toLowerCase();ms.split(",").forEach(m=>{const k=(mk+"|"+m).toLowerCase(),a1=+y(p),b1=q?+y(q):2026;YR[k+"|"+l]=[a1,b1];YM[k]=YM[k]?[Math.min(YM[k][0],a1),Math.max(YM[k][1],b1)]:[a1,b1]});return n.replace(/^Mk/,"")});ms.split(",").forEach(m=>GEN[mk+"|"+m]=a)}
 G("Volkswagen","Golf","Mk1 74-83;Mk2 83-92;Mk3 91-97;Mk4 97-03;Mk5 03-08;Mk6 08-12;Mk7 12-17;Mk7.5 17-19;Mk8 19-");
 G("Volkswagen","Passat","B2 80-88;B3 88-93;B4 93-96;B5 96-00;B5.5 00-05;B6 05-10;B7 10-14;B8 14-23");
 G("Volkswagen","Polo","Mk2 81-94;6N 94-01;9N 01-09;6R 09-17;AW 17-");
@@ -448,15 +454,19 @@ for(const c of CITIES){$("city").add(new Option(c,c));$("a-city").add(new Option
 
 
 
+var vmode=(function(){try{return localStorage.getItem("ap_vm")||"fb"}catch(e){return"fb"}})();
+function vmIcon(){const b=$("vm");if(b)b.innerHTML=vmode==="fb"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>'}
 function render(){
+  $("grid").classList.toggle("fb",vmode==="fb");vmIcon();
   const q=$("q").value.trim().toLowerCase(),f=$("fuel").value,c=$("city").value,mp=+$("maxp").value||0;
   let l=cars.filter(x=>(!q||(x.make+" "+x.model+" "+(x.gen||"")+" "+(x.ver||"")).toLowerCase().includes(q))&&(!f||x.fuel===f)&&(!c||x.city===c)&&(!mp||x.price<=mp)&&(view!=="mine"||x.owner===uid)&&(view!=="saved"||isSaved(x.id)));
   const s=$("sort").value;
   l.sort((a,b)=>s==="pa"?a.price-b.price:s==="pd"?b.price-a.price:s==="ya"?b.year-a.year:(b.created||0)-(a.created||0));
-  $("grid").innerHTML=l.map(x=>`<div class="card" data-id="${esc(x.id)}"><div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb"><div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="p">${eur(x.price)}${ptl(x)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
+  $("grid").innerHTML=l.map(x=>`<div class="card" data-id="${esc(x.id)}"><div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb"><div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(x.make)} ${esc(x.model)} ${esc(x.year)}</div><div class="p">${eur(x.price)}${ptl(x)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
   l.forEach(x=>{if(x.imgs&&x.imgs.length>1){const el=document.querySelector('.card[data-id="'+CSS.escape(x.id)+'"] .ph');if(el){el.removeAttribute("style");el.className="";carousel(el,x.imgs,{fade:true,onTap:()=>open(x.id)})}}});
   $("empty").textContent=t(view==="mine"?"You haven't posted any cars yet.":view==="saved"?"You haven't saved any vehicles yet.":"No cars found yet. Be the first to post one!");$("mytitle").hidden=view==="all";$("mytitle").textContent=t(view==="saved"?"Saved vehicles":"My cars");$("empty").hidden=l.length>0;
 }
+$("vm").onclick=()=>{vmode=vmode==="fb"?"list":"fb";try{localStorage.setItem("ap_vm",vmode)}catch(e){}render()};
 $("grid").onclick=e=>{if(e.target.closest(".car"))return;const k=e.target.closest(".card");if(k)open(k.dataset.id)};
 ["q","fuel","city","maxp","sort"].forEach(i=>$(i).oninput=render);
 
@@ -465,7 +475,7 @@ function open(id){if(Date.now()<lpBlock)return;
   const mine=!!uid&&x.owner===uid;
   $("detail").innerHTML=`${x.imgs&&x.imgs.length?`<div id="gal"></div>`:""}
   <div class="dh"><h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2>${sb(x,22)}</div><div class="pr"><div class="p">${eur(x.price)}${ptl(x)}</div>${mine?`<button class="ib" id="del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
-  <div class="m mi"><span>${ic("shift",16)}${esc(t(x.gear))}</span>${x.pw?`<span>${ic("engine",16)}${esc(x.pw)} kW (${Math.round(x.pw*1.35962)} ${esc(t("hp"))})</span>`:""}${x.dr?`<span>${ic("drive",16)}${esc(t(DRN[x.dr]||x.dr))}</span>`:""}${x.body?`<span>${ic("car",16)}${esc(t(x.body))}</span>`:""}${typeof x.cmp==="boolean"?`<span>${ic("swap",16)}${esc(t(x.cmp?"Trade-in OK":"No trade-in"))}</span>`:""}<span>${ic("pin",16)}${esc(x.city)}</span>${vi(x)}</div>${infoB(x)}
+  <div class="m mi"><span>${ic("shift",16)}${esc(t(x.gear))}${x.gn?" \u00b7 "+esc(x.gn):""}</span>${x.pw?`<span>${ic("engine",16)}${esc(x.pw)} kW (${Math.round(x.pw*1.35962)} ${esc(t("hp"))})</span>`:""}${x.dr?`<span>${ic("drive",16)}${esc(t(DRN[x.dr]||x.dr))}</span>`:""}${x.body?`<span>${ic("car",16)}${esc(t(x.body))}</span>`:""}${typeof x.cmp==="boolean"?`<span>${ic("swap",16)}${esc(t(x.cmp?"Trade-in OK":"No trade-in"))}</span>`:""}<span>${ic("pin",16)}${esc(x.city)}</span>${vi(x)}</div>${infoB(x)}
   ${x.seller?`<div class="note">${t("Seller:")} ${esc(x.seller)}</div>`:""}${x.desc?`<p class="desc" id="desc">${esc(x.desc)}</p><button class="more" id="more" hidden>${t("Show more")}</button>`:""}
   ${x.phone?`<button class="btn call" id="callb">${ic("phone",18)}${esc(x.phone)}</button>`:""}
   <div class="note" id="dmsg" style="color:var(--ac);font-weight:600"></div>`;
@@ -543,7 +553,7 @@ $("save").onclick=async()=>{
     }
     if(files.length&&!imgs.length){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent=(warn||"Photo upload failed.")+" Photos were cleared. Please pick different photos.";$("f-img").value="";pick();$("save").disabled=false;$("msg").scrollIntoView({block:"nearest"});return}
     const id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value,city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,desc:v("f-desc"),imgs,seller:profile?cap(profile.name):"",owner:uid,created:Date.now()});
+    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value.split("|")[0],gn:$("f-gear").value.split("|")[1]||"",city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,desc:v("f-desc"),imgs,seller:profile?cap(profile.name):"",owner:uid,created:Date.now()});
     $("m2").classList.remove("on");
     ["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="buyer";$("f-regd").value="";segUpd();
   }catch(e){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent="Could not publish: "+(e.code||"")+" "+(e.message||"error");$("msg").scrollIntoView({block:"nearest"})}
@@ -714,8 +724,6 @@ var PWTAG={"gti":[110,132,147,155,162,169,180,195,221],"gtd":[125,135,147],"r":[
 function pwList(){const cc=$("f-cc").value,vv=($("f-ver").value||"").trim().toLowerCase(),pg=($("f-gen").value||"").trim().split(" ")[0];if(PWGEN[vv+"|"+pg])return PWGEN[vv+"|"+pg].map(String);if(PWTAG[vv])return PWTAG[vv].map(String);if(!cc)return[];let f=$("f-fuel").value;if(!f)f=Object.keys(FUELTAG).find(k=>FUELTAG[k].includes(vv))||"";if(f==="Electric")return[];const P=PWT.Petrol[cc]||[],D=PWT.Diesel[cc]||[];let a=f==="Diesel"?D:f?P:[...P,...D];a=a.filter((x,i)=>a.indexOf(x)===i).sort((x,y)=>x-y);return a.map(String)}
 var lpBlock=0;
 function peek(id){const x=cars.find(c=>c.id===id);if(!x)return;$("pk").innerHTML=`<h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)} \u00b7 ${Number(x.km||0).toLocaleString("en-US")} km \u00b7 ${esc(t(x.fuel))}</span></h2><div class="p">${eur(x.price)}${ptl(x)}</div>${x.desc?`<div class="pkd">${esc(x.desc)}</div>`:""}`;$("m6").classList.add("on")}
-(function(){const g=$("grid");let tm=0,sx=0,sy=0;const clr=()=>{clearTimeout(tm);tm=0};g.addEventListener("pointerdown",e=>{if(e.button>0||e.target.closest(".sb"))return;const k=e.target.closest(".card");if(!k)return;sx=e.clientX;sy=e.clientY;clr();tm=setTimeout(()=>{tm=0;lpBlock=Date.now()+700;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}peek(k.dataset.id)},450)},true);g.addEventListener("pointermove",e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)clr();else if(!tm&&$("m6").classList.contains("on")&&e.clientY-sy>45)$("m6").classList.remove("on")},true);["pointerup","pointercancel","pointerleave"].forEach(n=>g.addEventListener(n,()=>{clr();if($("m6").classList.contains("on"))lpBlock=Date.now()+400},true));g.addEventListener("contextmenu",e=>{if(e.target.closest(".card"))e.preventDefault()});$("m6").onclick=e=>{if(e.target===$("m6")&&Date.now()>lpBlock)$("m6").classList.remove("on")};document.addEventListener("keydown",e=>{if(e.key==="Escape")$("m6").classList.remove("on")})})();
-(function(){const m=$("m6"),pk=$("pk"),cl=()=>m.classList.remove("on");let ty=0;m.addEventListener("touchstart",e=>{ty=e.touches[0].clientY},{passive:true});m.addEventListener("touchmove",e=>{const dy=e.touches[0].clientY-ty;if(dy>45&&(!pk.contains(e.target)||pk.scrollTop<=0))cl()},{passive:true});m.addEventListener("wheel",e=>{if(e.deltaY>0&&(!pk.contains(e.target)||pk.scrollTop+pk.clientHeight>=pk.scrollHeight-1))cl()},{passive:true})})();
 var DRMK={"Volkswagen":["fwd","awd"],"Audi":["fwd","awd"],"Seat":["fwd","awd"],"\u0160koda":["fwd","awd"],"BMW":["rwd","awd"],"Mercedes-Benz":["rwd","awd"],"Opel":["fwd"],"Ford":["fwd","awd"],"Renault":["fwd"],"Peugeot":["fwd"],"Citro\u00ebn":["fwd"],"Fiat":["fwd","awd"],"Toyota":["fwd","awd"],"Hyundai":["fwd","awd"],"Kia":["fwd","awd"],"Honda":["fwd","awd"],"Mazda":["fwd","awd"],"Nissan":["fwd","awd"],"Volvo":["fwd","awd"],"Dacia":["fwd","awd"],"Suzuki":["fwd","awd"],"Mini":["fwd","awd"]};
 var DRM={"Volkswagen|Polo":["fwd"],"Volkswagen|Touran":["fwd"],"Audi|A1":["fwd"],"BMW|X1":["fwd","awd"],"BMW|X3":["awd"],"BMW|X5":["awd"],"BMW|M3":["rwd"],"Mercedes-Benz|A-Class":["fwd","awd"],"\u0160koda|Fabia":["fwd"],"\u0160koda|Rapid":["fwd"],"Seat|Ibiza":["fwd"],"Ford|Fiesta":["fwd"],"Ford|Focus":["fwd"],"Ford|Mustang":["rwd"],"Renault|Clio":["fwd"],"Renault|Megane":["fwd"],"Fiat|Punto":["fwd"],"Toyota|Yaris":["fwd"],"Toyota|Corolla":["fwd"],"Toyota|Avensis":["fwd"],"Toyota|Land Cruiser":["awd"],"Honda|Civic":["fwd"],"Mazda|3":["fwd"],"Mazda|6":["fwd"]};
 var DRTAG={"quattro":["awd"],"xdrive":["awd"],"4matic":["awd"],"alltrack":["awd"],"allroad":["awd"],"scout":["awd"],"r":["awd"],"r32":["awd"],"s3":["awd"],"rs3":["awd"],"s4":["awd"],"rs4":["awd"],"s6":["awd"],"rs6":["awd"],"gti":["fwd"],"gtd":["fwd"],"m3":["rwd"],"m5":["rwd","awd"]};
@@ -733,7 +741,7 @@ var CCK={"Volkswagen":["1.0","1.2","1.4","1.5","1.6","1.8","1.9","2.0","2.5","2.
 var cck="";
 var TAGCC={"114":["1.4","1.6"],"116":["1.5","1.6"],"118":["1.5","1.8","2.0"],"120":["2.0"],"123":["2.0"],"125":["2.0","3.0"],"130":["3.0"],"135":["3.0"],"m135":["3.0"],"316":["1.6","1.8","2.0"],"318":["1.8","1.9","2.0"],"320":["2.0","2.2"],"323":["2.3","2.5"],"325":["2.5"],"328":["2.8"],"330":["3.0"],"335":["3.0"],"340":["3.0"],"m3":["3.0","3.2","4.0"],"518":["1.8","2.0"],"520":["2.0","2.2"],"523":["2.5"],"525":["2.5","3.0"],"528":["2.0","2.8"],"530":["3.0"],"535":["3.0","3.5"],"540":["4.0"],"550":["4.4"],"m5":["5.0"],"725":["2.5"],"728":["2.8"],"730":["3.0"],"735":["3.5"],"740":["3.0","4.0"],"750":["4.4"],"c 180":["1.6","1.8"],"c 200":["1.6","1.8","2.0","2.1"],"c 220":["2.1","2.2"],"c 250":["1.8","2.1","2.2"],"c 300":["2.0","3.0","3.5"],"c 350":["3.0","3.5"],"c 63 amg":["6.2"],"e 200":["1.8","2.0","2.1"],"e 220":["2.0","2.1","2.2"],"e 250":["1.8","2.0","2.1","2.2"],"e 300":["2.0","3.0","3.5"],"e 350":["3.0","3.5"],"e 400":["3.0","3.5"],"e 63 amg":["5.0","6.2"],"tdi":["1.2","1.4","1.6","1.9","2.0","2.5","3.0","4.2"],"tsi":["1.0","1.2","1.4","1.5","1.8","2.0"],"tfsi":["1.4","1.8","2.0","2.5","3.0"],"fsi":["1.4","1.6","2.0","3.2"],"gti":["1.8","2.0"],"gtd":["2.0"],"r32":["3.2"],"s3":["2.0"],"rs3":["2.5"],"s4":["3.0","3.2","4.2"],"rs4":["4.2"],"cdi":["2.1","2.2","3.0"],"cdti":["1.3","1.7","1.9","2.0"],"tdci":["1.5","1.6","1.8","2.0","2.2"],"ecoboost":["1.0","1.5","1.6","2.0"],"dci":["1.5","1.9","2.0","2.2"],"tce":["0.9","1.2","1.3"],"hdi":["1.4","1.6","2.0","2.2"],"bluehdi":["1.5","1.6","2.0"],"puretech":["1.0","1.2"],"thp":["1.6"],"multijet":["1.3","1.6","1.9","2.0","2.4"],"jtd":["1.3","1.6","1.9","2.0","2.4"],"twinair":["0.9"],"t-jet":["1.4"],"d-4d":["1.4","2.0","2.2"],"crdi":["1.1","1.4","1.6","1.7","2.0","2.2"],"gdi":["1.0","1.2","1.4","1.6"],"t-gdi":["1.0","1.6"],"i-dtec":["1.6","2.2"],"i-vtec":["1.3","1.5","1.6","1.8","2.0"],"skyactiv-d":["1.5","2.2"],"skyactiv-g":["1.5","2.0","2.5"],"ddis":["1.3","1.9"],"boosterjet":["1.0","1.4"],"vvt-i":["1.0","1.3","1.4","1.6","1.8"],"dig-t":["1.2","1.6"],"d3":["2.0","2.4"],"d4":["2.0","2.4"],"d5":["2.4"],"t5":["2.0","2.3","2.5"],"t6":["3.0"],"eco-g":["1.0"],"vti":["1.2","1.6"],"opc":["1.6","2.0"]};
 function ccUpd(){if(!CCM)return;const m=mk().trim(),mm=md().trim(),vv=($("f-ver").value||"").trim().toLowerCase(),lk=(m+"|"+mm).toLowerCase(),gg=($("f-gen").value||"").trim().split(" ")[0],ck2=lk+"|"+vv+"|"+gg;if(ck2===cck)return;cck=ck2;const s=$("f-cc"),cur=s.value;let a=null;for(const x in CCM)if(x.toLowerCase()===lk)a=CCM[x];if(!a)for(const x in CCK)if(x.toLowerCase()===m.toLowerCase())a=CCK[x];a=a||CCFULL;const tl=TAGCC[vv];if(tl){const f=a.filter(x=>tl.includes(x));if(f.length)a=f}const gl=(GCC[lk+"|"+vv]||{})[gg]||(GCC[lk+"|"]||{})[gg];if(gl){const f2=tl?gl.filter(x=>tl.includes(x)):gl;a=f2.length?f2:gl}s.innerHTML='<option value="" disabled selected hidden>'+esc(t("Volume"))+'</option>'+a.map(x=>'<option value="'+x+'">'+x+'</option>').join("");if(a.includes(cur))s.value=cur}
-var SP={},FM={P:"Petrol",D:"Diesel",H:"Hybrid",E:"Electric",L:"LPG"},GM={M:"Manual",A:"Automatic",S:"Semi-automatic"},DM={F:"fwd",R:"rwd",A:"awd"},BM={H:"Hatchback",S:"Sedan",E:"Estate",V:"Convertible",C:"Coupe",U:"SUV",M:"Minivan",A:"Van",K:"Pickup"};
+var SP={},FM={P:"Petrol",D:"Diesel",H:"Hybrid",E:"Electric",L:"LPG"},GM={M:"Manual",A:"Automatic",S:"Automatic"},DM={F:"fwd",R:"rwd",A:"awd"},BM={H:"Hatchback",S:"Sedan",E:"Estate",V:"Convertible",C:"Coupe",U:"SUV",M:"Minivan",A:"Van",K:"Pickup"};
 function SPD(k,b,e){SP[k.toLowerCase()]={b:b.split("").map(x=>BM[x]),e:e.split(";").map(r=>{const q=r.split(":");return{f:FM[q[0][0]],c:q[0].slice(1),p:q[1].split("-").map(Number),g:q[2].split("").map(x=>GM[x]),d:q[3].split("").map(x=>DM[x])}})}}
 SPD("Volkswagen|Golf","HEV","P1.0:63-81-85:MS:F;P1.2:51-63-77-81-85:MS:F;P1.4:55-59-66-90-103-110-118-125:MS:F;P1.5:96-110:MS:F;P1.6:55-74-75-85:MA:F;P1.8:66-92-110-132:MA:F;P2.0:85-110-155-162-169-180-195-213-221:MS:F;P2.0:188-206-221-235:MS:A;P3.2:177-184:MS:A;D1.6:66-77-81-85:MS:F;D1.9:50-66-74-77-81-96:MS:F;D2.0:81-103-110-135-147:MS:F;D2.0:110-135:MS:A;H1.4:150:S:F");
 SPD("Volkswagen|Passat","SE","P1.4:90-110:MS:F;P1.5:110:MS:F;P1.6:75-85:M:F;P1.8:88-118-132:MA:F;P2.0:110-147-155-162-206:MS:F;P3.6:220-221:S:A;D1.6:77-88:MS:F;D1.9:74-77-85-96:MS:F;D2.0:81-103-110-125-140:MS:F;D2.0:110-140-176:S:A;H1.4:160:S:F");
@@ -741,7 +749,7 @@ SPD("Volkswagen|Polo","H","P1.0:44-55-59-70-81-85:MS:F;P1.2:44-51-55-66-77-81:MS
 SPD("Volkswagen|Tiguan","U","P1.4:90-110-118:MS:FA;P1.5:96-110:MS:FA;P2.0:132-155-162-169-180-221:MS:A;D2.0:81-103-110-130-140-147:MS:FA");
 SPD("Volkswagen|Touran","M","P1.2:77-81:M:F;P1.4:103-110-125:MS:F;P1.6:75:M:F;D1.6:77-81-85:MS:F;D1.9:74-77:M:F;D2.0:81-103-125-135:MS:F");
 SPD("Audi|A3","HSV","P1.0:85:MS:F;P1.2:63-81:MS:F;P1.4:90-110:MS:F;P1.5:110:MS:F;P1.6:75:M:F;P1.8:118-132:MS:FA;P2.0:147:MS:FA;P2.0:154-195-213-221:MS:A;D1.6:66-77-85:MS:F;D1.9:77:M:F;D2.0:81-103-110-135:MS:FA");
-SPD("Audi|A4","SE","P1.8:88-120-125:MS:FA;P2.0:110-155-185-195:MS:FA;P3.0:150-200:SA:A;D1.9:74-85-96:M:F;D2.0:90-105-110-130-140:MS:FA;D3.0:150-176-195:SA:A");
+SPD("Audi|A4","SE","P1.8:88-120-125:MSA:FA;P2.0:110-155-185-195:MSA:FA;P3.0:150-200:SA:A;D1.9:74-85-96:MA:F;D2.0:90-105-110-130-140:MSA:FA;D3.0:150-176-195:SA:A");
 SPD("Audi|A6","SE","P2.0:132-185-195:SA:FA;P3.0:228-245-250:SA:A;D2.0:105-120-140-150:MS:FA;D3.0:150-180-200-210-230:SA:A");
 SPD("Audi|Q5","U","P2.0:132-165-185-195-221:SA:A;D2.0:105-110-130-140-150:MS:FA;D3.0:150-195-210-230:SA:A");
 SPD("BMW|1 Series","H","P1.5:80-100-103:MS:FR;P1.6:75-100-125:MA:R;P2.0:125-135-170-185-195:MA:RA;P3.0:195-250-265:MA:RA;D1.5:70-85:MS:FR;D2.0:85-105-110-120-140-165:MA:RA");
@@ -766,19 +774,138 @@ D["Hatchback"]=["Hečbek","Хэтчбек","Hatchback"];D["SUV"]=["SUV","Вне�
 var BODYALL=["Hatchback","Sedan","Estate","Coupe","Convertible","SUV","Minivan","Van","Pickup"];
 function spSet(id,vals,lab,ph){const s=$(id),sig=["",...vals].join("|");if([...s.options].map(o=>o.value).join("|")!==sig){const c=s.value;s.innerHTML='<option value="" disabled hidden>'+esc(t(ph))+'</option>'+vals.map(v=>'<option value="'+esc(v)+'">'+esc(lab(v))+'</option>').join("");s.value=vals.includes(c)?c:""}
  let ch=0;if(!s.value&&vals.length===1){s.value=vals[0];ch=1}if(s.value&&!vals.includes(s.value)){s.value="";ch=1}if(!s.value)s.selectedIndex=0;return ch}
-function specUpd(){if(!SP)return;const sp=SP[(mk()+"|"+md()).toLowerCase()],V=id=>$(id).value,u=a=>a.filter((x,i)=>a.indexOf(x)===i);
- if(!sp){spSet("f-body",BODYALL,x=>t(x),"Body type");return}
- for(let i=0;i<4;i++){const c={f:V("f-fuel"),c:V("f-cc"),g:V("f-gear"),d:V("f-dr"),p:V("f-pw")},
+var VC={};
+function spRows(e){return e.split(";").map(r=>{const q=r.split(":");return{f:FM[q[0][0]],c:q[0].slice(1),p:q[1].split("-").map(Number),g:q[2].split("").map(x=>GM[x]),d:q[3].split("").map(x=>DM[x])}})}
+function VCD(k,e){VC[k.toLowerCase()]=spRows(e)}
+VCD("Volkswagen|Golf|GTI","P1.6:81:M:F;P1.8:82-102-110-132:M:F;P2.0:85-110-147-155-162-169-180-195-213-221:MS:F");
+VCD("Volkswagen|Golf|GTD","D2.0:103-125-135-147:MS:F");
+VCD("Volkswagen|Golf|GTE","H1.4:150:S:F");
+VCD("Volkswagen|Golf|R","P2.0:188-206-221-235:MS:A");
+VCD("Volkswagen|Golf|R32","P3.2:177-184:MS:A");
+VCD("Volkswagen|Polo|GTI","P1.4:132:S:F;P1.8:110-141:MS:F;P2.0:147-152:MS:F");
+VCD("Audi|A3|S3","P1.8:154-165:M:A;P2.0:195-221-228:MS:A");
+VCD("Audi|A3|RS3","P2.5:250-270-294:SA:A");
+VCD("Audi|A4|S4","P2.7:195:M:A;P3.0:245-260:SA:A;P4.2:253:MSA:A");
+VCD("Audi|A4|RS4","P2.7:280:M:A;P4.2:309:MS:A;P2.9:331:A:A");
+VCD("Audi|A6|S6","P4.2:250:SA:A;P5.2:320:A:A;P4.0:331:A:A");
+VCD("Audi|A6|RS6","P4.2:331:A:A;P5.0:426:A:A;P4.0:412-445:A:A");
+VCD("Škoda|Octavia|RS","P1.8:132:M:F;P2.0:147-162-169-180-195:MS:F;D2.0:125-135-147:MS:FA;H1.4:180:S:F");
+VCD("Ford|Focus|ST","P2.0:125:M:F;P2.5:166:M:F;P2.0:184:M:F;P2.3:206:MS:F;D2.0:136-140:MS:F");
+VCD("Ford|Focus|RS","P2.0:158:M:F;P2.5:224:M:F;P2.3:257-266:M:A");
+VCD("Opel|Astra|OPC","P2.0:141-177-206:M:F");
+VCD("Opel|Corsa|OPC","P1.6:141-152:M:F");
+VCD("BMW|3 Series|M3","P2.3:147-175:M:R;P3.0:210-317-331-353-375:MA:RA;P3.2:236-252:MA:R;P4.0:309:MA:R");
+VCD("BMW|5 Series|M5","P3.5:210:M:R;P3.6:232:M:R;P3.8:250:M:R;P4.9:294:M:R;P5.0:373:MA:R;P4.4:412-423-441:A:RA");
+VCD("BMW|1 Series|M135","P3.0:235-250:MA:RA;P2.0:225:A:A");
+VCD("Mercedes-Benz|C-Class|C 63 AMG","P6.2:336-358:A:R;P4.0:350-375:A:R");
+VCD("Mercedes-Benz|E-Class|E 63 AMG","P5.5:386-420:A:RA;P6.2:386:A:R;P4.0:420-450:A:A");
+VCD("Mercedes-Benz|A-Class|A 45 AMG","P2.0:265-280-285-310:A:A");
+VCD("Mercedes-Benz|A-Class|A 35 AMG","P2.0:225:A:A");
+VCD("Seat|Leon|Cupra","P1.8:132-165:M:F;P2.0:177-195-206-213-221-228:MS:FA");
+VCD("Seat|Leon|Cupra R","P1.8:165:M:F;P2.0:195-199-206-221:M:F");
+VCD("Seat|Ibiza|Cupra","P1.4:132:S:F;P1.8:132:MS:F");
+VCD("Renault|Megane|RS","P2.0:165-169-184-195-201-206:M:F;P1.8:205-221-224:MS:F");
+VCD("Renault|Clio|RS","P2.0:125-145-147:M:F;P1.6:147-162:S:F");
+VCD("Peugeot|208|GTi","P1.6:147-153:M:F");
+VCD("Peugeot|308|GTi","P1.6:147-199:M:F");
+VCD("Peugeot|207|RC","P1.6:128:M:F");
+VCD("Ford|Fiesta|ST","P2.0:110:M:F;P1.6:134:M:F;P1.5:147:M:F");
+VCD("Mini|Cooper|S","P1.6:120-128-135:MA:F;P2.0:141-143:MA:F");
+VCD("Mini|Cooper|JCW","P1.6:155-160:M:F;P2.0:170-185:MA:FA");
+VCD("Honda|Civic|Type R","P2.0:147-148-228-235-243:M:F");
+VCD("Hyundai|i30|N","P2.0:184-202-206:MS:F");
+VCD("Kia|Ceed|GT","P1.6:150:MS:F");
+VCD("Toyota|Yaris|GR","P1.6:192-200:M:A");
+(function(){const a={"Seat|Leon":["Cupra","Cupra R","FR","ST"],"Seat|Ibiza":["Cupra","FR"],"Renault|Megane":["RS","GT"],"Renault|Clio":["RS","GT Line"],"Peugeot|208":["GTi"],"Peugeot|308":["GTi"],"Peugeot|207":["RC"],"Ford|Fiesta":["ST","Titanium"],"Mini|Cooper":["S","JCW"],"Honda|Civic":["Type R","Type S"],"Hyundai|i30":["N"],"Kia|Ceed":["GT"],"Toyota|Yaris":["GR"],"Opel|Corsa":["OPC"],"Mercedes-Benz|A-Class":["A 35 AMG","A 45 AMG"],"BMW|1 Series":["M135"]};for(const k in a)VER[k]=[...new Set([...(VER[k]||[]),...a[k]])]})();
+function varSp(sp){const mkey=(mk()+"|"+md()).toLowerCase(),vv=($("f-ver").value||"").trim().toLowerCase();if(!vv)return sp;
+ const vt=Object.keys(VC).find(k=>k.startsWith(mkey+"|")&&(vv===k.slice(mkey.length+1)||vv.startsWith(k.slice(mkey.length+1)+" ")));
+ if(vt){let e=VC[vt];const gn=($("f-gen").value||"").trim().split(" ")[0].toLowerCase(),pg=mkey==="volkswagen|golf"&&PWGEN[vt.slice(mkey.length+1)+"|"+gn];
+  if(pg){const f=e.map(r=>({...r,p:r.p.filter(x=>pg.includes(x))})).filter(r=>r.p.length);if(f.length)e=f}
+  return{b:sp?sp.b:(BD[mkey]||BODYALL),e}}
+ if(sp&&TAGCC[vv]){const f=sp.e.filter(r=>TAGCC[vv].includes(r.c));if(f.length)return{b:sp.b,e:f}}
+ return sp}
+var RS={"volkswagen|Tiptronic (8)":["touareg","amarok"],"audi|Multitronic (CVT)":["a4","a5","a6","a8"],"audi|R tronic":["r8"],"audi|Tiptronic (8)":["a4","a5","a6","a7","a8","q5","q7","q8"]};
+function gearVals(cats){const y=+$("f-year").value||0,k=TRG[mk()],o=[];
+ if(cats.includes("Manual"))o.push("Manual");
+ if(cats.includes("Automatic")){const ns=["vw","audi","sk","bmw"].includes(k)?(TRL[k]||[]).filter(r=>(!y||(y>=r.a&&y<=r.b))&&(!RS[mk().toLowerCase()+"|"+r.n]||RS[mk().toLowerCase()+"|"+r.n].includes(md().toLowerCase()))).map(r=>r.n.replace(/\s*\(\d+(?:-speed)?\)/g,"")).filter((x,i,a)=>a.indexOf(x)===i):[];
+  if(ns.length)ns.forEach(n=>o.push("Automatic|"+n));else o.push("Automatic")}return o}
+function gearLab(x){const q=x.split("|");return q[1]?t(q[0])+" · "+q[1]:t(x)}
+function specUpd(){if(!SP||!window.BD||!window.VC)return;const V=id=>$(id).value,u=a=>a.filter((x,i)=>a.indexOf(x)===i),sp=varSp(SP[(mk()+"|"+md()).toLowerCase()]);
+ if(!sp){spSet("f-gear",gearVals(["Manual","Automatic"]),gearLab,"Transmission");spSet("f-body",BD[(mk()+"|"+md()).toLowerCase()]||BODYALL,x=>t(x),"Body type");return}
+ for(let i=0;i<4;i++){const c={f:V("f-fuel"),c:V("f-cc"),g:V("f-gear").split("|")[0],d:V("f-dr"),p:V("f-pw")},
   ok=(r,k)=>(k==="f"||!c.f||r.f===c.f)&&(k==="c"||!c.c||r.c===c.c)&&(k==="g"||!c.g||r.g.includes(c.g))&&(k==="d"||!c.d||r.d.includes(c.d))&&(k==="p"||!c.p||r.p.includes(+c.p)),
   R=k=>sp.e.filter(r=>ok(r,k));let ch=0;
   ch|=spSet("f-fuel",u(R("f").map(r=>r.f)),x=>t(x),"Fuel");
   ch|=spSet("f-cc",u(R("c").map(r=>r.c)).sort((a,b)=>a-b),x=>x,"Volume");
-  ch|=spSet("f-gear",u(R("g").flatMap(r=>r.g)),x=>t(x),"Transmission");
+  ch|=spSet("f-gear",gearVals(u(R("g").flatMap(r=>r.g))),gearLab,"Transmission");
   ch|=spSet("f-dr",u(R("d").flatMap(r=>r.d)),x=>t(DRN[x]),"Drive");
   ch|=spSet("f-pw",u(R("p").flatMap(r=>r.p)).sort((a,b)=>a-b).map(String),x=>x+" kW ("+Math.round(x*1.35962)+" "+t("hp")+")","Engine power (kW)");
   if(!ch)break}
  spSet("f-body",sp.b,x=>t(x),"Body type")}
-function gateM(){$("f-model").disabled=!mk();genUpd();pwUpd();drUpd();specUpd();gateUpd();regHint()}
+var BD={};
+function BDD(mk,s){s.split(";").forEach(r=>{const i=r.lastIndexOf(":");BD[(mk+"|"+r.slice(0,i)).toLowerCase()]=r.slice(i+1).split("").map(x=>BM[x])})}
+BDD("Volkswagen","Golf:HEV;Passat:SE;Polo:HS;Tiguan:U;Touran:M;Caddy:MA;Jetta:SE;Touareg:U;Amarok:K;Arteon:SE;Beetle:HV;Bora:SE;CC:S;Eos:V;Fox:H;ID.3:H;ID.4:U;Lupo:H;Multivan:MA;Phaeton:S;Scirocco:C;Sharan:M;T-Cross:U;T-Roc:UV;Taigo:U;Transporter:AM;Up!:H;Vento:S");
+BDD("Audi","A4:SE;A6:SE;A3:HSV;Q5:U;Q7:U;A5:CHV;80:SEV;100:SE;A1:H;A2:H;A7:H;A8:S;Q2:U;Q8:U;R8:CV;TT:CV;e-tron:U");
+BDD("BMW","3 Series:SEHCV;5 Series:SEH;1 Series:HCV;7 Series:S;X5:U;X3:U;X1:U;2 Series:HCVM;4 Series:CV;6 Series:CV;8 Series:CVS;M3:SECV;M5:SE;X2:U;X4:U;X6:U;X7:U;Z4:CV;i3:H;i4:S;iX:U");
+BDD("Mercedes-Benz","C-Class:SECV;E-Class:SECV;A-Class:HS;B-Class:M;S-Class:SCV;GLC:UC;ML / GLE:UC;Vito:AM;Sprinter:A;190:S;CLA:SE;CLK:CV;CLS:SE;Citan:AM;EQC:U;G-Class:U;GL / GLS:U;GLA:U;GLB:U;SL:V;SLK:V;V-Class:M");
+BDD("Opel","Astra:HSEV;Corsa:H;Insignia:SHE;Vectra:SHE;Zafira:M;Meriva:M;Mokka:U;Adam:H;Agila:H;Antara:U;Combo:AM;Crossland:U;Frontera:U;Grandland:U;Kadett:HSE;Movano:A;Omega:SE;Signum:H;Tigra:CV;Vivaro:AM");
+BDD("Škoda","Octavia:HE;Fabia:HSE;Superb:SHE;Rapid:HS;Kodiaq:U;Karoq:U;Citigo:H;Enyaq:U;Felicia:HE;Kamiq:U;Roomster:M;Scala:H;Yeti:U");
+BDD("Renault","Clio:HSE;Megane:HSECV;Scenic:M;Captur:U;Kangoo:MA;Laguna:HE;Arkana:U;Austral:U;Espace:M;Fluence:S;Kadjar:U;Koleos:U;Master:A;Modus:M;Talisman:SE;Thalia:S;Trafic:AM;Twingo:H;Zoe:H");
+BDD("Peugeot","206:HEVC;207:HEV;208:H;307:HEV;308:HEV;3008:UM;508:SE;107:H;108:HV;2008:U;301:S;406:SEC;407:SEC;5008:UM;Boxer:A;Expert:AM;Partner:MA;RCZ:C;Rifter:M");
+BDD("Ford","Focus:HSE;Fiesta:H;Mondeo:SHE;Kuga:U;C-Max:M;Transit:A;B-Max:M;EcoSport:U;Edge:U;Escort:HSE;Fusion:H;Galaxy:M;Ka:H;Mustang:CV;Puma:CU;Ranger:K;S-Max:M;Tourneo:MA");
+BDD("Toyota","Corolla:HSE;Yaris:H;RAV4:U;Auris:HE;C-HR:U;Land Cruiser:U;Avensis:SE;Aygo:H;Camry:S;Hilux:K;Prius:H;Proace:AM;Supra:C;Verso:M");
+BDD("Fiat","Punto:H;Panda:H;500:HV;Tipo:HSE;Doblo:MA;Bravo:H;500L:M;500X:U;Croma:HE;Ducato:A;Fiorino:AM;Freemont:M;Grande Punto:H;Idea:M;Linea:S;Multipla:M;Qubo:M;Sedici:U;Stilo:HE;Uno:H");
+BDD("Citroën","C3:H;C4:HSC;C5:SE;Berlingo:MA;C4 Picasso:M;C1:H;C2:H;C3 Aircross:U;C4 Cactus:U;C5 Aircross:U;C8:M;DS3:HV;Jumper:A;Jumpy:AM;Nemo:A;Saxo:H;Xsara:HEC");
+BDD("Hyundai","i30:HE;Tucson:U;i20:H;i10:H;Santa Fe:U;Accent:HS;Atos:H;Bayon:U;Elantra:S;Getz:H;Ioniq:H;Kona:U;Matrix:M;Sonata:S;ix20:M;ix35:U");
+BDD("Kia","Sportage:U;Ceed:HE;Rio:HS;Picanto:H;Sorento:U;Carens:M;Cerato:SH;EV6:U;Niro:U;Optima:SE;Soul:U;Stinger:H;Stonic:U;Venga:M;XCeed:U");
+BDD("Seat","Leon:HE;Ibiza:HE;Ateca:U;Altea:M;Toledo:SH;Alhambra:M;Arona:U;Cordoba:SE;Exeo:SE;Mii:H;Tarraco:U");
+BDD("Dacia","Duster:U;Sandero:H;Logan:SE;Dokker:MA;Jogger:EM;Lodgy:M;Spring:H");
+BDD("Mazda","3:HS;6:SE;CX-5:U;2:H;5:M;CX-3:U;CX-30:U;CX-60:U;MX-5:V");
+BDD("Nissan","Qashqai:U;Juke:U;Micra:H;X-Trail:U;Almera:HS;Leaf:H;Navara:K;Note:M;Pathfinder:U;Patrol:U;Primera:SHE;Pulsar:H");
+BDD("Volvo","XC60:U;XC90:U;V40:H;S60:S;C30:H;S40:S;S80:S;S90:S;V50:E;V60:E;V70:E;V90:E;XC40:U");
+BDD("Honda","Civic:HS;CR-V:U;Jazz:H;Accord:SE;HR-V:U;Insight:H;ZR-V:U");
+BDD("Suzuki","Vitara:U;Swift:H;SX4:HU;Jimny:U;Alto:H;Baleno:H;Celerio:H;Grand Vitara:U;Ignis:H;S-Cross:U;Splash:H");
+BDD("Alfa Romeo","Giulietta:H;147:H;159:SE;Giulia:S;Stelvio:U;156:SE;166:S;4C:CV;Brera:C;GT:C;MiTo:H;Tonale:U");
+BDD("Land Rover","Range Rover Sport:U;Range Rover Evoque:U;Discovery:U;Defender:U;Discovery Sport:U;Freelander:U;Range Rover:U;Range Rover Velar:U");
+BDD("Jeep","Compass:U;Renegade:U;Grand Cherokee:U;Avenger:U;Cherokee:U;Patriot:U;Wrangler:U");
+BDD("Mini","Cooper:HCV;Countryman:U;Cabrio:V;Clubman:E;Paceman:U");
+BDD("Mitsubishi","Outlander:U;ASX:U;Lancer:SH;Pajero:U;Colt:H;Eclipse Cross:U;L200:K;Space Star:H");
+BDD("Porsche","Cayenne:U;Macan:U;911:CV;Boxster:V;Cayman:C;Panamera:SE;Taycan:SE");
+BDD("Tesla","Model 3:S;Model Y:U;Model S:S;Model X:U");
+BDD("Lexus","RX:U;NX:U;IS:SCV;CT:H;ES:S;GS:S;LS:S;UX:U");
+BDD("Chevrolet","Aveo:HS;Cruze:SHE;Spark:H;Captiva:U;Camaro:CV;Lacetti:SHE;Matiz:H;Orlando:M;Trax:U");
+BDD("Zastava","Yugo:H;Florida:H;101:H;128:H;750:S");
+BDD("Cupra","Formentor:U;Born:H;Leon:HE;Ateca:U");
+BDD("Lada","Niva:U;Granta:SHE;Kalina:HSE;Samara:H;Vesta:SE");
+var TRL={},TRG={"Volkswagen":"vw","Audi":"audi","Seat":"sk","Škoda":"sk","Cupra":"sk","BMW":"bmw","Mini":"mini","Mercedes-Benz":"mb","Opel":"opel","Ford":"ford","Renault":"rn","Dacia":"dacia","Peugeot":"psa","Citroën":"psa","Fiat":"fiat","Alfa Romeo":"fiat","Toyota":"toy","Lexus":"toy","Hyundai":"hk","Kia":"hk","Honda":"honda","Mazda":"mazda","Nissan":"nissan","Volvo":"volvo","Suzuki":"suzuki","Tesla":"tesla"};
+function TRD(g,s){TRL[g]=(s).split(";").map(r=>{const q=r.split(":");return{n:q[0],c:GM[q[1]],a:+q[2],b:+q[3]||2100}})}
+TRD("vw","Tiptronic:A:1990:2013;DSG:S:2003:;Tiptronic (8):A:2009:");
+TRD("audi","Tiptronic:A:1990:2012;Multitronic (CVT):A:2000:2014;S tronic:S:2004:;R tronic:S:2006:2014;Tiptronic (8):A:2008:");
+TRD("sk","Tiptronic:A:2000:2013;DSG:S:2003:");
+TRD("bmw","Steptronic (ZF):A:1993:");
+TRD("mini","Steptronic:A:2001:;DCT:S:2014:");
+TRD("mb","4G-Tronic:A:1990:2002;5G-Tronic:A:1996:2013;7G-Tronic:A:2003:2018;9G-Tronic:A:2013:;7G-DCT:S:2013:;8G-DCT:S:2016:;AMG SPEEDSHIFT:S:2007:;Sequentronic (SMG):S:2000:2005");
+TRD("opel","Easytronic:S:2001:2016;Automatic (Aisin):A:1990:;Automatic (6-speed):A:2008:;Automatic (8-speed):A:2017:");
+TRD("ford","Durashift EST:S:2001:2008;PowerShift:S:2008:2020;SelectShift:A:2010:;Automatic:A:1990:;Automatic (8-speed):A:2018:");
+TRD("rn","Quickshift:S:2007:2013;EDC:S:2009:;Automatic (AL4):A:1996:;CVT (Xtronic):A:2013:");
+TRD("dacia","Easy-R:S:2013:;Automatic:A:2010:");
+TRD("psa","Tiptronic (AL4):A:1996:2012;EGS:S:2001:2012;MCP:S:2008:2016;EAT6:A:2012:;EAT8:A:2017:");
+TRD("fiat","Selespeed:S:1998:2008;Dualogic:S:2005:2017;TCT (Dual clutch):S:2013:;Automatic:A:1990:");
+TRD("toy","Multidrive S:S:2006:2018;Multidrive (CVT):A:2002:;e-CVT (hybrid):A:1997:;Automatic:A:1990:;Direct Shift-CVT:A:2018:;Automatic (8-speed):A:2016:");
+TRD("hk","Automatic (4-speed):A:1990:2012;Automatic (6-speed):A:2007:;Automatic (8-speed):A:2015:;DCT (7-speed):S:2012:;CVT (IVT):A:2017:");
+TRD("honda","i-Shift:S:2006:2018;CVT:A:2008:;Automatic:A:1990:;Automatic (9-speed):A:2014:");
+TRD("mazda","Skyactiv-Drive:A:2011:;Automatic:A:1990:2012");
+TRD("nissan","Xtronic CVT:A:2006:;Automatic:A:1990:;DCT:S:2021:");
+TRD("volvo","Geartronic:A:1999:;Powershift:S:2009:2018;Automatic (8-speed Aisin):A:2013:");
+TRD("suzuki","AGS:S:2014:;CVT:A:2010:;Automatic:A:1990:");
+TRD("tesla","Single-speed (EV):A:2012:");
+TRD("gen","Automatic:A:1990:;Semi-automatic (robotized):S:2000:;CVT:A:2005:;DCT (Dual clutch):S:2008:");
+
+D["Transmission type"]=["Tip mjenjača","Тип коробки","Lloji i transmisionit"];
+function yrUpd(){const s=$("f-year");if(!s)return;const m=(mk()+"|"+md()).toLowerCase(),gn=($("f-gen").value||"").trim().split(" ")[0].toLowerCase();
+ let r=gn&&YR[m+"|"+gn]||YM[m]||[1980,2026],y1=r[0],y2=Math.min(r[1],2026),vals=[];for(let y=y2;y>=y1;y--)vals.push(String(y));
+ spSet("f-year",vals,x=>x,"Year")}
+function gateM(){$("f-model").disabled=!mk();genUpd();pwUpd();drUpd();yrUpd();specUpd();gateUpd();regHint()}
 function regYM(m){const n=new Date(),y=n.getFullYear(),c=n.getMonth()+1;return(+m<c?y+1:y)+"-"+m}
 function regHint(){const m=$("f-regd").value;$("f-regh").textContent=m?"\u2192 "+fmtM(regYM(m)):""}
 D["Make"]=["Proizvođač","Производитель","Prodhuesi"];D["make"]=["proizvođača","производителя","prodhuesin"];
