@@ -323,7 +323,7 @@ const MOD={"Volkswagen":[["Golf","Passat","Polo","Tiguan","Touran","Caddy","Jett
 "Cupra":[["Formentor","Born","Leon"],["Ateca"]],
 "Lada":[["Niva"],["Granta","Kalina","Samara","Vesta"]]};
 const GEN={};
-const YR={},YM={};function G(mk,ms,d){const a=d.split(";").map(x=>{const[n,r]=x.split(" "),[p,q]=r.split("-"),y=v=>(v>=70?"19":"20")+v,l=n.replace(/^Mk/,"").toLowerCase();ms.split(",").forEach(m=>{const k=(mk+"|"+m).toLowerCase(),a1=+y(p),b1=q?+y(q):2026;YR[k+"|"+l]=[a1,b1];YM[k]=YM[k]?[Math.min(YM[k][0],a1),Math.max(YM[k][1],b1)]:[a1,b1]});return n.replace(/^Mk/,"")});ms.split(",").forEach(m=>GEN[mk+"|"+m]=a)}
+const YR={},YM={};function G(mk,ms,d){const a=d.split(";").map(x=>{const[n,r]=x.split(" "),[p,q]=r.split("-"),y=v=>(v>=70?"19":"20")+v,l=n.replace(/^Mk/,"").toLowerCase();ms.split(",").forEach(m=>{const k=(mk+"|"+m).toLowerCase(),a1=+y(p),b1=q?+y(q):2026;YR[k+"|"+l]=[a1,b1];YM[k]=YM[k]?[Math.min(YM[k][0],a1),Math.max(YM[k][1],b1)]:[a1,b1]});return n.replace(/^Mk/,"")});if(mk==="Volkswagen")ms.split(",").forEach(m=>GEN[mk+"|"+m]=a)}
 G("Volkswagen","Golf","Mk1 74-83;Mk2 83-92;Mk3 91-97;Mk4 97-03;Mk5 03-08;Mk6 08-12;Mk7 12-17;Mk7.5 17-19;Mk8 19-");
 G("Volkswagen","Passat","B2 80-88;B3 88-93;B4 93-96;B5 96-00;B5.5 00-05;B6 05-10;B7 10-14;B8 14-23");
 G("Volkswagen","Polo","Mk2 81-94;6N 94-01;9N 01-09;6R 09-17;AW 17-");
@@ -774,6 +774,15 @@ D["Hatchback"]=["Hečbek","Хэтчбек","Hatchback"];D["SUV"]=["SUV","Вне�
 var BODYALL=["Hatchback","Sedan","Estate","Coupe","Convertible","SUV","Minivan","Van","Pickup"];
 function spSet(id,vals,lab,ph){const s=$(id),sig=["",...vals].join("|");if([...s.options].map(o=>o.value).join("|")!==sig){const c=s.value;s.innerHTML='<option value="" disabled hidden>'+esc(t(ph))+'</option>'+vals.map(v=>'<option value="'+esc(v)+'">'+esc(lab(v))+'</option>').join("");s.value=vals.includes(c)?c:""}
  let ch=0;if(!s.value&&vals.length===1){s.value=vals[0];ch=1}if(s.value&&!vals.includes(s.value)){s.value="";ch=1}if(!s.value)s.selectedIndex=0;return ch}
+Object.assign(CCK,{"Alfa Romeo":["0.9","1.4","1.6","1.7","1.8","1.9","2.0","2.2","2.4","2.9","3.0","3.2"],"Land Rover":["2.0","2.2","2.4","2.7","3.0","3.6","4.4","5.0"],"Jeep":["1.3","1.4","1.6","2.0","2.2","2.5","2.8","3.0","3.6","4.0","5.7","6.4"],"Mitsubishi":["1.0","1.2","1.3","1.5","1.6","1.8","2.0","2.2","2.4","3.0","3.2"],"Porsche":["2.0","2.5","2.7","2.9","3.0","3.2","3.4","3.6","3.8","4.0","4.4","4.8"],"Tesla":["0.0"],"Lexus":["1.8","2.0","2.5","3.0","3.5","4.6","5.0"],"Chevrolet":["0.8","1.0","1.2","1.4","1.6","1.8","2.0","2.4","3.6","6.2"],"Zastava":["0.8","1.1","1.3","1.4","1.6"],"Cupra":["1.4","1.5","2.0"],"Lada":["1.2","1.4","1.5","1.6","1.7","1.8"]});
+(function(){const a={"BMW|M3":"2.3,3.0,3.2,4.0","BMW|M5":"3.5,3.6,3.8,4.4,4.9,5.0","BMW|X6":"3.0,4.4","BMW|X7":"3.0,4.4","BMW|X4":"2.0,3.0","BMW|X2":"1.5,2.0","BMW|6 Series":"2.0,3.0,4.4","BMW|8 Series":"3.0,4.4","BMW|Z4":"2.0,2.2,2.5,3.0,3.2","BMW|2 Series":"1.5,2.0,3.0","BMW|4 Series":"2.0,3.0",
+"Audi|R8":"4.2,5.2","Audi|TT":"1.8,2.0,2.5,3.2","Audi|A5":"1.8,2.0,2.7,3.0,3.2,4.2","Audi|A7":"2.0,3.0,4.0","Audi|A8":"2.8,3.0,3.7,4.0,4.2,6.0","Audi|Q7":"2.0,3.0,3.6,4.2,6.0","Audi|Q8":"3.0,4.0","Audi|Q5":"1.8,2.0,3.0,3.2","Audi|Q3":"1.4,1.5,2.0","Audi|A1":"1.0,1.2,1.4,1.5,1.6,2.0",
+"Porsche|911":"3.0,3.4,3.6,3.8,4.0","Porsche|Cayman":"2.0,2.5,2.7,3.4,3.8,4.0","Porsche|Boxster":"2.0,2.5,2.7,3.2,3.4,3.8","Porsche|Cayenne":"2.9,3.0,3.2,3.6,4.0,4.1,4.5,4.8","Porsche|Macan":"2.0,2.9,3.0,3.6","Porsche|Panamera":"2.9,3.0,3.6,4.0,4.8",
+"Mercedes-Benz|S-Class":"2.9,3.0,3.5,4.0,4.7,5.0,5.5,6.0","Mercedes-Benz|G-Class":"2.9,3.0,4.0,5.5,6.0","Mercedes-Benz|SL":"3.0,3.5,4.0,4.7,5.5","Mercedes-Benz|SLK":"1.8,2.0,3.0,3.5","Mercedes-Benz|CLS":"2.0,2.9,3.0,3.5,5.5","Mercedes-Benz|ML / GLE":"2.1,2.9,3.0,3.5,4.0,5.5","Mercedes-Benz|GL / GLS":"3.0,3.5,4.0,4.7,5.5","Mercedes-Benz|GLC":"2.0,2.1,3.0","Mercedes-Benz|CLA":"1.3,1.6,2.0","Mercedes-Benz|CLK":"1.8,2.0,3.0,3.5,5.0,5.4"};
+for(const k in a)CCM[k]=a[k].split(",")})();
+SPD("BMW|M3","SECV","P2.3:147-175:M:R;P3.0:210-317-331-353-375:MA:RA;P3.2:236-252:MA:R;P4.0:309:MA:R");
+SPD("BMW|M5","SE","P3.5:210:M:R;P3.6:232:M:R;P3.8:250:M:R;P4.9:294:M:R;P5.0:373:MA:R;P4.4:412-423-441:A:RA");
+SPD("Audi|R8","CV","P4.2:309-331:MA:A;P5.2:386-397-419-449:A:AR");
 var VC={};
 function spRows(e){return e.split(";").map(r=>{const q=r.split(":");return{f:FM[q[0][0]],c:q[0].slice(1),p:q[1].split("-").map(Number),g:q[2].split("").map(x=>GM[x]),d:q[3].split("").map(x=>DM[x])}})}
 function VCD(k,e){VC[k.toLowerCase()]=spRows(e)}
@@ -905,7 +914,8 @@ D["Transmission type"]=["Tip mjenjača","Тип коробки","Lloji i transmi
 function yrUpd(){const s=$("f-year");if(!s)return;const m=(mk()+"|"+md()).toLowerCase(),gn=($("f-gen").value||"").trim().split(" ")[0].toLowerCase();
  let r=gn&&YR[m+"|"+gn]||YM[m]||[1980,2026],y1=r[0],y2=Math.min(r[1],2026),vals=[];for(let y=y2;y>=y1;y--)vals.push(String(y));
  spSet("f-year",vals,x=>x,"Year")}
-function gateM(){$("f-model").disabled=!mk();genUpd();pwUpd();drUpd();yrUpd();specUpd();gateUpd();regHint()}
+function genVW(){const g=$("f-gw"),v=mk()==="Volkswagen";g.hidden=!v;if(!v)$("f-gen").value=""}
+function gateM(){$("f-model").disabled=!mk();genUpd();genVW();pwUpd();drUpd();yrUpd();specUpd();gateUpd();regHint()}
 function regYM(m){const n=new Date(),y=n.getFullYear(),c=n.getMonth()+1;return(+m<c?y+1:y)+"-"+m}
 function regHint(){const m=$("f-regd").value;$("f-regh").textContent=m?"\u2192 "+fmtM(regYM(m)):""}
 D["Make"]=["Proizvođač","Производитель","Prodhuesi"];D["make"]=["proizvođača","производителя","prodhuesin"];
