@@ -29,11 +29,10 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--i
 .cb{padding:10px 12px}.t{font-weight:700}.p{color:var(--ac);font-weight:800;font-size:18px;margin:2px 0}.m{color:var(--mu);font-size:13px}
 .ago{font-size:12px;color:var(--mu);margin-top:2px}.grid.fb .ago{order:3}
 #detail .dh h2{font-size:24px}#detail .pr .p{font-size:24px}#detail .pr .pl{font-size:15px}#detail .sg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;margin:10px 0}#detail .sc{display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;padding:10px 8px;min-height:54px;border:1px solid var(--bd);border-radius:12px;background:var(--in);min-width:0}#detail .sc .ic{width:22px;height:22px;flex:none;color:var(--mu)}#detail .sc b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}#detail .vr{margin:0 0 8px}#detail .note{font-size:14px}#detail .desc{font-size:15px}#detail .agod{font-size:14px;margin:0 0 6px}
-#detail{padding:0;overflow:visible;height:92%}
-.adt{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:none;scrollbar-width:none;touch-action:pan-y}
-.adt.dr{scroll-snap-type:none}
+#detail{padding:0;overflow:hidden;height:92%}
+.adt{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .adt::-webkit-scrollbar{display:none}
-.ad{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:none;contain:layout style;scroll-snap-align:start;scroll-snap-stop:always;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.ad{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scroll-snap-align:start;scroll-snap-stop:always;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .empty{text-align:center;color:var(--mu);padding:40px 10px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
 .modal.on{display:flex}
@@ -489,24 +488,9 @@ function adSync(){const tr=adTr(),w=tr.clientWidth||1,n=adList.length;if(!n)retu
  for(let k=i-3;k<=i+3;k++){if(k<0||k>=n)continue;if(Math.abs(k-i)<=1)fillAd(k);else if(Math.abs(k-i)>2)clearAd(k)}}
 function adGo(dir){const tr=adTr(),i=curIdx+dir;if(!$("m1").classList.contains("on")||i<0||i>=adList.length)return;tr.scrollTo({left:i*tr.clientWidth,behavior:"smooth"})}
 (function(){const tr=adTr();let raf=0;
- tr.addEventListener("scroll",()=>{if(raf||tr.classList.contains("dr"))return;raf=requestAnimationFrame(()=>{raf=0;adSync()})},{passive:true});
+ tr.addEventListener("scroll",()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;adSync()})},{passive:true});
  window.addEventListener("resize",()=>{if($("m1").classList.contains("on"))tr.scrollLeft=curIdx*tr.clientWidth});
  document.addEventListener("keydown",e=>{if($("m1").classList.contains("on")&&!$("lb").classList.contains("on")&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))){if(e.key==="ArrowRight")adGo(1);else if(e.key==="ArrowLeft")adGo(-1)}})})();
-(function(){const tr=adTr();let id=null,x0=0,y0=0,s0=0,w=1,si=0,drag=false,tx=0,pend=0,raf=0,sup=false,sm=[];
- const clamp=x=>Math.max(Math.max(0,si-1)*w,Math.min(Math.min(adList.length-1,si+1)*w,x));
- const vel=()=>{const n=performance.now();sm=sm.filter(p=>n-p.t<100);if(sm.length<2)return 0;const a=sm[0],b=sm[sm.length-1];return b.t>a.t&&n-b.t<80?(b.x-a.x)/(b.t-a.t):0};
- function settle(t){cancelAnimationFrame(raf);const from=tr.scrollLeft,to=t*w,d0=performance.now(),dur=110+90*Math.min(1,Math.abs(to-from)/w);
-  (function step(now){const k=Math.min(1,(now-d0)/dur),e=1-Math.pow(1-k,3);tr.scrollLeft=from+(to-from)*e;if(k<1)raf=requestAnimationFrame(step);else{tr.classList.remove("dr");curIdx=t;curOpen=adList[t];setTimeout(adSync,40)}})(d0)}
- function finish(){if(!drag){id=null;return}if(pend){cancelAnimationFrame(pend);pend=0;tr.scrollLeft=tx}
-  const d=tr.scrollLeft-si*w,v=vel();let t=si;if(d>w*.25||(v<-.3&&d>16))t=si+1;else if(d<-w*.25||(v>.3&&d<-16))t=si-1;
-  t=Math.max(0,Math.min(adList.length-1,t));drag=false;id=null;sup=true;setTimeout(()=>{sup=false},60);settle(t)}
- tr.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||!e.isPrimary)return;if(e.target.closest(".gal,input,textarea,select"))return;cancelAnimationFrame(raf);cancelAnimationFrame(pend);pend=0;tr.classList.remove("dr");w=tr.clientWidth||1;si=Math.round(tr.scrollLeft/w);id=e.pointerId;x0=e.clientX;y0=e.clientY;s0=tr.scrollLeft;drag=false;sm=[{t:performance.now(),x:e.clientX}]});
- tr.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const dx=e.clientX-x0,dy=e.clientY-y0;
-  if(!drag){if(Math.abs(dy)>6&&Math.abs(dy)>=Math.abs(dx)){id=null;return}if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){drag=true;tr.classList.add("dr");try{tr.setPointerCapture(e.pointerId)}catch(_){}}else return}
-  sm.push({t:performance.now(),x:e.clientX});tx=clamp(s0-dx);if(!pend)pend=requestAnimationFrame(()=>{pend=0;tr.scrollLeft=tx})});
- tr.addEventListener("pointerup",e=>{if(e.pointerId!==id)return;finish()});
- tr.addEventListener("pointercancel",e=>{if(e.pointerId!==id)return;if(drag)finish();else id=null});
- tr.addEventListener("click",e=>{if(sup){e.stopPropagation();e.preventDefault()}},true)})();
 $("vm").onclick=()=>{vmode=vmode==="fb"?"list":"fb";try{localStorage.setItem("ap_vm",vmode)}catch(e){}render()};
 $("grid").onclick=e=>{if(e.target.closest(".car"))return;const k=e.target.closest(".card");if(k)open(k.dataset.id)};
 ["q","fuel","city","maxp","sort"].forEach(i=>$(i).oninput=render);
@@ -683,7 +667,7 @@ function carousel(el,imgs,o){
   return{go:k=>{i=k;draw()},get i(){return cur()}};
 }
 (function(){const sh=$("detail"),m=$("m1");let y0=null,x0=0,dy=0,drag=false;
-  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;drag=false;sh.style.transition="none"},{passive:true});
+  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;const cp=curPanel();if(!e.target.closest(".gal")&&cp&&cp.querySelector(".gal")){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;drag=false;sh.style.transition="none"},{passive:true});
   sh.addEventListener("touchmove",e=>{if(y0===null)return;const t=e.touches[0],ddy=t.clientY-y0,ddx=t.clientX-x0;
     if(!drag){if((curPanel()||{}).scrollTop>0){y0=t.clientY;x0=t.clientX;return}
       if(ddy>8&&ddy>Math.abs(ddx)*1.5)drag=true;else return}
