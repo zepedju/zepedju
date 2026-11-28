@@ -28,8 +28,11 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--i
 .ph{aspect-ratio:4/3;background:var(--bd) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:40px}
 .cb{padding:10px 12px}.t{font-weight:700}.p{color:var(--ac);font-weight:800;font-size:18px;margin:2px 0}.m{color:var(--mu);font-size:13px}
 .ago{font-size:12px;color:var(--mu);margin-top:2px}.grid.fb .ago{order:3}
-#detail .dh h2{font-size:24px}#detail .pr .p{font-size:24px}#detail .pr .pl{font-size:15px}#detail .sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}#detail .sc{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--in);min-width:0}#detail .sc .ic{width:26px;height:26px;flex:none;color:var(--mu)}#detail .sc div{min-width:0}#detail .sc b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}#detail .sc small{display:block;font-size:12px;color:var(--mu);margin-top:1px}#detail .vr{margin:0 0 8px}#detail .note{font-size:14px}#detail .desc{font-size:15px}#detail .agod{font-size:14px;margin:0 0 6px}
-@keyframes sn{from{opacity:0;transform:translateX(var(--sx,40px))}to{opacity:1;transform:none}}#detail.sn{animation:sn .22s ease}
+#detail .dh h2{font-size:24px}#detail .pr .p{font-size:24px}#detail .pr .pl{font-size:15px}#detail .sg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;margin:10px 0}#detail .sc{display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;padding:10px 8px;min-height:54px;border:1px solid var(--bd);border-radius:12px;background:var(--in);min-width:0}#detail .sc .ic{width:22px;height:22px;flex:none;color:var(--mu)}#detail .sc b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}#detail .vr{margin:0 0 8px}#detail .note{font-size:14px}#detail .desc{font-size:15px}#detail .agod{font-size:14px;margin:0 0 6px}
+#detail{padding:0;overflow:hidden;height:92%}
+.adt{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.adt::-webkit-scrollbar{display:none}
+.ad{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-snap-align:start;scroll-snap-stop:always;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .empty{text-align:center;color:var(--mu);padding:40px 10px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
 .modal.on{display:flex}
@@ -134,7 +137,7 @@ select:disabled{opacity:.55}
   <div class="empty" id="empty" hidden>No cars found yet. Be the first to post one!</div>
 </main>
 
-<div class="modal" id="m1"><div class="sheet" id="detail"></div></div>
+<div class="modal" id="m1"><div class="sheet" id="detail"><div class="adt" id="adt"></div></div></div>
 
 <div class="modal" id="m2"><div class="sheet">
   <div class="grab"></div>
@@ -479,37 +482,44 @@ function render(){
   $("empty").textContent=t(view==="mine"?"You haven't posted any cars yet.":view==="saved"?"You haven't saved any vehicles yet.":"No cars found yet. Be the first to post one!");$("mytitle").hidden=view==="all";$("mytitle").textContent=t(view==="saved"?"Saved vehicles":"My cars");$("empty").hidden=l.length>0;
 }
 
-var curList=[],curOpen=null;
-function adGo(dir){if(!curOpen)return;const i=curList.indexOf(curOpen),n=curList[i+dir];if(i<0||!n)return;const d=$("detail");open(n);const sh=document.querySelector("#m1 .sheet");if(sh)sh.scrollTop=0;d.style.setProperty("--sx",(dir>0?40:-40)+"px");d.classList.remove("sn");void d.offsetWidth;d.classList.add("sn")}
-(function(){const d=$("detail");let x0=null,y0=0,t0=0,skip=false;
- d.addEventListener("touchstart",e=>{if(e.touches.length!==1){x0=null;return}skip=!!e.target.closest("#gal,input,textarea,select");x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
- d.addEventListener("touchend",e=>{if(x0===null||skip)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-t0<700)adGo(dx<0?1:-1)},{passive:true});
- document.addEventListener("keydown",e=>{if($("m1").classList.contains("on")&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))){if(e.key==="ArrowRight")adGo(1);else if(e.key==="ArrowLeft")adGo(-1)}})})();
+var curList=[],curOpen=null,adList=[],curIdx=0;
+const adTr=()=>$("adt"),curPanel=()=>adTr().children[curIdx];
+function adSync(){const tr=adTr(),w=tr.clientWidth||1,n=adList.length;if(!n)return;const i=Math.max(0,Math.min(n-1,Math.round(tr.scrollLeft/w)));curIdx=i;curOpen=adList[i];
+ for(let k=i-3;k<=i+3;k++){if(k<0||k>=n)continue;if(Math.abs(k-i)<=1)fillAd(k);else if(Math.abs(k-i)>2)clearAd(k)}}
+function adGo(dir){const tr=adTr(),i=curIdx+dir;if(!$("m1").classList.contains("on")||i<0||i>=adList.length)return;tr.scrollTo({left:i*tr.clientWidth,behavior:"smooth"})}
+(function(){const tr=adTr();let raf=0;
+ tr.addEventListener("scroll",()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;adSync()})},{passive:true});
+ window.addEventListener("resize",()=>{if($("m1").classList.contains("on"))tr.scrollLeft=curIdx*tr.clientWidth});
+ document.addEventListener("keydown",e=>{if($("m1").classList.contains("on")&&!$("lb").classList.contains("on")&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))){if(e.key==="ArrowRight")adGo(1);else if(e.key==="ArrowLeft")adGo(-1)}})})();
 $("vm").onclick=()=>{vmode=vmode==="fb"?"list":"fb";try{localStorage.setItem("ap_vm",vmode)}catch(e){}render()};
 $("grid").onclick=e=>{if(e.target.closest(".car"))return;const k=e.target.closest(".card");if(k)open(k.dataset.id)};
 ["q","fuel","city","maxp","sort"].forEach(i=>$(i).oninput=render);
 
 D["Power"]=D["Power"]||["Snaga","Мощность","Fuqia"];D["City"]=D["City"]||["Grad","Город","Qyteti"];D["Trade-in"]=["Kompenzacija","Обмен","Këmbim"];
-function sc(i,l,v){return v?`<div class="sc">${ic(i,26)}<div><b>${esc(v)}</b><small>${esc(l)}</small></div></div>`:""}
-function open(id){if(Date.now()<lpBlock)return;
-  const x=cars.find(c=>c.id===id);if(!x)return;curOpen=id;
-  const mine=!!uid&&x.owner===uid;
-  $("detail").innerHTML=`${x.imgs&&x.imgs.length?`<div id="gal"></div>`:""}
-  <div class="dh"><h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2>${sb(x,22)}</div><div class="pr"><div class="p">${eur(x.price)}${ptl(x)}</div>${mine?`<button class="ib" id="ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib" id="del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
+function sc(i,l,v){return v?`<div class="sc">${ic(i,26)}<b>${esc(v)}</b></div>`:""}
+function fillAd(k){const p=adTr().children[k];if(!p||p.dataset.f)return;const x=cars.find(c=>c.id===adList[k]);if(!x)return;p.dataset.f="1";adBuild(x,p)}
+function clearAd(k){const p=adTr().children[k];if(!p||!p.dataset.f)return;p.innerHTML="";delete p.dataset.f}
+function open(id){if(Date.now()<lpBlock)return;if(!cars.find(c=>c.id===id))return;
+  adList=curList.indexOf(id)>=0?curList.slice():[id];
+  const tr=adTr();tr.innerHTML=adList.map(k=>`<section class="ad" data-id="${esc(k)}"></section>`).join("");
+  $("m1").classList.add("on");
+  curIdx=adList.indexOf(id);curOpen=id;tr.scrollLeft=curIdx*tr.clientWidth;adSync()}
+function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelector(s);
+  p.innerHTML=`${x.imgs&&x.imgs.length?`<div class="gal"></div>`:""}
+  <div class="dh"><h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2>${sb(x,22)}</div><div class="pr"><div class="p">${eur(x.price)}${ptl(x)}</div>${mine?`<button class="ib ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
   <div class="note agod">${ago(x.created)}</div>
   <div class="sg">${sc("engine",t("Power"),x.pw?x.pw+" kW ("+Math.round(x.pw*1.35962)+" "+t("hp")+")":"")}${sc("shift",t("Transmission"),t(x.gear)+(x.gn?" \u00b7 "+x.gn:""))}${sc("car",t("Body type"),x.body?t(x.body):"")}${sc("drive",t("Drive"),x.dr?t(DRN[x.dr]||x.dr):"")}${typeof x.cmp==="boolean"?sc("swap",t("Trade-in"),t(x.cmp?"Trade-in OK":"No trade-in")):""}${sc("pin",t("City"),x.city)}</div>${vi(x)?`<div class="m mi vr">${vi(x)}</div>`:""}${infoB(x)}
-  ${x.seller?`<div class="note">${t("Seller:")} ${esc(x.seller)}</div>`:""}${x.desc?`<p class="desc" id="desc">${esc(x.desc)}</p><button class="more" id="more" hidden>${t("Show more")}</button>`:""}
-  ${x.phone?`<button class="btn call" id="callb">${ic("phone",18)}${esc(x.phone)}</button>`:""}
-  <div class="note" id="dmsg" style="color:var(--ac);font-weight:600"></div>`;
-  $("m1").classList.add("on");
-  {const de=$("desc"),mo=$("more");if(de&&de.scrollHeight>de.clientHeight+2){mo.hidden=false;mo.onclick=()=>{const o=de.classList.toggle("open");mo.textContent=t(o?"Show less":"Show more")}}}
-  if(x.imgs&&x.imgs.length)carousel($("gal"),x.imgs,{onTap:k=>openLb(x.imgs,k)});
-  if($("callb"))$("callb").onclick=()=>openPhone(x.phone,x.viber);
-  if(mine){$("ed").onclick=()=>editAd(x);let armed=false;$("del").onclick=async()=>{
-    if(!armed){armed=true;$("del").classList.add("arm");$("dmsg").textContent=t("Tap again to confirm");return}
-    $("del").disabled=true;
+  ${x.seller?`<div class="note">${t("Seller:")} ${esc(x.seller)}</div>`:""}${x.desc?`<p class="desc">${esc(x.desc)}</p><button class="more" hidden>${t("Show more")}</button>`:""}
+  ${x.phone?`<button class="btn call">${ic("phone",18)}${esc(x.phone)}</button>`:""}
+  <div class="note dmsg" style="color:var(--ac);font-weight:600"></div>`;
+  {const de=q(".desc"),mo=q(".more");if(de&&de.scrollHeight>de.clientHeight+2){mo.hidden=false;mo.onclick=()=>{const o=de.classList.toggle("open");mo.textContent=t(o?"Show less":"Show more")}}}
+  if(x.imgs&&x.imgs.length)carousel(q(".gal"),x.imgs,{onTap:k=>openLb(x.imgs,k)});
+  if(q(".call"))q(".call").onclick=()=>openPhone(x.phone,x.viber);
+  if(mine){const ed=q(".ed"),del=q(".del"),dm=q(".dmsg");ed.onclick=()=>editAd(x);let armed=false;del.onclick=async()=>{
+    if(!armed){armed=true;del.classList.add("arm");dm.textContent=t("Tap again to confirm");return}
+    del.disabled=true;
     try{await db.collection("cars").doc(id).delete();saveDocs.filter(v=>v.car===id).forEach(v=>db.collection("saves").doc(id+"__"+v.user).delete().catch(()=>{}));$("m1").classList.remove("on")}
-    catch(e){$("del").disabled=false;armed=false;$("del").classList.remove("arm");$("dmsg").textContent="Could not delete: "+(e.code||e.message||"error")}}}
+    catch(e){del.disabled=false;armed=false;del.classList.remove("arm");dm.textContent="Could not delete: "+(e.code||e.message||"error")}}}
 }
 $("m1").onclick=e=>{if(e.target===$("m1"))$("m1").classList.remove("on")};
 function setView(v){view=v;document.body.classList.toggle("mc",v!=="all");$("mine").classList.toggle("on",v!=="all");
@@ -540,7 +550,7 @@ function setSel(id,v){const s=$(id);if(v===""||v==null)return;v=String(v);if(![.
 function formMode(e){const h=document.querySelector("#m2 .sheet h2");if(h)h.textContent=t(e?"Edit ad":"Post your car");$("save").textContent=t(e?"Save changes":"Publish")}
 function exRender(){const c=$("f-exist");c.innerHTML="";(editing?editing.imgs:[]).forEach((u,i)=>{const d=document.createElement("div");d.className="xi";d.innerHTML='<img src="'+esc(u)+'" alt=""><b data-i="'+i+'">\u00d7</b>';c.appendChild(d)})}
 $("f-exist").onclick=e=>{const b=e.target.closest("b");if(b&&editing){editing.imgs.splice(+b.dataset.i,1);exRender()}};
-function editAd(x){const w=editWait(x);if(w>0){$("dmsg").textContent=t("You can edit this ad again in")+" "+fmtWait(w);return}
+function editAd(x){const w=editWait(x);if(w>0){const dm=curPanel()&&curPanel().querySelector(".dmsg");if(dm)dm.textContent=t("You can edit this ad again in")+" "+fmtWait(w);return}
  $("m1").classList.remove("on");$("m2").classList.add("on");$("reset").onclick();
  editing={id:x.id,imgs:(x.imgs||[]).slice()};formMode(true);exRender();
  $("f-make").value=x.make;gateM();$("f-model").value=x.model;gateM();$("f-gen").value=x.gen||"";$("f-ver").value=x.ver||"";gateM();
@@ -659,7 +669,7 @@ function carousel(el,imgs,o){
 (function(){const sh=$("detail"),m=$("m1");let y0=null,x0=0,dy=0,drag=false;
   sh.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;drag=false;sh.style.transition="none"},{passive:true});
   sh.addEventListener("touchmove",e=>{if(y0===null)return;const t=e.touches[0],ddy=t.clientY-y0,ddx=t.clientX-x0;
-    if(!drag){if(sh.scrollTop>0){y0=t.clientY;x0=t.clientX;return}
+    if(!drag){if((curPanel()||{}).scrollTop>0){y0=t.clientY;x0=t.clientX;return}
       if(ddy>8&&ddy>Math.abs(ddx)*1.5)drag=true;else return}
     dy=Math.max(0,ddy);sh.style.transform=`translateY(${dy}px)`;e.preventDefault()},{passive:false});
   const end=()=>{if(y0===null)return;y0=null;if(!drag)return;drag=false;sh.style.transition="transform .2s";
@@ -741,7 +751,7 @@ function shrink(file,max,q){return new Promise((res,rej)=>{
     $("imgnote").textContent=assets?"Up to 15 photos.":"Photo upload is not enabled for this account, so up to 2 small photos are saved in compact form.";acct();applyLang();
     if(!db)return;
     db.collection("cars").onSnapshot(s=>{cars=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
-    db.collection("saves").onSnapshot(s=>{saveDocs=s.docs.map(d=>d.data());render();if($("m1").classList.contains("on")){const b=document.querySelector("#detail .sb");const x=b&&cars.find(c=>c.id===b.dataset.sv);if(x)b.outerHTML=sb(x,22)}},()=>{});
+    db.collection("saves").onSnapshot(s=>{saveDocs=s.docs.map(d=>d.data());render();if($("m1").classList.contains("on")){document.querySelectorAll("#detail .sb").forEach(b=>{const x=cars.find(c=>c.id===b.dataset.sv);if(x)b.outerHTML=sb(x,22)})}},()=>{});
   }catch(e){}
 })();
 function fillMake(){const m=t("Make");$("f-make").placeholder=m==="Make"?"Manufacturer":m;$("f-model").placeholder=t("Model");$("f-cc").placeholder="";gateM()}
