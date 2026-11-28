@@ -31,7 +31,7 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--i
 #detail .dh h2{font-size:24px}#detail .pr .p{font-size:24px}#detail .pr .pl{font-size:15px}#detail .sg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;margin:10px 0}#detail .sc{display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;padding:10px 8px;min-height:54px;border:1px solid var(--bd);border-radius:12px;background:var(--in);min-width:0}#detail .sc .ic{width:22px;height:22px;flex:none;color:var(--mu)}#detail .sc b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}#detail .vr{margin:0 0 8px}#detail .note{font-size:14px}#detail .desc{font-size:15px}#detail .agod{font-size:14px;margin:0 0 6px}
 #detail{padding:0;overflow:hidden;height:92%}
 .adt{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.adt::-webkit-scrollbar{display:none}
+.adt::-webkit-scrollbar{display:none}.adt{will-change:scroll-position}.ad{contain:content}.gal .trk,.lb .trk{will-change:transform}.sl img{transform:translateZ(0)}
 .ad{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scroll-snap-align:start;scroll-snap-stop:always;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .empty{text-align:center;color:var(--mu);padding:40px 10px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
@@ -484,11 +484,14 @@ function render(){
 
 var curList=[],curOpen=null,adList=[],curIdx=0;
 const adTr=()=>$("adt"),curPanel=()=>adTr().children[curIdx];
-function adSync(){const tr=adTr(),w=tr.clientWidth||1,n=adList.length;if(!n)return;const i=Math.max(0,Math.min(n-1,Math.round(tr.scrollLeft/w)));curIdx=i;curOpen=adList[i];
- for(let k=i-3;k<=i+3;k++){if(k<0||k>=n)continue;if(Math.abs(k-i)<=1)fillAd(k);else if(Math.abs(k-i)>2)clearAd(k)}}
+function adIdx(){const tr=adTr(),w=tr.clientWidth||1,n=adList.length;if(!n)return 0;const i=Math.max(0,Math.min(n-1,Math.round(tr.scrollLeft/w)));curIdx=i;curOpen=adList[i];return i}
+var adTok=0,adIdle=0;const adSched=cb=>window.requestIdleCallback?requestIdleCallback(cb,{timeout:250}):setTimeout(cb,16);
+function adFill(){const tok=++adTok,n=adList.length,j=adIdx(),q=[];for(let d=1;d<=2;d++)q.push(j+d,j-d);let s=0;
+ const next=()=>{if(tok!==adTok)return;if(s>=q.length){for(let k=0;k<n;k++)if(Math.abs(k-j)>5)clearAd(k);return}const k=q[s++];if(k>=0&&k<n)fillAd(k);adSched(next)};adSched(next)}
+function adSync(){const n=adList.length;if(!n)return;const i=adIdx();fillAd(i);clearTimeout(adIdle);adIdle=setTimeout(adFill,60)}
 function adGo(dir){const tr=adTr(),i=curIdx+dir;if(!$("m1").classList.contains("on")||i<0||i>=adList.length)return;tr.scrollTo({left:i*tr.clientWidth,behavior:"smooth"})}
 (function(){const tr=adTr();let raf=0;
- tr.addEventListener("scroll",()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;adSync()})},{passive:true});
+ tr.addEventListener("scroll",()=>{adTok++;clearTimeout(adIdle);adIdle=setTimeout(adFill,120);if(raf)return;raf=requestAnimationFrame(()=>{raf=0;adIdx()})},{passive:true});
  window.addEventListener("resize",()=>{if($("m1").classList.contains("on"))tr.scrollLeft=curIdx*tr.clientWidth});
  document.addEventListener("keydown",e=>{if($("m1").classList.contains("on")&&!$("lb").classList.contains("on")&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))){if(e.key==="ArrowRight")adGo(1);else if(e.key==="ArrowLeft")adGo(-1)}})})();
 $("vm").onclick=()=>{vmode=vmode==="fb"?"list":"fb";try{localStorage.setItem("ap_vm",vmode)}catch(e){}render()};
@@ -645,6 +648,14 @@ function carousel(el,imgs,o){
     if(dots)dots.innerHTML=imgs.map((_,k)=>`<i class="${k===cur()?"on":""}"></i>`).join("");
     if(o.fade&&dots&&started){dots.classList.add("show");clearTimeout(ft);ft=setTimeout(()=>dots.classList.remove("show"),1000)}started=true;
     if(o.onChange)o.onChange(cur())}
+  function shift(dir){const im0=zimg();if(im0)im0.style.transform="";z={s:1,tx:0,ty:0};i+=dir;
+    const mkS=k=>{const d=document.createElement("div");d.className="sl";const im=new Image();im.decoding="async";im.alt="";im.draggable=false;im.src=at(k);d.appendChild(im);return d};
+    trk.style.transition="none";
+    if(dir>0){trk.removeChild(trk.firstChild);trk.appendChild(mkS(i+1))}else{trk.removeChild(trk.lastChild);trk.insertBefore(mkS(i-1),trk.firstChild)}
+    trk.style.transform="translateX(0)";
+    if(dots)dots.innerHTML=imgs.map((_,k)=>`<i class="${k===cur()?"on":""}"></i>`).join("");
+    if(o.fade&&dots){dots.classList.add("show");clearTimeout(ft);ft=setTimeout(()=>dots.classList.remove("show"),1000)}
+    if(o.onChange)o.onChange(cur())}
   el.addEventListener("pointerdown",e=>{
     ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     try{el.setPointerCapture(e.pointerId)}catch(_){}
@@ -672,7 +683,7 @@ function carousel(el,imgs,o){
     if(moved<6){trk.style.transform="translateX(0)";
       if(o.zoom){const now=Date.now();if(now-lastTap<320&&Math.abs(px-lx)<30&&Math.abs(py-ly)<30){lastTap=0;toggleZ(px,py)}else{lastTap=now;lx=px;ly=py}}
       if(o.onTap)o.onTap(cur());return}
-    if(n>1&&Math.abs(d)>w*0.2){busy=true;const dir=d<0?1:-1;trk.style.transition="transform .25s";trk.style.transform=`translateX(${-dir*w}px)`;setTimeout(()=>{i+=dir;draw();busy=false},260)}
+    if(n>1&&Math.abs(d)>w*0.2){busy=true;const dir=d<0?1:-1;trk.style.transition="transform .25s";trk.style.transform=`translateX(${-dir*w}px)`;setTimeout(()=>{shift(dir);busy=false},260)}
     else{trk.style.transition="transform .2s";trk.style.transform="translateX(0)"}});
   el.addEventListener("pointercancel",e=>{
     ptrs.delete(e.pointerId);if(ptrs.size<2)pinching=false;
@@ -686,7 +697,7 @@ function carousel(el,imgs,o){
   sh.addEventListener("touchmove",e=>{if(y0===null)return;const t=e.touches[0],ddy=t.clientY-y0,ddx=t.clientX-x0;
     if(!drag){if((curPanel()||{}).scrollTop>0){y0=t.clientY;x0=t.clientX;return}
       if(ddy>8&&ddy>Math.abs(ddx)*1.5)drag=true;else return}
-    dy=Math.max(0,ddy);sh.style.transform=`translateY(${dy}px)`;e.preventDefault()},{passive:false});
+    dy=Math.max(0,ddy);sh.style.transform=`translateY(${dy}px)`},{passive:true});
   const end=()=>{if(y0===null)return;y0=null;if(!drag)return;drag=false;sh.style.transition="transform .2s";
     if(dy>110){sh.style.transform="translateY(100%)";setTimeout(()=>{m.classList.remove("on");sh.style.transition="none";sh.style.transform=""},200)}else sh.style.transform=""};
   sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)})();
