@@ -29,6 +29,7 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--i
 .cb{padding:10px 12px}.t{font-weight:700}.p{color:var(--ac);font-weight:800;font-size:18px;margin:2px 0}.m{color:var(--mu);font-size:13px}
 .ago{font-size:12px;color:var(--mu);margin-top:2px}.grid.fb .ago{order:3}
 #detail .dh h2{font-size:24px}#detail .pr .p{font-size:24px}#detail .pr .pl{font-size:15px}#detail .sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}#detail .sc{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--in);min-width:0}#detail .sc .ic{width:26px;height:26px;flex:none;color:var(--mu)}#detail .sc div{min-width:0}#detail .sc b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}#detail .sc small{display:block;font-size:12px;color:var(--mu);margin-top:1px}#detail .vr{margin:0 0 8px}#detail .note{font-size:14px}#detail .desc{font-size:15px}#detail .agod{font-size:14px;margin:0 0 6px}
+@keyframes sn{from{opacity:0;transform:translateX(var(--sx,40px))}to{opacity:1;transform:none}}#detail.sn{animation:sn .22s ease}
 .empty{text-align:center;color:var(--mu);padding:40px 10px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
 .modal.on{display:flex}
@@ -473,10 +474,17 @@ function render(){
   let l=cars.filter(x=>(!q||(x.make+" "+x.model+" "+(x.gen||"")+" "+(x.ver||"")).toLowerCase().includes(q))&&(!f||x.fuel===f)&&(!c||x.city===c)&&(!mp||x.price<=mp)&&(view!=="mine"||x.owner===uid)&&(view!=="saved"||isSaved(x.id)));
   const s=$("sort").value;
   l.sort((a,b)=>s==="pa"?a.price-b.price:s==="pd"?b.price-a.price:s==="ya"?b.year-a.year:(b.created||0)-(a.created||0));
-  $("grid").innerHTML=l.map(x=>`<div class="card" data-id="${esc(x.id)}"><div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb"><div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(x.make)} ${esc(x.model)} ${esc(x.year)}</div><div class="p">${eur(x.price)}${ptl(x)}</div><div class="ago">${ago(x.created)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
+  curList=l.map(x=>x.id);$("grid").innerHTML=l.map(x=>`<div class="card" data-id="${esc(x.id)}"><div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb"><div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(x.make)} ${esc(x.model)} ${esc(x.year)}</div><div class="p">${eur(x.price)}${ptl(x)}</div><div class="ago">${ago(x.created)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
   l.forEach(x=>{if(x.imgs&&x.imgs.length>1){const el=document.querySelector('.card[data-id="'+CSS.escape(x.id)+'"] .ph');if(el){el.removeAttribute("style");el.className="";carousel(el,x.imgs,{fade:true,onTap:()=>open(x.id)})}}});
   $("empty").textContent=t(view==="mine"?"You haven't posted any cars yet.":view==="saved"?"You haven't saved any vehicles yet.":"No cars found yet. Be the first to post one!");$("mytitle").hidden=view==="all";$("mytitle").textContent=t(view==="saved"?"Saved vehicles":"My cars");$("empty").hidden=l.length>0;
 }
+
+var curList=[],curOpen=null;
+function adGo(dir){if(!curOpen)return;const i=curList.indexOf(curOpen),n=curList[i+dir];if(i<0||!n)return;const d=$("detail");open(n);const sh=document.querySelector("#m1 .sheet");if(sh)sh.scrollTop=0;d.style.setProperty("--sx",(dir>0?40:-40)+"px");d.classList.remove("sn");void d.offsetWidth;d.classList.add("sn")}
+(function(){const d=$("detail");let x0=null,y0=0,t0=0,skip=false;
+ d.addEventListener("touchstart",e=>{if(e.touches.length!==1){x0=null;return}skip=!!e.target.closest("#gal,input,textarea,select");x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+ d.addEventListener("touchend",e=>{if(x0===null||skip)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-t0<700)adGo(dx<0?1:-1)},{passive:true});
+ document.addEventListener("keydown",e=>{if($("m1").classList.contains("on")&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))){if(e.key==="ArrowRight")adGo(1);else if(e.key==="ArrowLeft")adGo(-1)}})})();
 $("vm").onclick=()=>{vmode=vmode==="fb"?"list":"fb";try{localStorage.setItem("ap_vm",vmode)}catch(e){}render()};
 $("grid").onclick=e=>{if(e.target.closest(".car"))return;const k=e.target.closest(".card");if(k)open(k.dataset.id)};
 ["q","fuel","city","maxp","sort"].forEach(i=>$(i).oninput=render);
@@ -484,7 +492,7 @@ $("grid").onclick=e=>{if(e.target.closest(".car"))return;const k=e.target.closes
 D["Power"]=D["Power"]||["Snaga","Мощность","Fuqia"];D["City"]=D["City"]||["Grad","Город","Qyteti"];D["Trade-in"]=["Kompenzacija","Обмен","Këmbim"];
 function sc(i,l,v){return v?`<div class="sc">${ic(i,26)}<div><b>${esc(v)}</b><small>${esc(l)}</small></div></div>`:""}
 function open(id){if(Date.now()<lpBlock)return;
-  const x=cars.find(c=>c.id===id);if(!x)return;
+  const x=cars.find(c=>c.id===id);if(!x)return;curOpen=id;
   const mine=!!uid&&x.owner===uid;
   $("detail").innerHTML=`${x.imgs&&x.imgs.length?`<div id="gal"></div>`:""}
   <div class="dh"><h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2>${sb(x,22)}</div><div class="pr"><div class="p">${eur(x.price)}${ptl(x)}</div>${mine?`<button class="ib" id="ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib" id="del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
