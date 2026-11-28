@@ -32,7 +32,7 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--i
 #detail{padding:0;overflow:hidden;height:92%}
 .adt{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .adt::-webkit-scrollbar{display:none}
-.ad{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-snap-align:start;scroll-snap-stop:always;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.ad{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scroll-snap-align:start;scroll-snap-stop:always;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .empty{text-align:center;color:var(--mu);padding:40px 10px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
 .modal.on{display:flex}
