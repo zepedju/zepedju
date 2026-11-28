@@ -30,8 +30,8 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--i
 .ago{font-size:12px;color:var(--mu);margin-top:2px}.grid.fb .ago{order:3}
 #detail .dh h2{font-size:24px}#detail .pr .p{font-size:24px}#detail .pr .pl{font-size:15px}#detail .sg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;margin:10px 0}#detail .sc{display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;padding:10px 8px;min-height:54px;border:1px solid var(--bd);border-radius:12px;background:var(--in);min-width:0}#detail .sc .ic{width:22px;height:22px;flex:none;color:var(--mu)}#detail .sc b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}#detail .vr{margin:0 0 8px}#detail .note{font-size:14px}#detail .desc{font-size:15px}#detail .agod{font-size:14px;margin:0 0 6px}
 #detail{padding:0;overflow:hidden;height:92%}
-.adt{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:none;scrollbar-width:none}
-.adt.lx .ad{overflow-y:hidden}.adt.ly{overflow-x:hidden}
+.adt{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:none;scrollbar-width:none;touch-action:pan-y}
+.adt.dr{scroll-snap-type:none}
 .adt::-webkit-scrollbar{display:none}
 .ad{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:none;scroll-snap-align:start;scroll-snap-stop:always;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .empty{text-align:center;color:var(--mu);padding:40px 10px}
@@ -492,11 +492,18 @@ function adGo(dir){const tr=adTr(),i=curIdx+dir;if(!$("m1").classList.contains("
  tr.addEventListener("scroll",()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;adSync()})},{passive:true});
  window.addEventListener("resize",()=>{if($("m1").classList.contains("on"))tr.scrollLeft=curIdx*tr.clientWidth});
  document.addEventListener("keydown",e=>{if($("m1").classList.contains("on")&&!$("lb").classList.contains("on")&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))){if(e.key==="ArrowRight")adGo(1);else if(e.key==="ArrowLeft")adGo(-1)}})})();
-(function(){const tr=adTr();let sx=0,sy=0,ax=null;
- const clr=()=>{ax=null;tr.classList.remove("lx","ly")};
- tr.addEventListener("touchstart",e=>{clr();if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
- tr.addEventListener("touchmove",e=>{if(ax||e.touches.length!==1)return;const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;if(Math.abs(dx)<5&&Math.abs(dy)<5)return;ax=Math.abs(dx)>Math.abs(dy)?"x":"y";tr.classList.add(ax==="x"?"lx":"ly")},{passive:true});
- tr.addEventListener("touchend",clr);tr.addEventListener("touchcancel",clr)})();
+(function(){const tr=adTr();let id=null,x0=0,y0=0,s0=0,w=1,si=0,drag=false,lx=0,lt=0,v=0,raf=0,sup=false;
+ const clamp=x=>Math.max(Math.max(0,si-1)*w,Math.min(Math.min(adList.length-1,si+1)*w,x));
+ function settle(t){cancelAnimationFrame(raf);const from=tr.scrollLeft,to=t*w,d0=performance.now(),dur=Math.max(120,Math.min(260,Math.abs(to-from)*.9));
+  (function step(now){const k=Math.min(1,(now-d0)/dur),e=1-Math.pow(1-k,3);tr.scrollLeft=from+(to-from)*e;if(k<1)raf=requestAnimationFrame(step);else{tr.classList.remove("dr");adSync()}})(d0)}
+ function finish(){if(!drag){id=null;return}const d=tr.scrollLeft-si*w;let t=si;if(v<-.35||d>w*.5)t=si+1;else if(v>.35||d<-w*.5)t=si-1;t=Math.max(0,Math.min(adList.length-1,t));drag=false;id=null;sup=true;setTimeout(()=>{sup=false},60);settle(t)}
+ tr.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||!e.isPrimary)return;if(e.target.closest(".gal,input,textarea,select"))return;cancelAnimationFrame(raf);tr.classList.remove("dr");w=tr.clientWidth||1;si=Math.round(tr.scrollLeft/w);id=e.pointerId;x0=lx=e.clientX;y0=e.clientY;s0=tr.scrollLeft;drag=false;v=0;lt=performance.now()});
+ tr.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const dx=e.clientX-x0,dy=e.clientY-y0;
+  if(!drag){if(Math.abs(dy)>8&&Math.abs(dy)>=Math.abs(dx)){id=null;return}if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){drag=true;tr.classList.add("dr");try{tr.setPointerCapture(e.pointerId)}catch(_){}}else return}
+  const now=performance.now(),dt=now-lt;if(dt>0)v=.8*v+.2*((e.clientX-lx)/dt);lx=e.clientX;lt=now;tr.scrollLeft=clamp(s0-dx)});
+ tr.addEventListener("pointerup",e=>{if(e.pointerId!==id)return;if(performance.now()-lt>80)v=0;finish()});
+ tr.addEventListener("pointercancel",e=>{if(e.pointerId!==id)return;if(drag)finish();else id=null});
+ tr.addEventListener("click",e=>{if(sup){e.stopPropagation();e.preventDefault()}},true)})();
 $("vm").onclick=()=>{vmode=vmode==="fb"?"list":"fb";try{localStorage.setItem("ap_vm",vmode)}catch(e){}render()};
 $("grid").onclick=e=>{if(e.target.closest(".car"))return;const k=e.target.closest(".card");if(k)open(k.dataset.id)};
 ["q","fuel","city","maxp","sort"].forEach(i=>$(i).oninput=render);
