@@ -20,7 +20,7 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--i
 .filters .wide{grid-column:1/-1}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;cursor:pointer}
-.card{-webkit-touch-callout:default}
+.card{-webkit-touch-callout:none}.card .ph,.card .car{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .grid.fb{grid-template-columns:repeat(2,1fr);gap:14px 8px}@media(min-width:700px){.grid.fb{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 .grid.fb .card{border:0;background:transparent;border-radius:10px}.grid.fb .ph{aspect-ratio:1/1;border-radius:10px}.grid.fb .cb{display:flex;flex-direction:column;padding:8px 2px 2px}
 .grid.fb .p{order:1;font-weight:800;font-size:18px}.grid.fb .t2{order:2;display:block;font-size:14px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.grid.fb .t,.grid.fb .mi,.grid.fb .hrow{display:none}.t2{display:none}
@@ -493,6 +493,21 @@ function adGo(dir){const tr=adTr(),i=curIdx+dir;if(!$("m1").classList.contains("
  document.addEventListener("keydown",e=>{if($("m1").classList.contains("on")&&!$("lb").classList.contains("on")&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))){if(e.key==="ArrowRight")adGo(1);else if(e.key==="ArrowLeft")adGo(-1)}})})();
 $("vm").onclick=()=>{vmode=vmode==="fb"?"list":"fb";try{localStorage.setItem("ap_vm",vmode)}catch(e){}render()};
 $("grid").onclick=e=>{if(e.target.closest(".car"))return;const k=e.target.closest(".card");if(k)open(k.dataset.id)};
+/* Dugi klik/touch na sliku na početnoj otvara galeriju; zatvaranje galerije vraća na početnu */
+(function(){const g=$("grid");let tm=0,sx=0,sy=0,fired=false;
+ const stop=()=>{clearTimeout(tm);tm=0};
+ const done=()=>{stop();if(fired){fired=false;lpBlock=Date.now()+450}};
+ g.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  const ph=e.target.closest(".ph,.car"),card=ph&&ph.closest(".card");if(!card)return;
+  const x=cars.find(c=>c.id===card.dataset.id);if(!x||!x.imgs||!x.imgs.length)return;
+  stop();fired=false;sx=e.clientX;sy=e.clientY;
+  tm=setTimeout(()=>{tm=0;fired=true;lpBlock=Date.now()+60000;openLb(x.imgs,0)},450)});
+ g.addEventListener("pointermove",e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)stop()});
+ ["pointerup","pointercancel","pointerleave"].forEach(t=>g.addEventListener(t,t==="pointerleave"?stop:done));
+ document.addEventListener("pointerup",done);document.addEventListener("pointercancel",done);
+ g.addEventListener("contextmenu",e=>{if(e.target.closest(".ph,.car"))e.preventDefault()});
+})();
 ["q","fuel","city","maxp","sort"].forEach(i=>$(i).oninput=render);
 
 D["Power"]=D["Power"]||["Snaga","Мощность","Fuqia"];D["City"]=D["City"]||["Grad","Город","Qyteti"];D["Trade-in"]=["Kompenzacija","Обмен","Këmbim"];
