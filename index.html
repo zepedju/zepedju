@@ -27,6 +27,8 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--i
 #vm{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}#vm svg{width:20px;height:20px}
 .ph{aspect-ratio:4/3;background:var(--bd) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:40px}
 .cb{padding:10px 12px}.t{font-weight:700}.p{color:var(--ac);font-weight:800;font-size:18px;margin:2px 0}.m{color:var(--mu);font-size:13px}
+.ago{font-size:12px;color:var(--mu);margin-top:2px}.grid.fb .ago{order:3}
+#detail .pr .p{font-size:32px}#detail .pr .pl{font-size:16px}#detail .m{font-size:17px}#detail .m .ic{width:20px;height:20px}#detail .note{font-size:14px}#detail .desc{font-size:16px}#detail .agod{font-size:14px;margin:0 0 6px}
 .empty{text-align:center;color:var(--mu);padding:40px 10px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
 .modal.on{display:flex}
@@ -456,6 +458,14 @@ for(const c of CITIES){$("city").add(new Option(c,c));$("a-city").add(new Option
 
 
 var vmode=(function(){try{return localStorage.getItem("ap_vm")||"fb"}catch(e){return"fb"}})();
+function ago(ts){if(!ts)return"";const s=Math.max(0,(Date.now()-ts)/1e3),me=lang==="me",pl=(n,a,b,c)=>n%10===1&&n%100!==11?a:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?b:c;
+ if(s<60)return me?"Upravo objavljen":"Just now";
+ const m=Math.floor(s/60);if(m<60)return me?"Prije "+m+" min":m+" min ago";
+ const h=Math.floor(m/60);if(h<24)return me?"Prije "+h+" "+pl(h,"sat","sata","sati"):h+(h===1?" hour ago":" hours ago");
+ const d=Math.floor(h/24);if(d<7)return me?"Prije "+d+" "+pl(d,"dan","dana","dana"):d+(d===1?" day ago":" days ago");
+ const w=Math.floor(d/7);if(d<30)return me?"Prije "+w+" "+pl(w,"sedmicu","sedmice","sedmica"):w+(w===1?" week ago":" weeks ago");
+ const mo=Math.floor(d/30);if(d<365)return me?"Prije "+mo+" "+pl(mo,"mjesec","mjeseca","mjeseci"):mo+(mo===1?" month ago":" months ago");
+ const y=Math.floor(d/365);return me?"Prije "+y+" "+pl(y,"godinu","godine","godina"):y+(y===1?" year ago":" years ago")}
 function vmIcon(){const b=$("vm");if(b)b.innerHTML=vmode==="fb"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>'}
 function render(){
   $("grid").classList.toggle("fb",vmode==="fb");vmIcon();
@@ -463,7 +473,7 @@ function render(){
   let l=cars.filter(x=>(!q||(x.make+" "+x.model+" "+(x.gen||"")+" "+(x.ver||"")).toLowerCase().includes(q))&&(!f||x.fuel===f)&&(!c||x.city===c)&&(!mp||x.price<=mp)&&(view!=="mine"||x.owner===uid)&&(view!=="saved"||isSaved(x.id)));
   const s=$("sort").value;
   l.sort((a,b)=>s==="pa"?a.price-b.price:s==="pd"?b.price-a.price:s==="ya"?b.year-a.year:(b.created||0)-(a.created||0));
-  $("grid").innerHTML=l.map(x=>`<div class="card" data-id="${esc(x.id)}"><div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb"><div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(x.make)} ${esc(x.model)} ${esc(x.year)}</div><div class="p">${eur(x.price)}${ptl(x)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
+  $("grid").innerHTML=l.map(x=>`<div class="card" data-id="${esc(x.id)}"><div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb"><div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(x.make)} ${esc(x.model)} ${esc(x.year)}</div><div class="p">${eur(x.price)}${ptl(x)}</div><div class="ago">${ago(x.created)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
   l.forEach(x=>{if(x.imgs&&x.imgs.length>1){const el=document.querySelector('.card[data-id="'+CSS.escape(x.id)+'"] .ph');if(el){el.removeAttribute("style");el.className="";carousel(el,x.imgs,{fade:true,onTap:()=>open(x.id)})}}});
   $("empty").textContent=t(view==="mine"?"You haven't posted any cars yet.":view==="saved"?"You haven't saved any vehicles yet.":"No cars found yet. Be the first to post one!");$("mytitle").hidden=view==="all";$("mytitle").textContent=t(view==="saved"?"Saved vehicles":"My cars");$("empty").hidden=l.length>0;
 }
@@ -476,6 +486,7 @@ function open(id){if(Date.now()<lpBlock)return;
   const mine=!!uid&&x.owner===uid;
   $("detail").innerHTML=`${x.imgs&&x.imgs.length?`<div id="gal"></div>`:""}
   <div class="dh"><h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2>${sb(x,22)}</div><div class="pr"><div class="p">${eur(x.price)}${ptl(x)}</div>${mine?`<button class="ib" id="ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib" id="del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
+  <div class="note agod">${ago(x.created)}</div>
   <div class="m mi"><span>${ic("shift",16)}${esc(t(x.gear))}${x.gn?" \u00b7 "+esc(x.gn):""}</span>${x.pw?`<span>${ic("engine",16)}${esc(x.pw)} kW (${Math.round(x.pw*1.35962)} ${esc(t("hp"))})</span>`:""}${x.dr?`<span>${ic("drive",16)}${esc(t(DRN[x.dr]||x.dr))}</span>`:""}${x.body?`<span>${ic("car",16)}${esc(t(x.body))}</span>`:""}${typeof x.cmp==="boolean"?`<span>${ic("swap",16)}${esc(t(x.cmp?"Trade-in OK":"No trade-in"))}</span>`:""}<span>${ic("pin",16)}${esc(x.city)}</span>${vi(x)}</div>${infoB(x)}
   ${x.seller?`<div class="note">${t("Seller:")} ${esc(x.seller)}</div>`:""}${x.desc?`<p class="desc" id="desc">${esc(x.desc)}</p><button class="more" id="more" hidden>${t("Show more")}</button>`:""}
   ${x.phone?`<button class="btn call" id="callb">${ic("phone",18)}${esc(x.phone)}</button>`:""}
