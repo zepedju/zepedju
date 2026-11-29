@@ -940,12 +940,12 @@ $("afl").onclick=e=>{const b=e.target.closest(".ac");if(!b)return;const r=b.data
   else if(r.startsWith("body:"))F.body=F.body.filter(x=>x!==r.slice(5));else if(r.startsWith("dr:"))F.dr=F.dr.filter(x=>x!==r.slice(3));
   render()};
 (function(){const sh=document.querySelector("#m7 .sheet"),m=$("m7");let y0=null,dy=0,drag=false;
-  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1||!e.target.closest(".fhead")){y0=null;return}y0=e.touches[0].clientY;dy=0;drag=false;sh.style.transition="none"},{passive:true});
-  sh.addEventListener("touchmove",e=>{if(y0===null)return;const d=e.touches[0].clientY-y0;if(!drag){if(d>6)drag=true;else return}dy=Math.max(0,d);e.preventDefault();sh.style.transform="translateY("+dy+"px)"},{passive:false});
+  m.addEventListener("touchstart",e=>{const fb=$("fbody");if(e.touches.length!==1||!(e.touches[0].clientY<window.innerHeight/3||e.target.closest(".fhead"))||(fb.contains(e.target)&&fb.scrollTop>0)){y0=null;return}y0=e.touches[0].clientY;dy=0;drag=false;sh.style.transition="none"},{passive:true});
+  m.addEventListener("touchmove",e=>{if(y0===null)return;const d=e.touches[0].clientY-y0;if(!drag){if(d>6)drag=true;else return}dy=Math.max(0,d);e.preventDefault();sh.style.transform="translateY("+dy+"px)"},{passive:false});
   const end=()=>{if(y0===null)return;y0=null;sh.style.transition="transform .2s";
     if(drag&&dy>90){sh.style.transform="translateY(100%)";setTimeout(()=>{m.classList.remove("on");sh.style.transition="";sh.style.transform=""},200)}
     else{sh.style.transform="";setTimeout(()=>{sh.style.transition=""},220)}drag=false};
-  sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)})();
+  m.addEventListener("touchend",end);m.addEventListener("touchcancel",end)})();
 async function setStatus(x,v){if((x.st||"")===v||!db)return;const d={...x};delete d.id;d.st=v;
   try{await db.collection("cars").doc(x.id).set(d);x.st=v;const p=curPanel(),sc=p?p.scrollTop:0;refreshAd();if(p)setTimeout(()=>{p.scrollTop=sc},0);render();
     toast(t(v==="sold"?"Marked as sold":v==="res"?"Marked as reserved":"Listing is active"))}
