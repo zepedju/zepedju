@@ -137,7 +137,21 @@ body.mc .afl{display:none}
 .stb{display:inline-flex;align-items:center;gap:3px;padding:2px 6px 2px 5px;border-radius:999px;font-weight:800;font-size:8px;letter-spacing:.3px;text-transform:uppercase;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);opacity:.5;pointer-events:none}
 .stb::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.9}
 .stb.sold{background:#d62839}.stb.res{background:#f59e0b;color:#1f1300}
-.slr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 8px}.vsel{display:inline-flex;align-items:center;gap:4px;color:#16a34a;font-weight:700}.sim{margin:18px -16px 6px}.sim h3{margin:0 16px 10px;font-size:17px}
+.slr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 8px}.vsel{display:inline-flex;align-items:center;gap:4px;color:#16a34a;font-weight:700}.phc{margin:16px 0 4px;padding:12px;border:1px solid var(--bd);border-radius:12px}
+.phc h3,.stx h3{margin:0 0 8px;font-size:16px}
+.phc svg,.stx svg{display:block;width:100%;height:auto;overflow:visible}
+.phl{margin:8px 0 0;padding:0;list-style:none;font-size:13px}
+.phl li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--bd)}
+.phl li span{color:var(--mu)}.phl .dn{color:#16a34a;font-weight:700}.phl .up{color:#d62839;font-weight:700}
+.stx{margin:6px 0 10px;padding:12px;border:1px solid var(--bd);border-radius:12px}
+.stx .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 10px}
+.stx .seg button{border:1px solid var(--bd);background:none;color:var(--tx);border-radius:8px;padding:6px 2px;font:600 12px system-ui,sans-serif;cursor:pointer}
+.stx .seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.stx .sum{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-top:6px}
+.stt{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.stbtn{border:0;background:none;color:var(--ac);font:700 13px system-ui,sans-serif;padding:0;cursor:pointer}
+#rcv .sim{margin-top:0}
+.sim{margin:18px -16px 6px}.sim h3{margin:0 16px 10px;font-size:17px}
 .simr{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scroll-snap-type:x mandatory;scroll-padding-inline:16px;padding:0 16px 4px;scrollbar-width:none}.simr::-webkit-scrollbar{display:none}
 .simc{flex:0 0 42%;max-width:190px;scroll-snap-align:start;cursor:pointer;min-width:0}
 .simc .si{aspect-ratio:4/3;border-radius:10px;border:1px solid var(--bd);background:var(--in) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--mu)}
@@ -240,6 +254,7 @@ body.mc .ssbar{display:none}
 
 <div class="modal" id="m5"><div class="sheet">
   <h2>My profile</h2>
+  <div id="rcv"></div>
   <button class="btn ghost" id="v-nt"><span data-ic="bell"></span><span>Notifications</span></button>
   <button class="btn" id="v-mine"><span data-ic="car"></span><span>My cars</span></button>
   <button class="btn ghost" id="v-saved"><span data-ic="bookmark"></span><span>Saved vehicles</span></button>
@@ -353,7 +368,7 @@ async function toggleSave(id){
   if(!uid||!profile){setMode("in");$("m3").classList.add("on");return}
   if(!db)return;
   const ref=db.collection("saves").doc(id+"__"+uid);
-  try{if(isSaved(id))await ref.delete();else{const x=cars.find(c=>c.id===id);await ref.set({car:id,user:uid,created:Date.now(),nt:{on:false,price:true,st:true,push:false,email:false}});ntSeed(x);ntOpen("car",id)}}catch(e){}
+  try{if(isSaved(id))await ref.delete();else{const x=cars.find(c=>c.id===id);await ref.set({car:id,user:uid,created:Date.now(),nt:{on:false,price:true,st:true,push:false,email:false}});try{trackSaveStat(id)}catch(_){}ntSeed(x);ntOpen("car",id)}}catch(e){}
 }
 document.addEventListener("click",e=>{const b=e.target.closest(".sb");if(!b)return;e.stopPropagation();toggleSave(b.dataset.sv)},true);
 
@@ -572,7 +587,7 @@ function adFill(){const tok=++adTok,n=adList.length,j=curIdx,q=[];for(let d=1;d<
 function adSync(){const n=adList.length;if(!n)return;fillAd(curIdx);clearTimeout(adIdle);adIdle=setTimeout(adFill,60)}
 const pgW=()=>adTr().clientWidth||1;
 function pgPut(px,ms){const tr=adTr();tr.style.transition=ms?"transform "+ms+"ms cubic-bezier(.22,.8,.3,1)":"none";tr.style.transform="translate3d("+px+"px,0,0)"}
-function pgSet(i,ms){const n=adList.length;if(!n)return;i=Math.max(0,Math.min(n-1,i));curIdx=i;curOpen=adList[i];if($("m1").classList.contains("on")&&hashId()!==curOpen){try{history.replaceState(history.state,"","#oglas="+encodeURIComponent(curOpen))}catch(e){}}fillAd(i);if($("m1").classList.contains("on"))trackView(curOpen);pgPut(-i*pgW(),ms||0);adTok++;clearTimeout(adIdle);adIdle=setTimeout(adFill,(ms||0)+60)}
+function pgSet(i,ms){const n=adList.length;if(!n)return;i=Math.max(0,Math.min(n-1,i));curIdx=i;curOpen=adList[i];if($("m1").classList.contains("on")&&hashId()!==curOpen){try{history.replaceState(history.state,"","#oglas="+encodeURIComponent(curOpen))}catch(e){}}fillAd(i);if($("m1").classList.contains("on")){trackView(curOpen);rcvAdd(curOpen)}pgPut(-i*pgW(),ms||0);adTok++;clearTimeout(adIdle);adIdle=setTimeout(adFill,(ms||0)+60)}
 function adGo(dir){if(!$("m1").classList.contains("on"))return;const i=curIdx+dir;if(i<0||i>=adList.length)return;pgSet(i,220)}
 /* Pager između oglasa: instagram-stories stil. Brzi flick se registruje, animacija se može prekinuti novim swipeom. */
 (function(){const tr=adTr();let ptr=null,x0=0,y0=0,dx=0,tx0=0,axis=null,vs=[],sw=0;
@@ -634,6 +649,24 @@ function open(id){if(Date.now()<lpBlock)return;if(!cars.find(c=>c.id===id))retur
   $("m1").classList.add("on");
   if(hashId()!==id){try{history.pushState({ad:1},"","#oglas="+encodeURIComponent(id))}catch(e){}}
   curIdx=adList.indexOf(id);curOpen=id;pgSet(curIdx,0)}
+Object.assign(D,{"Price history":["Istorija cijene","История цены","Historia e çmimit"],"Recently viewed":["Nedavno pregledano","Недавно просмотренные","Shikuar së fundi"],"Saves":["Sačuvano","Сохранения","Ruajtje"],"Contacts":["Kontakti","Контакты","Kontakte"],"Statistics by day":["Statistika po danima","Статистика по дням","Statistika sipas ditëve"],"Hide statistics":["Sakrij statistiku","Скрыть статистику","Fshih statistikat"],"Last 14 days":["Zadnjih 14 dana","Последние 14 дней","14 ditët e fundit"],"Posted":["Objavljeno","Опубликовано","Postuar"],"Total":["Ukupno","Всего","Gjithsej"]});
+function phList(x){let a=Array.isArray(x.ph)?x.ph.filter(o=>o&&o.p>0&&o.t>0):[];
+  if(a.length<2&&Number(x.op)>Number(x.price)){const t2=Number(x.pd||x.edited||Date.now());a=[{t:Math.min(Number(x.created)||t2-864e5,t2-1),p:Number(x.op)},{t:t2,p:Number(x.price)}]}
+  if(!a.length)a=[{t:Number(x.created)||Date.now(),p:Number(x.price)}];return a.sort((u,v)=>u.t-v.t)}
+function fdt(ms){const d=new Date(ms);return d.getDate()+"."+(d.getMonth()+1)+"."+String(d.getFullYear()).slice(2)+"."}
+function phHtml(x){const a=phList(x);if(a.length<2)return"";
+  const W=320,H=110,pl=4,pr=4,pt=14,pb=18,t0=a[0].t,t1=Math.max(Date.now(),a[a.length-1].t+1),ps=a.map(o=>o.p),mn=Math.min(...ps),mx=Math.max(...ps),rg=(mx-mn)||mx*.1||1;
+  const X=tt=>pl+(tt-t0)/(t1-t0)*(W-pl-pr),Y=pp=>pt+(mx-pp)/rg*(H-pt-pb);
+  let d="M"+X(a[0].t).toFixed(1)+" "+Y(a[0].p).toFixed(1);a.slice(1).forEach(o=>{d+=" H"+X(o.t).toFixed(1)+" V"+Y(o.p).toFixed(1)});d+=" H"+X(t1).toFixed(1);
+  const dots=a.map(o=>`<circle cx="${X(o.t).toFixed(1)}" cy="${Y(o.p).toFixed(1)}" r="3.5" fill="var(--ac)"/>`).join("");
+  const li=a.map((o,i)=>{const pv=i?a[i-1].p:0,df=i?o.p-pv:0;return`<li><span>${fdt(o.t)}${i?"":" · "+esc(t("Posted"))}</span><b>${eur(o.p)}${i&&df?` <em class="${df<0?"dn":"up"}" style="font-style:normal">${df<0?"↓":"↑"} ${Math.abs(Math.round(df/pv*100))}%</em>`:""}</b></li>`}).reverse().join("");
+  return`<div class="phc"><h3>${esc(t("Price history"))}</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("Price history"))}"><line x1="0" x2="${W}" y1="${H-pb+4}" y2="${H-pb+4}" stroke="var(--bd)"/><path d="${d}" fill="none" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/>${dots}<text x="${pl}" y="${H-2}" font-size="10" fill="var(--mu)">${fdt(t0)}</text><text x="${W-pr}" y="${H-2}" font-size="10" fill="var(--mu)" text-anchor="end">${fdt(t1)}</text><text x="${W-pr}" y="10" font-size="10" fill="var(--mu)" text-anchor="end">${eur(mx)}</text></svg><ul class="phl">${li}</ul></div>`}
+/* Nedavno pregledano */
+function rcvGet(){try{return JSON.parse(localStorage.getItem("ap_recent")||"[]")}catch(e){return[]}}
+function rcvAdd(id){if(!id)return;try{const l=rcvGet().filter(v=>v!==id);l.unshift(id);localStorage.setItem("ap_recent",JSON.stringify(l.slice(0,20)))}catch(e){}}
+function rcvRender(){const el=$("rcv");if(!el)return;const l=rcvGet().map(id=>cars.find(c=>c.id===id)).filter(Boolean).slice(0,12);
+  el.innerHTML=l.length?`<div class="sim"><h3>${esc(t("Recently viewed"))}</h3><div class="simr">${l.map(c=>`<div class="simc" data-id="${esc(c.id)}"><div class="si" style="${c.imgs&&c.imgs[0]?`background-image:url('${esc(c.imgs[0])}')`:""}">${c.imgs&&c.imgs[0]?"":ic("car",32)}</div><b>${esc(cTitle(c))}</b><small>${esc(cEng(c))}</small><em>${eur(c.price)}</em></div>`).join("")}</div></div>`:"";
+  el.querySelectorAll(".simc").forEach(e=>e.onclick=()=>{$("m5").classList.remove("on");open(e.dataset.id)})}
 D["Similar ads"]=["Slični oglasi","Похожие объявления","Shpallje të ngjashme"];
 function simList(x){const g=x.gen?String(x.gen).split(" ")[0]:"",pr=Number(x.price)||0,yr=Number(x.year)||0;
   return cars.filter(c=>c.id!==x.id&&c.st!=="sold").map(c=>{let s=0;const sm=c.make===x.make,sd=sm&&c.model===x.model;
@@ -648,14 +681,14 @@ function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelect
   <div class="note agod">${ago(bumpT(x))}</div>${mine?`<div class="note stt"></div>`:""}
   ${stbadge(x,"stb-d")}${dropbadge(x,"stb-d")}${mine?`<div class="fs"><div class="fl">${esc(t("Listing status"))}</div><div class="seg stsg" style="grid-template-columns:repeat(3,1fr)">${[["",t("Active")],["res",t("Reserved")],["sold",t("Sold")]].map(([v,l])=>`<button type="button" data-v="${v}" class="${(x.st||"")===v?"on":""}">${esc(l)}</button>`).join("")}</div></div>${x.st!=="sold"?bumpBtn(x):""}`:""}
   <div class="sg">${sc("engine",t("Power"),x.pw?x.pw+" kW ("+Math.round(x.pw*1.35962)+" "+t("hp")+")":"")}${sc("shift",t("Transmission"),t(x.gear)+(x.gn?" \u00b7 "+x.gn:""))}${sc("car",t("Body type"),x.body?t(x.body):"")}${sc("drive",t("Drive"),x.dr?t(DRN[x.dr]||x.dr):"")}${typeof x.cmp==="boolean"?sc("swap",t("Trade-in"),t(x.cmp?"Trade-in OK":"No trade-in")):""}${sc("pin",t("City"),x.city)}</div>${infoB(x)}
-  ${sellerRow(x)}${x.desc?`<p class="desc">${esc(x.desc)}</p><button class="more" hidden>${t("Show more")}</button>`:""}
+  ${phHtml(x)}${sellerRow(x)}${x.desc?`<p class="desc">${esc(x.desc)}</p><button class="more" hidden>${t("Show more")}</button>`:""}
   ${x.phone?`<button class="btn call">${ic("phone",18)}${esc(x.phone)}</button>`:""}
   ${mine?"":`<div class="scam">${ic("warn",18)}<span>${esc(t("Beware: never send money in advance. Inspect the car and documents in person before paying."))}</span></div><div class="rpt"><button type="button" class="rpb">${ic("rflag",16)}${esc(t("Report"))}</button><div class="rpo" hidden></div></div>`}
   <div class="note dmsg" style="color:var(--ac);font-weight:600"></div>${simTop?"":simHtml(x)}`;
   p.querySelectorAll(".simc").forEach(el=>el.onclick=()=>open(el.dataset.id));
   {const de=q(".desc"),mo=q(".more");if(de&&de.scrollHeight>de.clientHeight+2){mo.hidden=false;mo.onclick=()=>{const o=de.classList.toggle("open");mo.textContent=t(o?"Show less":"Show more")}}}
   if(x.imgs&&x.imgs.length)carousel(q(".gal"),x.imgs,{onTap:k=>openLb(x.imgs,k)});
-  if(q(".call"))q(".call").onclick=()=>openPhone(x.phone,x.viber);
+  if(q(".call"))q(".call").onclick=()=>{phCar=x;phHit=false;openPhone(x.phone,x.viber)};
   q(".shr").onclick=()=>shareAd(x);
   if(!mine)reportUi(x,q(".rpt"));
   if(mine){p.querySelectorAll(".stsg button").forEach(b=>b.onclick=()=>setStatus(x,b.dataset.v));{const bb=q(".bump");if(bb)bb.onclick=()=>bumpAd(x)}loadStats(id,q(".stt"));const ed=q(".ed"),del=q(".del"),dm=q(".dmsg");ed.onclick=()=>editAd(x);let armed=false;del.onclick=async()=>{
@@ -669,7 +702,7 @@ function setView(v){view=v;document.body.classList.toggle("mc",v!=="all");$("min
   if(v==="notifs")ntOpenAt=inSeenGet();mineUi();window.scrollTo(0,0);render()}
 function setMine(v){setView(v?"mine":"all")}
 function menuState(){[["v-nt","notifs"],["v-mine","mine"],["v-saved","saved"],["v-ss","searches"]].forEach(([i,k])=>$(i).className="btn"+(view===k?"":" ghost"))}
-$("mine").onclick=()=>{menuState();$("m5").classList.add("on")};
+$("mine").onclick=()=>{menuState();rcvRender();$("m5").classList.add("on")};
 [["v-nt","notifs"],["v-mine","mine"],["v-saved","saved"],["v-ss","searches"]].forEach(([i,k])=>$(i).onclick=()=>{$("m5").classList.remove("on");setView(k)});
 $("v-x").onclick=()=>$("m5").classList.remove("on");
 $("m5").onclick=e=>{if(e.target===$("m5"))$("m5").classList.remove("on")};
@@ -745,9 +778,9 @@ $("save").onclick=async()=>{
       }
     }
     if(files.length&&!imgs.length){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent=(warn||"Photo upload failed.")+" Photos were cleared. Please pick different photos.";$("f-img").value="";pick();$("save").disabled=false;$("msg").scrollIntoView({block:"nearest"});return}
-    let id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),edited=0,stv="",opv=0,pdv=0;
-    if(editing){id=editing.id;const cur=await db.collection("cars").doc(id).get(),cd=cur&&cur.exists?cur.data():null;if(!cd)throw{message:"This ad no longer exists."};if(cd.owner!==uid)throw{message:"You can only edit your own ads."};const w=editWait(cd);if(w>0)throw{message:t("You can edit this ad again in")+" "+fmtWait(w)};edited=Date.now();stv=cd.st||"";{const np=+v("f-price");opv=np<cd.price?Math.max(cd.op||0,cd.price):((cd.op&&cd.op>np)?cd.op:0);pdv=np<cd.price?Date.now():(cd.pd||cd.edited||0)}}
-    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value.split("|")[0],gn:$("f-gear").value.split("|")[1]||"",city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,desc:v("f-desc"),imgs:editing?editing.imgs.concat(imgs).slice(0,15):imgs,seller:profile?cap(profile.name):"",owner:uid,created:Date.now(),edited,st:stv,op:opv,pd:pdv});
+    let id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),edited=0,stv="",opv=0,pdv=0,phv=[{t:Date.now(),p:+$("f-price").value.trim()}];
+    if(editing){id=editing.id;const cur=await db.collection("cars").doc(id).get(),cd=cur&&cur.exists?cur.data():null;if(!cd)throw{message:"This ad no longer exists."};if(cd.owner!==uid)throw{message:"You can only edit your own ads."};const w=editWait(cd);if(w>0)throw{message:t("You can edit this ad again in")+" "+fmtWait(w)};edited=Date.now();stv=cd.st||"";{const np=+v("f-price");opv=np<cd.price?Math.max(cd.op||0,cd.price):((cd.op&&cd.op>np)?cd.op:0);pdv=np<cd.price?Date.now():(cd.pd||cd.edited||0);phv=phList(cd).map(o=>({t:o.t,p:o.p}));if(np!==Number(cd.price))phv.push({t:Date.now(),p:np});phv=phv.slice(-30)}}
+    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value.split("|")[0],gn:$("f-gear").value.split("|")[1]||"",city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,desc:v("f-desc"),imgs:editing?editing.imgs.concat(imgs).slice(0,15):imgs,seller:profile?cap(profile.name):"",owner:uid,created:Date.now(),edited,st:stv,op:opv,pd:pdv,ph:phv});
     $("m2").classList.remove("on");editing=null;formMode(false);exRender();
     ["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="dom";$("f-regd").value="";segUpd();
   }catch(e){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent="Could not publish: "+(e.code||"")+" "+(e.message||"error");$("msg").scrollIntoView({block:"nearest"})}
@@ -843,9 +876,9 @@ function vnum(p){let n=String(p).replace(/[^+\d]/g,"");if(n.startsWith("00"))n="
 function vlink(p){return "viber://add?number="+vnum(p).replace(/\D/g,"")}
 function openPhone(p,v){$("ph-num").textContent=p;$("ph-call").href="tel:"+p.replace(/[^+\d]/g,"");$("ph-vb").hidden=!v;$("ph-vbadge").innerHTML=v?vi({viber:true}):"";$("ph-vb").href=vlink(p);$("ph-copy").textContent=t("Copy number");$("m4").classList.add("on")}
 $("m4").onclick=e=>{if(e.target===$("m4"))$("m4").classList.remove("on")};
-$("ph-call").onclick=()=>setTimeout(()=>$("m4").classList.remove("on"),300);
-$("ph-vb").onclick=()=>setTimeout(()=>$("m4").classList.remove("on"),300);
-$("ph-copy").onclick=async()=>{const p=$("ph-num").textContent;let ok=false;
+$("ph-call").onclick=()=>{try{trackContact()}catch(_){}setTimeout(()=>$("m4").classList.remove("on"),300)};
+$("ph-vb").onclick=()=>{try{trackContact()}catch(_){}setTimeout(()=>$("m4").classList.remove("on"),300)};
+$("ph-copy").onclick=async()=>{try{trackContact()}catch(_){}const p=$("ph-num").textContent;let ok=false;
   try{await navigator.clipboard.writeText(p);ok=true}catch(e){try{const a=document.createElement("textarea");a.value=p;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove()}catch(e2){}}
   $("ph-copy").textContent=ok?t("Copied"):p;if(ok)setTimeout(()=>$("m4").classList.remove("on"),700)};
 (function(){const sh=document.querySelector("#m4 .sheet"),m=$("m4");let y0=null,dy=0,drag=false;
@@ -857,7 +890,7 @@ $("ph-copy").onclick=async()=>{const p=$("ph-num").textContent;let ok=false;
     if(dy>80){sh.style.transform="translateY(100%)";setTimeout(()=>{m.classList.remove("on");sh.style.transition="none";sh.style.transform=""},200)}else sh.style.transform=""};
   sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)})();
 (function(){const sh=document.querySelector("#m5 .sheet"),m=$("m5");let y0=null,dy=0,drag=false;
-  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;drag=false;sh.style.transition="none"},{passive:true});
+  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1||e.target.closest(".simr")){y0=null;return}y0=e.touches[0].clientY;dy=0;drag=false;sh.style.transition="none"},{passive:true});
   sh.addEventListener("touchmove",e=>{if(y0===null)return;if(!drag&&sh.scrollTop>0){y0=e.touches[0].clientY;return}const d=e.touches[0].clientY-y0;
     if(!drag){if(d>8)drag=true;else return}
     dy=Math.max(0,d);sh.style.transform="translateY("+dy+"px)";e.preventDefault()},{passive:false});
@@ -1026,13 +1059,27 @@ async function bumpAd(x){if(!db||bumpLeft(x))return;const d={...x};delete d.id;d
 P.eye='<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>';
 Object.assign(D,{"Views":["Pregledi","Просмотры","Shikime"],"Shares":["Dijeljenja","Поделились","Ndarje"]});
 var seenV={};
-async function bumpStat(id,k){if(!db)return;try{const r=db.collection("stats").doc(id),g=await r.get(),d=(g.exists&&g.data())||{};d[k]=(Number(d[k])||0)+1;await r.set(d)}catch(e){}}
+function dayKey(ms){const d=new Date(ms||Date.now());return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+async function bumpStat(id,k){if(!db)return;try{const r=db.collection("stats").doc(id),g=await r.get(),d=(g.exists&&g.data())||{};d[k]=(Number(d[k])||0)+1;
+  const dy=(d.days&&typeof d.days==="object")?d.days:{},dk=dayKey();dy[dk]=dy[dk]||{};dy[dk][k]=(Number(dy[dk][k])||0)+1;
+  const ks=Object.keys(dy).sort();while(ks.length>90)delete dy[ks.shift()];d.days=dy;await r.set(d)}catch(e){}}
+var phCar=null,phHit=false;
+function trackContact(){if(!phCar||phHit)return;phHit=true;const x=phCar;if(!db||(uid&&x.owner===uid))return;bumpStat(x.id,"c")}
+function statChart(days,k){const W=320,H=120,pb=18,pt=12,n=14,arr=[];for(let i=n-1;i>=0;i--){const ms=Date.now()-i*864e5,dk=dayKey(ms);arr.push({ms,v:Number(((days||{})[dk]||{})[k])||0})}
+  const mx=Math.max(1,...arr.map(o=>o.v)),bw=(W)/n,tot=arr.reduce((a,o)=>a+o.v,0);
+  const bars=arr.map((o,i)=>{const h=o.v/mx*(H-pt-pb),x=i*bw+3,y=H-pb-h;return`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-6).toFixed(1)}" height="${Math.max(h,o.v?2:0).toFixed(1)}" rx="3" fill="var(--ac)"><title>${fdt(o.ms)}: ${o.v}</title></rect>${o.v?`<text x="${(x+(bw-6)/2).toFixed(1)}" y="${(y-3).toFixed(1)}" font-size="9" fill="var(--mu)" text-anchor="middle">${o.v}</text>`:""}${i%2===(n-1)%2?`<text x="${(x+(bw-6)/2).toFixed(1)}" y="${H-4}" font-size="9" fill="var(--mu)" text-anchor="middle">${new Date(o.ms).getDate()}.${new Date(o.ms).getMonth()+1}.</text>`:""}`}).join("");
+  return`<svg viewBox="0 0 ${W} ${H}"><line x1="0" x2="${W}" y1="${H-pb}" y2="${H-pb}" stroke="var(--bd)"/>${bars}</svg><div class="sum"><span>${esc(t("Last 14 days"))}</span><span>${esc(t("Total"))}: <b>${tot}</b></span></div>`}
 function trackView(id){const x=cars.find(c=>c.id===id);if(!x||!db||(uid&&x.owner===uid)||seenV[id])return;seenV[id]=1;
   try{const k="vw:"+id,l=Number(localStorage.getItem(k))||0;if(Date.now()-l<216e5)return;localStorage.setItem(k,String(Date.now()))}catch(e){}
   bumpStat(id,"v")}
+function trackSaveStat(id){const x=cars.find(c=>c.id===id);if(!x||!db||(uid&&x.owner===uid))return;bumpStat(id,"sv")}
 function trackShare(x){if(!x||!db||(uid&&x.owner===uid))return;bumpStat(x.id,"s")}
 async function loadStats(id,el){if(!el||!db)return;try{const g=await db.collection("stats").doc(id).get(),d=(g.exists&&g.data())||{};
-  if(el.isConnected)el.innerHTML=`<span style="display:inline-flex;align-items:center;gap:5px">${ic("eye",15)}${esc(t("Views"))}: <b>${Number(d.v)||0}</b></span><span style="display:inline-flex;align-items:center;gap:5px">${ic("share",15)}${esc(t("Shares"))}: <b>${Number(d.s)||0}</b></span>`}catch(e){}}
+  if(!el.isConnected)return;const it=(i,l,v)=>`<span style="display:inline-flex;align-items:center;gap:5px">${ic(i,15)}${esc(t(l))}: <b>${Number(v)||0}</b></span>`;
+  el.innerHTML=it("eye","Views",d.v)+it("share","Shares",d.s)+it("bookmark","Saves",d.sv)+it("phone","Contacts",d.c)+`<button type="button" class="stbtn">${esc(t("Statistics by day"))}</button><div class="stx" hidden style="flex-basis:100%"><div class="seg">${[["v","Views"],["sv","Saves"],["c","Contacts"],["s","Shares"]].map(([k,l],i)=>`<button type="button" data-k="${k}"${i?"":' class="on"'}>${esc(t(l))}</button>`).join("")}</div><div class="stch"></div></div>`;
+  const bx=el.querySelector(".stx"),bt=el.querySelector(".stbtn"),ch=el.querySelector(".stch");ch.innerHTML=statChart(d.days,"v");
+  bt.onclick=()=>{bx.hidden=!bx.hidden;bt.textContent=t(bx.hidden?"Statistics by day":"Hide statistics")};
+  bx.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{bx.querySelectorAll(".seg button").forEach(z=>z.classList.toggle("on",z===b));ch.innerHTML=statChart(d.days,b.dataset.k)})}catch(e){}}
 /* === Prijava oglasa, provjeren prodavac, upozorenje o prevarama === */
 P.rflag='<path d="M4 22V4"/><path d="M4 4h13l-2.5 4L17 12H4"/>';
 P.warn='<path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18v.5"/>';
