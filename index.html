@@ -839,7 +839,7 @@ $("m3").onclick=e=>{if(e.target===$("m3"))$("m3").classList.remove("on")};
 function setMode(m){if(m)mode=m;$("a-tin").className="btn"+(mode==="in"?"":" ghost");$("a-tup").className="btn"+(mode==="up"?"":" ghost");$("a-phone").hidden=mode!=="up";$("a-city").hidden=!(mode==="up"||needCity);const l=t(mode==="up"?"Sign up":"Log in");$("a-go").textContent=l;$("a-title").textContent=l;$("a-msg").textContent=""}
 $("a-tin").onclick=()=>setMode("in");$("a-tup").onclick=()=>setMode("up");
 async function hashPw(p,salt){const e=new TextEncoder(),k=await crypto.subtle.importKey("raw",e.encode(p),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:e.encode(salt),iterations:100000,hash:"SHA-256"},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function setUser(name,d){uid=name;profile={name,phone:d.phone||"",city:d.city||"",email:d.email||""};try{localStorage.setItem("sess",name)}catch(e){}$("m3").classList.remove("on");acct();render();ntCheck()}
+function setUser(name,d){uid=name;profile={name,phone:d.phone||"",city:d.city||"",email:d.email||""};try{localStorage.setItem("sess",name)}catch(e){}$("m3").classList.remove("on");acct();render();ntCheck();if(VAPID_PUBLIC&&db&&pushSupported()&&Notification.permission==="granted")setTimeout(()=>pushSetup(true).catch(()=>{}),500)}
 $("a-go").onclick=async()=>{
   const u=$("a-user").value.trim().toLowerCase(),p=$("a-pass").value,msg=$("a-msg");
   if(!/^[a-z0-9_.]{3,20}$/.test(u)){msg.textContent="Username: 3-20 letters, numbers, _ or .";return}
@@ -1063,20 +1063,22 @@ async function ntSave(){const S=ntS,msg=$("nt-msg"),btn=$("nt-yes");
   try{const r=await pushSetup();
     if(r!=="granted"){msg.textContent=t(r==="denied"?"Push notifications are blocked. Allow them in browser settings.":"Push notifications are not supported in this browser.");btn.disabled=false;return}
     if(S.kind==="car")await setCarNt(S.id,{on:true,price:S.price,st:S.st,push:true});else await setSSNt(S.id,{on:true,push:true});
-    $("m8").classList.remove("on");toast(t("Notifications turned on"))}
+    $("m8").classList.remove("on");toast(pushErr||t("Notifications turned on"))}
   catch(e){msg.textContent="Error: "+(e.code||e.message||"");btn.disabled=false}}
 
 /* --- Push: dozvola, service worker i pretplata --- */
 function b64u(s){const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))}
 async function sha(s){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function swReg(){if(!("serviceWorker" in navigator))return null;try{return await navigator.serviceWorker.register("sw.js")}catch(e){return null}}
-async function pushSetup(){if(!pushSupported())return"unsupported";let p=Notification.permission;
+var pushErr="";
+async function pushSetup(quiet){pushErr="";if(!pushSupported())return"unsupported";let p=Notification.permission;
   if(p==="default"){try{p=await Notification.requestPermission()}catch(e){p=Notification.permission}}
   if(p!=="granted")return"denied";
   const reg=await swReg();
   if(VAPID_PUBLIC&&reg&&"PushManager" in window){try{await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
     if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
-    const j=sub.toJSON();await db.collection("push").doc(uid+"__"+(await sha(j.endpoint)).slice(0,20)).set({user:uid,sub:j,lang,created:Date.now()})}catch(e){console.warn("push subscribe",e)}}
+    const j=sub.toJSON();await db.collection("push").doc(uid+"__"+(await sha(j.endpoint)).slice(0,20)).set({user:uid,sub:j,lang,created:Date.now()})}catch(e){console.warn("push subscribe",e);pushErr="Push greška: "+(e&&(e.message||e.name)||e)}}
+  else if(VAPID_PUBLIC)pushErr=reg?"Push greška: PushManager nije podržan":"Push greška: sw.js nije pronađen";
   return"granted"}
 
 /* --- Praćenje promjena (radi dok je stranica otvorena; server šalje push i kad je zatvorena) --- */
