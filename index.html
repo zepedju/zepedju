@@ -556,12 +556,11 @@ function open(id){if(Date.now()<lpBlock)return;if(!cars.find(c=>c.id===id))retur
   curIdx=adList.indexOf(id);curOpen=id;pgSet(curIdx,0)}
 function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelector(s);
   p.innerHTML=`${x.imgs&&x.imgs.length?`<div class="gal"></div>`:""}
-  <div class="dh"><h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2>${sb(x,22)}</div><div class="pr"><div class="p">${eur(x.price)}${ptl(x)}</div>${mine?`<button class="ib ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
+  <div class="dh"><h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2><button class="ib shr" aria-label="${esc(t("Share"))}" title="${esc(t("Share"))}">${ic("share",22)}</button>${sb(x,22)}</div><div class="pr"><div class="p">${eur(x.price)}${ptl(x)}</div>${mine?`<button class="ib ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
   <div class="note agod">${ago(x.created)}</div>
   <div class="sg">${sc("engine",t("Power"),x.pw?x.pw+" kW ("+Math.round(x.pw*1.35962)+" "+t("hp")+")":"")}${sc("shift",t("Transmission"),t(x.gear)+(x.gn?" \u00b7 "+x.gn:""))}${sc("car",t("Body type"),x.body?t(x.body):"")}${sc("drive",t("Drive"),x.dr?t(DRN[x.dr]||x.dr):"")}${typeof x.cmp==="boolean"?sc("swap",t("Trade-in"),t(x.cmp?"Trade-in OK":"No trade-in")):""}${sc("pin",t("City"),x.city)}</div>${infoB(x)}
   ${x.seller?`<div class="note">${t("Seller:")} ${esc(x.seller)}</div>`:""}${x.desc?`<p class="desc">${esc(x.desc)}</p><button class="more" hidden>${t("Show more")}</button>`:""}
   ${x.phone?`<button class="btn call">${ic("phone",18)}${esc(x.phone)}</button>`:""}
-  <button class="btn ghost shr" style="width:100%;margin-top:8px">${ic("share",18)}${esc(t("Share"))}</button>
   <div class="note dmsg" style="color:var(--ac);font-weight:600"></div>`;
   {const de=q(".desc"),mo=q(".more");if(de&&de.scrollHeight>de.clientHeight+2){mo.hidden=false;mo.onclick=()=>{const o=de.classList.toggle("open");mo.textContent=t(o?"Show less":"Show more")}}}
   if(x.imgs&&x.imgs.length)carousel(q(".gal"),x.imgs,{onTap:k=>openLb(x.imgs,k)});
