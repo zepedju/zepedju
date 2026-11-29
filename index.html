@@ -135,7 +135,7 @@ body.mc .afl{display:none}
 .sw2::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .tg2.on .sw2{background:var(--ac)}.tg2.on .sw2::after{transform:translateX(18px)}
 .card{position:relative}
-.stb{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 6px;border-radius:999px;font-weight:800;font-size:10px;letter-spacing:.4px;text-transform:uppercase;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none}
+.stb{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 6px;border-radius:999px;font-weight:800;font-size:10px;letter-spacing:.4px;text-transform:uppercase;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);opacity:.5;pointer-events:none}
 .stb::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.9}
 .stb.sold{background:#d62839}.stb.res{background:#f59e0b;color:#1f1300}
 .stb-d{margin:0 0 8px}
@@ -144,6 +144,7 @@ body.mc .afl{display:none}
 .stsg{margin:2px 0 10px}
 .fhead{padding:0 0 4px;touch-action:none;cursor:grab}.fhead h2{margin:0 0 6px;padding:2px 0}
 .old{color:var(--mu);font-size:13px;font-weight:500;text-decoration:line-through;margin-left:8px}
+.svi{position:absolute;top:8px;right:8px;z-index:3;display:flex;opacity:.5;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.4))}.svi .ic{color:#facc15;fill:#facc15;stroke:#facc15}
 .stw{position:absolute;top:8px;left:8px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
 .stb.drop{background:#16a34a}
 .stb-d{margin:0 6px 8px 0}
@@ -544,7 +545,7 @@ function render(){
   let l=cars.filter(x=>(!q||(x.make+" "+x.model+" "+(x.gen||"")+" "+(x.ver||"")).toLowerCase().includes(q))&&(!f||x.fuel===f)&&(!c||x.city===c)&&(!mp||x.price<=mp)&&(view!=="mine"||x.owner===uid)&&(view!=="saved"||isSaved(x.id))&&passF(x));
   const s=$("sort").value;
   l.sort((a,b)=>((a.st==="sold")-(b.st==="sold"))||(s==="pa"?a.price-b.price:s==="pd"?b.price-a.price:s==="ya"?b.year-a.year:(b.created||0)-(a.created||0)));
-  curList=l.map(x=>x.id);$("grid").innerHTML=l.map(x=>`<div class="card${x.st==="sold"?" sold":""}" data-id="${esc(x.id)}">${cardBadges(x)}<div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb">${view==="saved"?bellBtn(x.id):""}<div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(x.make)} ${esc(x.model)} ${esc(x.year)}</div><div class="p">${prc(x)}</div><div class="ago">${ago(x.created)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
+  curList=l.map(x=>x.id);$("grid").innerHTML=l.map(x=>`<div class="card${x.st==="sold"?" sold":""}" data-id="${esc(x.id)}">${cardBadges(x)}${isSaved(x.id)?`<span class="svi">${ic("bookmark",14)}</span>`:""}<div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb">${view==="saved"?bellBtn(x.id):""}<div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(x.make)} ${esc(x.model)} ${esc(x.year)}</div><div class="p">${prc(x)}</div><div class="ago">${ago(x.created)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
   l.forEach(x=>{if(x.imgs&&x.imgs.length>1){const el=document.querySelector('.card[data-id="'+CSS.escape(x.id)+'"] .ph');if(el){el.removeAttribute("style");el.className="";carousel(el,x.imgs,{fade:true,onTap:()=>open(x.id)})}}});
   $("empty").textContent=t(view==="mine"?"You haven't posted any cars yet.":view==="saved"?"You haven't saved any vehicles yet.":"No cars found yet. Be the first to post one!");$("mytitle").hidden=view==="all";$("mytitle").textContent=t(view==="saved"?"Saved vehicles":"My cars");$("empty").hidden=l.length>0;fUi();
 }
