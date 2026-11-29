@@ -627,7 +627,7 @@ function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelect
   <div class="sg">${sc("engine",t("Power"),x.pw?x.pw+" kW ("+Math.round(x.pw*1.35962)+" "+t("hp")+")":"")}${sc("shift",t("Transmission"),t(x.gear)+(x.gn?" \u00b7 "+x.gn:""))}${sc("car",t("Body type"),x.body?t(x.body):"")}${sc("drive",t("Drive"),x.dr?t(DRN[x.dr]||x.dr):"")}${typeof x.cmp==="boolean"?sc("swap",t("Trade-in"),t(x.cmp?"Trade-in OK":"No trade-in")):""}${sc("pin",t("City"),x.city)}</div>${infoB(x)}
   ${sellerRow(x)}${x.desc?`<p class="desc">${esc(x.desc)}</p><button class="more" hidden>${t("Show more")}</button>`:""}
   ${x.phone?`<button class="btn call">${ic("phone",18)}${esc(x.phone)}</button>`:""}
-  ${mine?"":`<div class="scam">${ic("warn",18)}<span>${esc(t("Beware: never send money in advance. Inspect the car and documents in person before paying."))}</span></div><div class="rpt"><button type="button" class="rpb">${ic("flag",16)}${esc(t("Report"))}</button><div class="rpo" hidden></div></div>`}
+  ${mine?"":`<div class="scam">${ic("warn",18)}<span>${esc(t("Beware: never send money in advance. Inspect the car and documents in person before paying."))}</span></div><div class="rpt"><button type="button" class="rpb">${ic("rflag",16)}${esc(t("Report"))}</button><div class="rpo" hidden></div></div>`}
   <div class="note dmsg" style="color:var(--ac);font-weight:600"></div>`;
   {const de=q(".desc"),mo=q(".more");if(de&&de.scrollHeight>de.clientHeight+2){mo.hidden=false;mo.onclick=()=>{const o=de.classList.toggle("open");mo.textContent=t(o?"Show less":"Show more")}}}
   if(x.imgs&&x.imgs.length)carousel(q(".gal"),x.imgs,{onTap:k=>openLb(x.imgs,k)});
@@ -997,7 +997,7 @@ function trackShare(x){if(!x||!db||(uid&&x.owner===uid))return;bumpStat(x.id,"s"
 async function loadStats(id,el){if(!el||!db)return;try{const g=await db.collection("stats").doc(id).get(),d=(g.exists&&g.data())||{};
   if(el.isConnected)el.innerHTML=`<span style="display:inline-flex;align-items:center;gap:5px">${ic("eye",15)}${esc(t("Views"))}: <b>${Number(d.v)||0}</b></span><span style="display:inline-flex;align-items:center;gap:5px">${ic("share",15)}${esc(t("Shares"))}: <b>${Number(d.s)||0}</b></span>`}catch(e){}}
 /* === Prijava oglasa, provjeren prodavac, upozorenje o prevarama === */
-P.flag='<path d="M4 22V4"/><path d="M4 4h13l-2.5 4L17 12H4"/>';
+P.rflag='<path d="M4 22V4"/><path d="M4 4h13l-2.5 4L17 12H4"/>';
 P.warn='<path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18v.5"/>';
 P.shield='<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>';
 Object.assign(D,{
@@ -1131,6 +1131,7 @@ async function pushSetup(quiet){pushErr="";if(!pushSupported())return"unsupporte
   if(p!=="granted")return"denied";
   const reg=await swReg();
   if(VAPID_PUBLIC&&reg&&"PushManager" in window){try{await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(sub&&sub.options&&sub.options.applicationServerKey){const a=new Uint8Array(sub.options.applicationServerKey),b=b64u(VAPID_PUBLIC);if(a.length!==b.length||a.some((v,i)=>v!==b[i])){try{await sub.unsubscribe()}catch(e){}sub=null}}
     if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
     const j=sub.toJSON();await db.collection("push").doc(uid+"__"+(await sha(j.endpoint)).slice(0,20)).set({user:uid,sub:j,lang,created:Date.now()})}catch(e){console.warn("push subscribe",e);pushErr="Push greška: "+(e&&(e.message||e.name)||e)}}
   else if(VAPID_PUBLIC)pushErr=reg?"Push greška: PushManager nije podržan":"Push greška: sw.js nije pronađen";
