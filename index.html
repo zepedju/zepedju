@@ -184,6 +184,7 @@ body.mc .ssbar{display:none}
 #m8 .sheet p{margin:0 0 14px;color:var(--mu);line-height:1.45}#m8 .sheet p b{color:var(--tx)}
 #m8 .hero{width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--ac) 14%,transparent);display:flex;align-items:center;justify-content:center;margin:0 0 12px}#m8 .hero .ic{color:var(--ac)}
 #m8 .tg2[disabled]{opacity:.5}
+#detail .sc.ok{border-color:rgba(22,163,74,.35)}#detail .sc.ok .ic,#detail .sc.ok b{color:#16a34a}#detail .sc.bad .ic,#detail .sc.bad b{color:var(--ac)}
 </style>
 <header>
   <div class="logo" id="home" role="link" tabindex="0" aria-label="Home" style="cursor:pointer"><span class="lg" data-ic="car" data-s="22"></span><span>Auto<b>Plac</b></span></div>
@@ -224,7 +225,7 @@ body.mc .ssbar{display:none}
   <div class="row"><select id="f-pw"><option value="" disabled selected hidden>Engine power (kW)</option></select><input id="f-km" type="number" inputmode="numeric" placeholder="Mileage (km)"></div>
   <div class="fs"><div class="fl">Registration</div>
     <div class="seg" id="f-reg"><button type="button" data-v="1">Registered</button><button type="button" data-v="0">Unregistered</button></div>
-    <div id="f-regw" style="margin-top:8px"><div class="fl">Registered until</div><select id="f-regd"><option value="" disabled selected hidden>Month</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select><div class="note" id="f-regh"></div></div></div>
+    <div id="f-regw" style="margin-top:8px"><div class="fl">Registered until</div><select id="f-regd"><option value="" disabled selected hidden>Month</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select><div class="note" id="f-regh"></div><div class="fl" style="margin-top:10px">Registered to me</div><div class="seg" id="f-nm"><button type="button" data-v="1">Yes</button><button type="button" data-v="0">No</button></div></div></div>
   <div class="fs"><div class="fl">Plates</div>
     <div class="seg" id="f-own"><button type="button" data-v="dom">Domestic plates</button><button type="button" data-v="for">Foreign plates</button></div></div>
   <input id="f-price" type="number" inputmode="numeric" placeholder="Price €" style="margin-bottom:10px;font-size:17px;font-weight:700">
@@ -312,22 +313,22 @@ document.body.classList.add("lo");
 const CITIES=["Podgorica","Nikšić","Budva","Bar","Herceg Novi","Kotor","Tivat","Bijelo Polje","Cetinje","Pljevlja","Other"];
 const $=id=>document.getElementById(id);
 const P={shift:'<circle cx="6" cy="5" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="18" cy="5" r="1.6"/><circle cx="6" cy="19" r="1.6"/><circle cx="12" cy="19" r="1.6"/><circle cx="18" cy="19" r="1.6"/><path d="M6 6.6v10.8M12 6.6v10.8M18 6.6v10.8M6 12h12"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',plus:'<path d="M12 5v14M5 12h14"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',gauge:'<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',fuel:'<path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M3 22h12M15 12h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9l-3-3"/><path d="M6 8h6"/>',pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>'};
-const D={"hp":["KS","л.с.","KF"],"Power (kW)":["Snaga (kW)","Мощность (кВт)","Fuqia (kW)"],"Drive":["Pogon","Привод","Ngasja"],"Front-wheel drive":["Prednji pogon","Передний привод","Ngasje e përparme"],"Rear-wheel drive":["Zadnji pogon","Задний привод","Ngasje e pasme"],"4x4":["4x4","4x4","4x4"],"Engine power (kW)":["Snaga motora (kW)","Мощность (кВт)","Fuqia e motorit (kW)"],"None of these":["Nije ni jedna od ovih","Ничего из этого","Asnjëra nga këto"],"Month":["Mjesec","Месяц","Muaji"],"January":["Januar","Январь","Janar"],"February":["Februar","Февраль","Shkurt"],"March":["Mart","Март","Mars"],"April":["April","Апрель","Prill"],"May":["Maj","Май","Maj"],"June":["Jun","Июнь","Qershor"],"July":["Jul","Июль","Korrik"],"August":["Avgust","Август","Gusht"],"September":["Septembar","Сентябрь","Shtator"],"October":["Oktobar","Октябрь","Tetor"],"November":["Novembar","Ноябрь","Nëntor"],"December":["Decembar","Декабрь","Dhjetor"],"Version":["Oznaka / verzija","Версия / обозначение","Shenja / versioni"],"Volume":["Zapremina","Объём","Vëllimi"],"City":["Grad","Город","Qyteti"],"Generation":["Generacija","Поколение","Gjenerata"],"Viber: Yes":["Viber: Da","Viber: Да","Viber: Po"],"Viber: No":["Viber: Ne","Viber: Нет","Viber: Jo"],"Reset fields":["Resetuj polja","Сбросить поля","Rivendos fushat"],"Please add:":["Molimo dodaj:","Пожалуйста, добавьте:","Ju lutem shto:"],"and":["i","и","dhe"],"generation":["generaciju","поколение","gjeneratën"],"make":["marku","марку","markën"],"model":["model","модель","modelin"],"year":["godište","год","vitin"],"price":["cijenu","цену","çmimin"],"mileage":["kilometražu","пробег","kilometrazhin"],"phone number":["broj telefona","номер телефона","numrin e telefonit"],"a valid phone number":["ispravan broj telefona","корректный номер телефона","një numër telefoni të vlefshëm"],"at least one photo":["bar jednu sliku","хотя бы одно фото","të paktën një foto"],"Call":["Pozovi","Позвонить","Telefono"],"Viber message":["Viber poruka","Сообщение в Viber","Mesazh në Viber"],"Copy number":["Kopiraj broj","Скопировать номер","Kopjo numrin"],"Copied":["Kopirano","Скопировано","U kopjua"],"You haven't posted any cars yet.":["Još nisi objavio nijedan auto.","Вы ещё не разместили ни одного авто.","Ende nuk ke postuar asnjë makinë."],"Log in":["Prijava","Войти","Hyr"],"Sign up":["Registracija","Регистрация","Regjistrohu"],"Username":["Korisničko ime","Имя пользователя","Përdoruesi"],"Password":["Lozinka","Пароль","Fjalëkalimi"],"Negotiable":["Po dogovoru","Договорная","Me marrëveshje"],"Fixed price":["Fiksna cijena","Фиксированная цена","Çmim fiks"],
-"Saved vehicles":["Sačuvana vozila","Сохранённые авто","Makinat e ruajtura"],"Save":["Sačuvaj","Сохранить","Ruaj"],"Saved":["Sačuvano","Сохранено","Ruajtur"],"You haven't saved any vehicles yet.":["Još nisi sačuvao nijedno vozilo.","Вы ещё не сохранили ни одного авто.","Ende nuk ke ruajtur asnjë makinë."],
-"My cars":["Moja auta","Мои авто","Makinat e mia"],"All cars":["Sva auta","Все авто","Të gjitha"],"Post":["Objavi","Подать","Posto"],
-"Search make, model, year, engine, fuel…":["Pretraga: marka, model, godina, motor, gorivo…","Поиск: марка, модель, год, двигатель, топливо…","Kërko: marka, modeli, viti, motori, karburanti…"],
-"Any fuel":["Sva goriva","Любое топливо","Çdo karburant"],"Petrol":["Benzin","Бензин","Benzinë"],"Diesel":["Dizel","Дизель","Naftë"],"Hybrid":["Hibrid","Гибрид","Hibrid"],"Electric":["Električni","Электро","Elektrik"],"LPG":["Plin (LPG)","Газ (LPG)","Gaz (LPG)"],
-"Any city":["Svi gradovi","Любой город","Çdo qytet"],"Max price €":["Maks. cijena €","Макс. цена €","Çmimi maks. €"],"Newest":["Najnovije","Новые","Më të rejat"],
-"Price ↑":["Cijena ↑","Цена ↑","Çmimi ↑"],"Price ↓":["Cijena ↓","Цена ↓","Çmimi ↓"],"Year ↓":["Godište ↓","Год ↓","Viti ↓"],
-"No cars found yet. Be the first to post one!":["Još nema oglasa. Budi prvi koji će objaviti!","Пока нет объявлений. Будьте первым!","Ende s’ka makina. Bëhu i pari që poston!"],
-"Post your car":["Objavi svoj auto","Разместить авто","Posto makinën tënde"],"Make (e.g. VW)":["Marka (npr. VW)","Марка (напр. VW)","Marka (p.sh. VW)"],
-"Model (e.g. Golf 7)":["Model (npr. Golf 7)","Модель (напр. Golf 7)","Modeli (p.sh. Golf 7)"],"Year":["Godište","Год","Viti"],"Price €":["Cijena €","Цена €","Çmimi €"],
-"Mileage (km)":["Kilometraža (km)","Пробег (км)","Kilometrazhi (km)"],"Manual":["Manuelni","Механика","Manual"],"Automatic":["Automatik","Автомат","Automatik"],
-"Phone / Viber":["Telefon / Viber","Телефон / Viber","Telefon / Viber"],"Description":["Opis","Описание","Përshkrimi"],"Add photos":["Dodaj slike","Добавить фото","Shto foto"],"photos":["slike","фото","foto"],
-"Up to 15 photos.":["Do 15 slika.","До 15 фото.","Deri në 15 foto."],"Cancel":["Otkaži","Отмена","Anulo"],"Publish":["Objavi oglas","Опубликовать","Publiko"],
-"Create your account":["Napravi nalog","Создайте аккаунт","Krijo llogarinë"],"Create account":["Napravi nalog","Создать аккаунт","Krijo llogarinë"],"Your name":["Tvoje ime","Ваше имя","Emri yt"],
-"Create a seller account to post cars. Your name and phone are shown on your listings.":["Napravi prodavački nalog da bi objavljivao aute. Ime i telefon se prikazuju na oglasima.","Создайте аккаунт продавца, чтобы публиковать авто. Имя и телефон показываются в объявлениях.","Krijo një llogari shitësi për të postuar makina. Emri dhe telefoni shfaqen te njoftimet."],
-"Delete":["Obriši","Удалить","Fshi"],"Close":["Zatvori","Закрыть","Mbyll"],"Tap again to confirm":["Dodirni ponovo za potvrdu","Нажмите ещё раз","Prek sërish për të konfirmuar"],"Seller:":["Prodavac:","Продавец:","Shitësi:"],"Show more":["Prikaži više","Показать больше","Shfaq më shumë"],"Show less":["Prikaži manje","Свернуть","Shfaq më pak"],"Body type":["Karoserija","Кузов","Karroceria"],"Sedan":["Limuzina","Седан","Sedan"],"Coupe":["Kupe","Купе","Kupe"],"Estate":["Karavan","Универсал","Karavan"],"Convertible":["Kabriolet","Кабриолет","Kabriolet"],"Van":["Van","Фургон","Furgon"],"No trade-in":["Bez kompenzacije","Без обмена","Pa shkëmbim"],"Registration":["Registracija","Регистрация","Regjistrimi"],"Registered":["Registrovan","Зарегистрирован","I regjistruar"],"Unregistered":["Neregistrovan","Не зарегистрирован","I paregjistruar"],"Registered until":["Registrovan do","Регистрация до","I regjistruar deri"],"Expired":["Istekla","Истекла","Ka skaduar"],"Plates":["Tablice","Номера","Targa"],"Domestic plates":["Domaće","Отечественные","Vendase"],"Foreign plates":["Strane","Иностранные","Të huaja"],"Ownership":["Vlasništvo","Владение","Pronësia"],"In buyer's name":["Na ime kupca","На имя покупателя","Në emër të blerësit"],"Transfer":["Prevod","Переоформление","Transferim"],"Transfer required":["Ide prevod","Требуется переоформление","Kërkohet transferim"],"registration date":["datum registracije","дату регистрации","datën e regjistrimit"],"Price":["Cijena","Цена","Çmimi"],"Fuel":["Gorivo","Топливо","Karburanti"],"Transmission":["Mjenjač","Коробка передач","Transmisioni"],"Semi-automatic":["Poluautomatik","Робот","Gjysmë-automatik"],"Engine size":["Kubikaža","Объём двигателя","Kubikazhi"],"fuel":["gorivo","топливо","karburantin"],"transmission":["mjenjač","коробку передач","transmisionin"],"Make":["Marka","Марка","Marka"],"Model":["Model","Модель","Modeli"],"Popular":["Popularne","Популярные","Të njohura"],"All makes":["Ostale marke","Другие марки","Markat e tjera"],"Popular models":["Popularni modeli","Популярные модели","Modelet e njohura"],"All models":["Ostali modeli","Другие модели","Modelet e tjera"],"Other":["Ostalo","Другое","Tjetër"],"No":["Ne","Нет","Jo"],"Yes":["Da","Да","Po"],"Trade-in":["Kompenzacija","Обмен","Shkëmbim"],"Trade-in OK":["Kompenzacija: Da","Обмен возможен","Shkëmbim: Po"]};
+const D={"hp":["KS"],"Power (kW)":["Snaga (kW)"],"Drive":["Pogon"],"Front-wheel drive":["Prednji pogon"],"Rear-wheel drive":["Zadnji pogon"],"4x4":["4x4"],"Engine power (kW)":["Snaga motora (kW)"],"None of these":["Nije ni jedna od ovih"],"Month":["Mjesec"],"January":["Januar"],"February":["Februar"],"March":["Mart"],"April":["April"],"May":["Maj"],"June":["Jun"],"July":["Jul"],"August":["Avgust"],"September":["Septembar"],"October":["Oktobar"],"November":["Novembar"],"December":["Decembar"],"Version":["Oznaka / verzija"],"Volume":["Zapremina"],"City":["Grad"],"Generation":["Generacija"],"Viber: Yes":["Viber: Da"],"Viber: No":["Viber: Ne"],"Reset fields":["Resetuj polja"],"Please add:":["Molimo dodaj:"],"and":["i"],"generation":["generaciju"],"make":["marku"],"model":["model"],"year":["godište"],"price":["cijenu"],"mileage":["kilometražu"],"phone number":["broj telefona"],"a valid phone number":["ispravan broj telefona"],"at least one photo":["bar jednu sliku"],"Call":["Pozovi"],"Viber message":["Viber poruka"],"Copy number":["Kopiraj broj"],"Copied":["Kopirano"],"You haven't posted any cars yet.":["Još nisi objavio nijedan auto."],"Log in":["Prijava"],"Sign up":["Registracija"],"Username":["Korisničko ime"],"Password":["Lozinka"],"Negotiable":["Po dogovoru"],"Fixed price":["Fiksna cijena"],
+"Saved vehicles":["Sačuvana vozila"],"Save":["Sačuvaj"],"Saved":["Sačuvano"],"You haven't saved any vehicles yet.":["Još nisi sačuvao nijedno vozilo."],
+"My cars":["Moja auta"],"All cars":["Sva auta"],"Post":["Objavi"],
+"Search make, model, year, engine, fuel…":["Pretraga: marka, model, godina, motor, gorivo…"],
+"Any fuel":["Sva goriva"],"Petrol":["Benzin"],"Diesel":["Dizel"],"Hybrid":["Hibrid"],"Electric":["Električni"],"LPG":["Plin (LPG)"],
+"Any city":["Svi gradovi"],"Max price €":["Maks. cijena €"],"Newest":["Najnovije"],
+"Price ↑":["Cijena ↑"],"Price ↓":["Cijena ↓"],"Year ↓":["Godište ↓"],
+"No cars found yet. Be the first to post one!":["Još nema oglasa. Budi prvi koji će objaviti!"],
+"Post your car":["Objavi svoj auto"],"Make (e.g. VW)":["Marka (npr. VW)"],
+"Model (e.g. Golf 7)":["Model (npr. Golf 7)"],"Year":["Godište"],"Price €":["Cijena €"],
+"Mileage (km)":["Kilometraža (km)"],"Manual":["Manuelni"],"Automatic":["Automatik"],
+"Phone / Viber":["Telefon / Viber"],"Description":["Opis"],"Add photos":["Dodaj slike"],"photos":["slike"],
+"Up to 15 photos.":["Do 15 slika."],"Cancel":["Otkaži"],"Publish":["Objavi oglas"],
+"Create your account":["Napravi nalog"],"Create account":["Napravi nalog"],"Your name":["Tvoje ime"],
+"Create a seller account to post cars. Your name and phone are shown on your listings.":["Napravi prodavački nalog da bi objavljivao aute. Ime i telefon se prikazuju na oglasima."],
+"Delete":["Obriši"],"Close":["Zatvori"],"Tap again to confirm":["Dodirni ponovo za potvrdu"],"Seller:":["Prodavac:"],"Show more":["Prikaži više"],"Show less":["Prikaži manje"],"Body type":["Karoserija"],"Sedan":["Limuzina"],"Coupe":["Kupe"],"Estate":["Karavan"],"Convertible":["Kabriolet"],"Van":["Van"],"No trade-in":["Bez kompenzacije"],"Registration":["Registracija"],"Registered":["Registrovan"],"Unregistered":["Neregistrovan"],"Registered until":["Registrovan do"],"Expired":["Istekla"],"Plates":["Tablice"],"Domestic plates":["Domaće"],"Foreign plates":["Strane"],"Ownership":["Vlasništvo"],"In buyer's name":["Na ime kupca"],"Transfer":["Prevod"],"Transfer required":["Ide prevod"],"registration date":["datum registracije"],"Price":["Cijena"],"Fuel":["Gorivo"],"Transmission":["Mjenjač"],"Semi-automatic":["Poluautomatik"],"Engine size":["Kubikaža"],"fuel":["gorivo"],"transmission":["mjenjač"],"Make":["Marka"],"Model":["Model"],"Popular":["Popularne"],"All makes":["Ostale marke"],"Popular models":["Popularni modeli"],"All models":["Ostali modeli"],"Other":["Ostalo"],"No":["Ne"],"Yes":["Da"],"Trade-in":["Kompenzacija"],"Trade-in OK":["Kompenzacija: Da"]};
 const LG=["en","me"];
 const FLAGS={me:"ME",en:"EN"};
 let lang;try{lang=localStorage.getItem("lang")}catch(e){}
@@ -538,16 +539,19 @@ function mkShort(m){return MKS[m]||m||""}
 function mkFull(v){v=String(v||"").trim();const l=v.toLowerCase();for(const k in MKS){if(MKS[k].toLowerCase()===l||k.toLowerCase()===l)return k}return v}
 const mk=()=>mkFull($("f-make").value==="__o"?$("f-make-o").value:$("f-make").value);
 const md=()=>($("f-make").value==="__o"||$("f-model").value==="__o"?$("f-model-o").value:$("f-model").value.split("|")[0]).trim();
-let regv="1",ownv="dom";
-function segUpd(){$("f-reg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===regv));$("f-own").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===ownv));$("f-regw").hidden=regv!=="1";$("f-own").parentElement.style.display=regv==="1"?"none":""}
+let regv="1",ownv="dom",nmv="1";
+function segUpd(){$("f-nm").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===nmv));$("f-reg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===regv));$("f-own").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===ownv));$("f-regw").hidden=regv!=="1";$("f-own").parentElement.style.display=regv==="1"?"none":""}
 $("f-reg").onclick=e=>{const b=e.target.closest("button");if(b){regv=b.dataset.v;segUpd()}};
+$("f-nm").onclick=e=>{const b=e.target.closest("button");if(b){nmv=b.dataset.v;segUpd()}};
 $("f-own").onclick=e=>{const b=e.target.closest("button");if(b){ownv=b.dataset.v;segUpd()}};
 const fmtM=s=>{const m=/^(\d{4})-(\d{2})/.exec(s||"");return m?m[2]+"/"+m[1]:""};
-function infoB(x){const has=typeof x.reg==="boolean",ho=!!x.own;if(!has&&!ho)return"";let r="";
+function scx(i,v,c){return `<div class="sc${c?" "+c:""}">${ic(i,26)}<b>${esc(v)}</b></div>`}
+function infoB(x){const has=typeof x.reg==="boolean";let r="";
   if(has){const d=fmtM(x.regd),exp=x.reg&&!!d&&x.regd<new Date().toISOString().slice(0,7);
-    r=`<div class="it ${x.reg&&!exp?"ok":"bad"}">${ic("shield",18)}<div><small>${esc(t("Registration"))}</small><b>${esc(!x.reg?t("Unregistered"):exp?t("Expired")+" "+d:d?t("Registered until")+" "+d:t("Registered"))}</b></div></div>`}
-  const o=ho?`<div class="it">${ic("doc",18)}<div><small>${esc(t(x.own==="dom"||x.own==="for"?"Plates":"Ownership"))}</small><b>${esc(t(x.own==="for"?"Foreign plates":x.own==="dom"?"Domestic plates":x.own==="tr"?"Transfer required":"In buyer's name"))}</b></div></div>`:"";
-  return `<div class="info">${r}${o}</div>`}
+    r+=scx("shield",!x.reg?t("Unregistered"):exp?t("Expired")+" "+d:d?t("Registered until")+" "+d:t("Registered"),x.reg&&!exp?"ok":"bad")}
+  if(x.reg===true){if(typeof x.nm==="boolean")r+=scx("user",t(x.nm?"In seller's name: Yes":"In seller's name: No"),"")}
+  else if(x.own){r+=scx("plate",t(x.own==="for"||x.own==="tr"?"Foreign plate":"Domestic plate"),"")}
+  return r}
 const ptl=x=>x.pt==="fix"?`<span class="pl">${esc(t("Fixed price"))}</span>`:x.pt==="neg"?`<span class="pl">${esc(t("Negotiable"))}</span>`:"";
 const eur=n=>"€"+Number(n||0).toLocaleString("en-US");
 for(const c of CITIES){$("city").add(new Option(c,c));$("a-city").add(new Option(c,c));}
@@ -639,7 +643,7 @@ $("grid").onclick=e=>{if(e.target.closest(".car"))return;const k=e.target.closes
 })();
 ["q","fuel","city","maxp","sort"].forEach(i=>$(i).oninput=render);
 
-D["Power"]=D["Power"]||["Snaga","Мощность","Fuqia"];D["City"]=D["City"]||["Grad","Город","Qyteti"];D["Trade-in"]=["Kompenzacija","Обмен","Këmbim"];
+D["Power"]=D["Power"]||["Snaga"];D["City"]=D["City"]||["Grad"];D["Trade-in"]=["Kompenzacija"];
 function sc(i,l,v){return v?`<div class="sc">${ic(i,26)}<b>${esc(v)}</b></div>`:""}
 function fillAd(k){const p=adTr().children[k];if(!p||p.dataset.f)return;const x=cars.find(c=>c.id===adList[k]);if(!x)return;p.dataset.f="1";try{adBuild(x,p)}catch(err){console.error(err);p.innerHTML='<div class="empty">Greška pri prikazu oglasa: '+esc(String(err&&err.message||err))+"</div>"}}
 function clearAd(k){const p=adTr().children[k];if(!p||!p.dataset.f)return;p.innerHTML="";delete p.dataset.f}
@@ -649,7 +653,7 @@ function open(id){if(Date.now()<lpBlock)return;if(!cars.find(c=>c.id===id))retur
   $("m1").classList.add("on");
   if(hashId()!==id){try{history.pushState({ad:1},"","#oglas="+encodeURIComponent(id))}catch(e){}}
   curIdx=adList.indexOf(id);curOpen=id;pgSet(curIdx,0)}
-Object.assign(D,{"Price history":["Istorija cijene","История цены","Historia e çmimit"],"Recently viewed":["Nedavno pregledano","Недавно просмотренные","Shikuar së fundi"],"Saves":["Sačuvano","Сохранения","Ruajtje"],"Contacts":["Kontakti","Контакты","Kontakte"],"Statistics by day":["Statistika po danima","Статистика по дням","Statistika sipas ditëve"],"Hide statistics":["Sakrij statistiku","Скрыть статистику","Fshih statistikat"],"Last 14 days":["Zadnjih 14 dana","Последние 14 дней","14 ditët e fundit"],"Posted":["Objavljeno","Опубликовано","Postuar"],"Total":["Ukupno","Всего","Gjithsej"]});
+Object.assign(D,{"Price history":["Istorija cijene"],"Recently viewed":["Nedavno pregledano"],"Saves":["Sačuvano"],"Contacts":["Kontakti"],"Statistics by day":["Statistika po danima"],"Hide statistics":["Sakrij statistiku"],"Last 14 days":["Zadnjih 14 dana"],"Posted":["Objavljeno"],"Total":["Ukupno"]});
 function phList(x){let a=Array.isArray(x.ph)?x.ph.filter(o=>o&&o.p>0&&o.t>0):[];
   if(a.length<2&&Number(x.op)>Number(x.price)){const t2=Number(x.pd||x.edited||Date.now());a=[{t:Math.min(Number(x.created)||t2-864e5,t2-1),p:Number(x.op)},{t:t2,p:Number(x.price)}]}
   if(!a.length)a=[{t:Number(x.created)||Date.now(),p:Number(x.price)}];return a.sort((u,v)=>u.t-v.t)}
@@ -667,7 +671,7 @@ function rcvAdd(id){if(!id)return;try{const l=rcvGet().filter(v=>v!==id);l.unshi
 function rcvRender(){const el=$("rcv");if(!el)return;const l=rcvGet().map(id=>cars.find(c=>c.id===id)).filter(Boolean).slice(0,12);
   el.innerHTML=l.length?`<div class="sim"><h3>${esc(t("Recently viewed"))}</h3><div class="simr">${l.map(c=>`<div class="simc" data-id="${esc(c.id)}"><div class="si" style="${c.imgs&&c.imgs[0]?`background-image:url('${esc(c.imgs[0])}')`:""}">${c.imgs&&c.imgs[0]?"":ic("car",32)}</div><b>${esc(cTitle(c))}</b><small>${esc(cEng(c))}</small><em>${eur(c.price)}</em></div>`).join("")}</div></div>`:"";
   el.querySelectorAll(".simc").forEach(e=>e.onclick=()=>{$("m5").classList.remove("on");open(e.dataset.id)})}
-D["Similar ads"]=["Slični oglasi","Похожие объявления","Shpallje të ngjashme"];
+D["Similar ads"]=["Slični oglasi"];
 function simList(x){const g=x.gen?String(x.gen).split(" ")[0]:"",pr=Number(x.price)||0,yr=Number(x.year)||0;
   return cars.filter(c=>c.id!==x.id&&c.st!=="sold").map(c=>{let s=0;const sm=c.make===x.make,sd=sm&&c.model===x.model;
     if(sd&&g&&c.gen&&String(c.gen).split(" ")[0]===g)s+=60;if(sd)s+=40;if(sd&&yr&&Math.abs((+c.year||0)-yr)<=2)s+=15;if(sm)s+=15;
@@ -680,7 +684,7 @@ function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelect
   <div class="dh"><h2>${esc(dTitle(x))}<span class="dsub">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2><button class="ib shr" aria-label="${esc(t("Share"))}" title="${esc(t("Share"))}">${ic("share",22)}</button>${sb(x,22)}</div><div class="pr"><div class="p">${prc(x)}</div>${mine?`<button class="ib ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
   <div class="note agod">${ago(bumpT(x))}</div>${mine?`<div class="note stt"></div>`:""}
   ${stbadge(x,"stb-d")}${dropbadge(x,"stb-d")}${mine?`<div class="fs"><div class="fl">${esc(t("Listing status"))}</div><div class="seg stsg" style="grid-template-columns:repeat(3,1fr)">${[["",t("Active")],["res",t("Reserved")],["sold",t("Sold")]].map(([v,l])=>`<button type="button" data-v="${v}" class="${(x.st||"")===v?"on":""}">${esc(l)}</button>`).join("")}</div></div>${x.st!=="sold"?bumpBtn(x):""}`:""}
-  <div class="sg">${sc("engine",t("Power"),x.pw?x.pw+" kW ("+Math.round(x.pw*1.35962)+" "+t("hp")+")":"")}${sc("shift",t("Transmission"),t(x.gear)+(x.gn?" \u00b7 "+x.gn:""))}${sc("car",t("Body type"),x.body?t(x.body):"")}${sc("drive",t("Drive"),x.dr?t(DRN[x.dr]||x.dr):"")}${typeof x.cmp==="boolean"?sc("swap",t("Trade-in"),t(x.cmp?"Trade-in OK":"No trade-in")):""}${sc("pin",t("City"),x.city)}</div>${infoB(x)}
+  <div class="sg">${sc("engine",t("Power"),x.pw?x.pw+" kW ("+Math.round(x.pw*1.35962)+" "+t("hp")+")":"")}${sc("shift",t("Transmission"),t(x.gear)+(x.gn?" \u00b7 "+x.gn:""))}${sc("car",t("Body type"),x.body?t(x.body):"")}${sc("drive",t("Drive"),x.dr?t(DRN[x.dr]||x.dr):"")}${typeof x.cmp==="boolean"?sc("swap",t("Trade-in"),t(x.cmp?"Trade-in OK":"No trade-in")):""}${sc("pin",t("City"),x.city)}${infoB(x)}</div>
   ${phHtml(x)}${sellerRow(x)}${x.desc?`<p class="desc">${esc(x.desc)}</p><button class="more" hidden>${t("Show more")}</button>`:""}
   ${x.phone?`<button class="btn call">${ic("phone",18)}${esc(x.phone)}</button>`:""}
   ${mine?"":`<div class="scam">${ic("warn",18)}<span>${esc(t("Beware: never send money in advance. Inspect the car and documents in person before paying."))}</span></div><div class="rpt"><button type="button" class="rpb">${ic("rflag",16)}${esc(t("Report"))}</button><div class="rpo" hidden></div></div>`}
@@ -717,7 +721,7 @@ $("post").onclick=()=>{if(editing){editing=null;exRender();$("reset").onclick()}
 };
 
 P.edit='<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>';
-D["Edit ad"]=["Izmijeni oglas","Изменить объявление","Ndrysho shpalljen"];D["Save changes"]=["Sačuvaj izmjene","Сохранить изменения","Ruaj ndryshimet"];D["You can edit this ad again in"]=["Oglas možeš ponovo izmijeniti za","Редактировать снова можно через","Mund ta ndryshosh përsëri pas"];D["Edit"]=["Izmijeni","Изменить","Ndrysho"];
+D["Edit ad"]=["Izmijeni oglas"];D["Save changes"]=["Sačuvaj izmjene"];D["You can edit this ad again in"]=["Oglas možeš ponovo izmijeniti za"];D["Edit"]=["Izmijeni"];
 var editing=null;
 function editWait(x){const w=(x.edited||0)+864e5-Date.now();return w>0?w:0}
 function fmtWait(ms){const T=Math.ceil(ms/6e4),h=Math.floor(T/60),m=T%60;return(h?h+"h ":"")+(m||!h?m+"min":"").trim()}
@@ -732,9 +736,9 @@ function editAd(x){const w=editWait(x);if(w>0){const dm=curPanel()&&curPanel().q
  setSel("f-cc",x.cc);gateM();setSel("f-year",x.year);gateM();setSel("f-fuel",x.fuel);gateM();setSel("f-gear",x.gear+(x.gn?"|"+x.gn:""));gateM();
  setSel("f-dr",x.dr);setSel("f-body",x.body);setSel("f-pw",x.pw);gateM();
  $("f-km").value=x.km;$("f-price").value=x.price;$("f-desc").value=x.desc||"";
- ptv=x.pt||"neg";ptUpd();vbv=x.viber!==false;vbUpd();cmv=!!x.cmp;cmUpd();regv=x.reg===false?"0":"1";ownv=({buyer:"dom",tr:"for"})[x.own]||x.own||"dom";segUpd();if(x.regd)setSel("f-regd",String(x.regd).slice(5));
+ ptv=x.pt||"neg";ptUpd();vbv=x.viber!==false;vbUpd();cmv=!!x.cmp;cmUpd();regv=x.reg===false?"0":"1";nmv=x.nm===false?"0":"1";ownv=({buyer:"dom",tr:"for"})[x.own]||x.own||"dom";segUpd();if(x.regd)setSel("f-regd",String(x.regd).slice(5));
  setSel("f-cc",x.cc);setSel("f-year",x.year);setSel("f-fuel",x.fuel);setSel("f-gear",x.gear+(x.gn?"|"+x.gn:""));setSel("f-dr",x.dr);setSel("f-body",x.body);setSel("f-pw",x.pw);gateUpd()}
-$("reset").onclick=()=>{["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="dom";$("f-regd").value="";segUpd();$("msg").style.cssText="";$("msg").textContent=""};
+$("reset").onclick=()=>{["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="dom";nmv="1";$("f-regd").value="";segUpd();$("msg").style.cssText="";$("msg").textContent=""};
 let m2dn=null;$("m2").addEventListener("pointerdown",e=>{m2dn=e.target});
 $("m2").onclick=e=>{if(e.target===$("m2")&&m2dn===$("m2"))$("m2").classList.remove("on")};
 (function(){const sh=document.querySelector("#m2 .sheet");let y0=null,dy=0,drag=false;
@@ -780,9 +784,9 @@ $("save").onclick=async()=>{
     if(files.length&&!imgs.length){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent=(warn||"Photo upload failed.")+" Photos were cleared. Please pick different photos.";$("f-img").value="";pick();$("save").disabled=false;$("msg").scrollIntoView({block:"nearest"});return}
     let id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),edited=0,stv="",opv=0,pdv=0,phv=[{t:Date.now(),p:+$("f-price").value.trim()}];
     if(editing){id=editing.id;const cur=await db.collection("cars").doc(id).get(),cd=cur&&cur.exists?cur.data():null;if(!cd)throw{message:"This ad no longer exists."};if(cd.owner!==uid)throw{message:"You can only edit your own ads."};const w=editWait(cd);if(w>0)throw{message:t("You can edit this ad again in")+" "+fmtWait(w)};edited=Date.now();stv=cd.st||"";{const np=+v("f-price");opv=np<cd.price?Math.max(cd.op||0,cd.price):((cd.op&&cd.op>np)?cd.op:0);pdv=np<cd.price?Date.now():(cd.pd||cd.edited||0);phv=phList(cd).map(o=>({t:o.t,p:o.p}));if(np!==Number(cd.price))phv.push({t:Date.now(),p:np});phv=phv.slice(-30)}}
-    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value.split("|")[0],gn:$("f-gear").value.split("|")[1]||"",city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,desc:v("f-desc"),imgs:editing?editing.imgs.concat(imgs).slice(0,15):imgs,seller:profile?cap(profile.name):"",owner:uid,created:Date.now(),edited,st:stv,op:opv,pd:pdv,ph:phv});
+    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value.split("|")[0],gn:$("f-gear").value.split("|")[1]||"",city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,nm:regv==="1"?nmv==="1":"",desc:v("f-desc"),imgs:editing?editing.imgs.concat(imgs).slice(0,15):imgs,seller:profile?cap(profile.name):"",owner:uid,created:Date.now(),edited,st:stv,op:opv,pd:pdv,ph:phv});
     $("m2").classList.remove("on");editing=null;formMode(false);exRender();
-    ["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="dom";$("f-regd").value="";segUpd();
+    ["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="dom";nmv="1";$("f-regd").value="";segUpd();
   }catch(e){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent="Could not publish: "+(e.code||"")+" "+(e.message||"error");$("msg").scrollIntoView({block:"nearest"})}
   $("save").disabled=false;
 };
@@ -942,7 +946,7 @@ function shrink(file,max,q){return new Promise((res,rej)=>{
 
 /* === Linkovi oglasa, dijeljenje i dugme Nazad === */
 P.share='<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>';
-D["Share"]=["Podijeli","Поделиться","Ndaj"];D["Link copied"]=["Link kopiran","Ссылка скопирована","Lidhja u kopjua"];
+P.plate='<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M5 10h4M5 14h14M12 10h7"/>';Object.assign(D,{"Registered to me":["Vodi se na mene"],"In seller's name: Yes":["Na ime prodavca: Da"],"In seller's name: No":["Na ime prodavca: Ne"],"Domestic plate":["Domaće tablice"],"Foreign plate":["Strane tablice"]});D["Share"]=["Podijeli"];D["Link copied"]=["Link kopiran"];
 var st=document.createElement("style");st.textContent=".toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,22,26,.92);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:60;max-width:90vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:1}";document.head.appendChild(st);
 var toastT=0;
 function toast(m){let e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.className="toast";document.body.appendChild(e)}e.textContent=m;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),2000)}
@@ -979,8 +983,8 @@ async function shareAd(x){const url=adUrl(x.id),title=(x.make+" "+x.model+" "+x.
 
 /* === Filteri i oznake Rezervisano / Prodato === */
 P.sliders='<path d="M3 6h7M18 6h3M3 12h3M14 12h7M3 18h9M20 18h1"/><circle cx="14" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="16" cy="18" r="2.5"/>';
-Object.assign(D,{"Filters":["Filteri","Фильтры","Filtra"],"Mileage":["Kilometraža","Пробег","Kilometrazhi"],"Up to":["do","до","deri në"],"From":["Od","От","Nga"],"To":["Do","До","Deri"],"Any":["Svejedno","Любая","Çdo"],"Registered only":["Samo registrovana","Только зарегистрированные","Vetëm të regjistruara"],"Show sold vehicles":["Prikaži i prodata vozila","Показывать проданные","Shfaq edhe të shitura"],"Show results":["Prikaži rezultate","Показать результаты","Shfaq rezultatet"],"Reset":["Resetuj","Сбросить","Rivendos"],"Sold":["Prodato","Продано","Shitur"],"Reserved":["Rezervisano","Зарезервировано","Rezervuar"],"Active":["Aktivan","Активно","Aktiv"],"Listing status":["Status oglasa","Статус объявления","Statusi i shpalljes"],"Marked as sold":["Oglas je označen kao prodat","Отмечено как проданное","Shënuar si i shitur"],"Marked as reserved":["Oglas je označen kao rezervisan","Отмечено как зарезервированное","Shënuar si i rezervuar"],"Listing is active":["Oglas je ponovo aktivan","Объявление снова активно","Shpallja është përsëri aktive"]});
-Object.assign(D,{"Price dropped":["Cijena snižena","Цена снижена","Çmimi u ul"]});
+Object.assign(D,{"Filters":["Filteri"],"Mileage":["Kilometraža"],"Up to":["do"],"From":["Od"],"To":["Do"],"Any":["Svejedno"],"Registered only":["Samo registrovana"],"Show sold vehicles":["Prikaži i prodata vozila"],"Show results":["Prikaži rezultate"],"Reset":["Resetuj"],"Sold":["Prodato"],"Reserved":["Rezervisano"],"Active":["Aktivan"],"Listing status":["Status oglasa"],"Marked as sold":["Oglas je označen kao prodat"],"Marked as reserved":["Oglas je označen kao rezervisan"],"Listing is active":["Oglas je ponovo aktivan"]});
+Object.assign(D,{"Price dropped":["Cijena snižena"]});
 function isDrop(x){const ts=Number(x.pd||x.edited||0);return Number(x.op)>Number(x.price)&&ts>0&&Date.now()-ts<864e5}
 
 function cTitle(x){const g=x.gen?String(x.gen).split(" ")[0].replace(/^Mk/i,""):"";return[mkShort(x.make),x.model,g,x.ver].filter(Boolean).join(" ")}
@@ -1046,7 +1050,7 @@ $("afl").onclick=e=>{const b=e.target.closest(".ac");if(!b)return;const r=b.data
   m.addEventListener("touchend",end);m.addEventListener("touchcancel",end)})();
 /* === Podigni oglas (jednom u BUMP_DAYS dana) === */
 P.up='<path d="M12 19V5M5 12l7-7 7 7"/>';
-Object.assign(D,{"Refresh listing":["Osvježi oglas","Обновить объявление","Rifresko shpalljen"],"Refresh available in":["Osvježavanje dostupno za","Обновить можно через","Rifreskimi i mundshëm pas"],"d":["d.","дн.","d."],"h":["h","ч.","orë"],"Listing refreshed":["Oglas je osvježen i vraćen na vrh liste","Объявление обновлено и поднято наверх","Shpallja u rifreskua dhe u kthye në krye"]});
+Object.assign(D,{"Refresh listing":["Osvježi oglas"],"Refresh available in":["Osvježavanje dostupno za"],"d":["d."],"h":["h"],"Listing refreshed":["Oglas je osvježen i vraćen na vrh liste"]});
 var BUMP_DAYS=3;
 function bumpT(x){return Math.max(x.created||0,x.bumped||0)}
 function bumpLeft(x){return Math.max(0,bumpT(x)+BUMP_DAYS*864e5-Date.now())}
@@ -1057,7 +1061,7 @@ async function bumpAd(x){if(!db||bumpLeft(x))return;const d={...x};delete d.id;d
   catch(e){toast("Error: "+(e.code||e.message||""))}}
 /* === Statistika oglasa: pregledi i dijeljenja (vidi samo prodavac) === */
 P.eye='<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>';
-Object.assign(D,{"Views":["Pregledi","Просмотры","Shikime"],"Shares":["Dijeljenja","Поделились","Ndarje"]});
+Object.assign(D,{"Views":["Pregledi"],"Shares":["Dijeljenja"]});
 var seenV={};
 function dayKey(ms){const d=new Date(ms||Date.now());return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 async function bumpStat(id,k){if(!db)return;try{const r=db.collection("stats").doc(id),g=await r.get(),d=(g.exists&&g.data())||{};d[k]=(Number(d[k])||0)+1;
@@ -1085,21 +1089,19 @@ P.rflag='<path d="M4 22V4"/><path d="M4 4h13l-2.5 4L17 12H4"/>';
 P.warn='<path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18v.5"/>';
 P.shield='<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>';
 Object.assign(D,{
-"Verified seller":["Provjeren prodavac","Проверенный продавец","Shitës i verifikuar"],
-"Beware: never send money in advance. Inspect the car and documents in person before paying.":["Oprez: nikad ne šalji novac unaprijed. Vozilo i dokumente pregledaj uživo prije plaćanja.","Осторожно: никогда не переводите деньги заранее. Осмотрите авто и документы лично до оплаты.","Kujdes: mos dërgo kurrë para paraprakisht. Kontrollo makinën dhe dokumentet personalisht para pagesës."],
-"Report":["Prijavi","Пожаловаться","Raporto"],
-"Reason for report":["Razlog prijave","Причина жалобы","Arsyeja e raportimit"],
-"Fake listing":["Lažan oglas","Фейковое объявление","Shpallje e rreme"],
-"Duplicate listing":["Duplirani oglas","Дубликат объявления","Shpallje e dyfishtë"],
-"Scam / fraud":["Prevara","Мошенничество","Mashtrim"],
-"Other":["Ostalo","Другое","Tjetër"],
-"Thank you, your report was sent.":["Hvala, prijava je poslana.","Спасибо, жалоба отправлена.","Faleminderit, raportimi u dërgua."],
-"Report not sent. Please try again.":["Prijava nije poslana. Pokušaj ponovo.","Не удалось отправить. Попробуйте ещё раз.","Raportimi nuk u dërgua. Provo përsëri."]});
+"Verified seller":["Provjeren prodavac"],
+"Beware: never send money in advance. Inspect the car and documents in person before paying.":["Oprez: nikad ne šalji novac unaprijed. Vozilo i dokumente pregledaj uživo prije plaćanja."],
+"Report":["Prijavi"],
+"Reason for report":["Razlog prijave"],
+"Fake listing":["Lažan oglas"],
+"Duplicate listing":["Duplirani oglas"],
+"Scam / fraud":["Prevara"],
+"Other":["Ostalo"],
+"Thank you, your report was sent.":["Hvala, prijava je poslana."],
+"Report not sent. Please try again.":["Prijava nije poslana. Pokušaj ponovo."]});
 var vset={};
 function plAL(n){const l=String(lang||"");
   if(l==="me"||l==="cnr"||l==="bs"){const a=n%10,b=n%100;return n+" "+(a===1&&b!==11?"aktivan oglas":(a>=2&&a<=4&&(b<12||b>14)?"aktivna oglasa":"aktivnih oglasa"))}
-  if(l==="ru"){const a=n%10,b=n%100;return n+" "+(a===1&&b!==11?"активное объявление":(a>=2&&a<=4&&(b<12||b>14)?"активных объявления":"активных объявлений"))}
-  if(l==="sq")return n+" "+(n===1?"shpallje aktive":"shpallje aktive");
   return n+" active listing"+(n===1?"":"s")}
 function sellerRow(x){const n=x.owner?cars.filter(c=>c.owner===x.owner&&c.st!=="sold").length:0,v=!!(x.owner&&vset[x.owner]);
   if(!x.seller&&!v&&!n)return"";
@@ -1121,7 +1123,7 @@ function srchMatch(q,x){const hay=srchHay(x);
 /* === Obavještenja: lista unutar menija "Moja auta", sa tačkom kad ima nepročitanih === */
 P.ssrch='<circle cx="10.5" cy="10.5" r="7"/><path d="M20.5 20.5l-5-5"/><polygon points="10.50,7.40 11.29,9.41 13.45,9.54 11.78,10.92 12.32,13.01 10.50,11.85 8.68,13.01 9.22,10.92 7.55,9.54 9.71,9.41"/>';
 document.querySelectorAll('[data-ic="ssrch"]').forEach(e=>e.innerHTML=ic("ssrch",+e.dataset.s||18));
-Object.assign(D,{"My profile":["Moj profil","Мой профиль","Profili im"],"No notifications yet.":["Još nema obavještenja. Ovdje se pojavljuju pad cijene, promjena statusa i novi oglasi za tvoje sačuvane pretrage.","Уведомлений пока нет. Здесь появятся снижение цены, смена статуса и новые объявления по вашим сохранённым поискам.","Ende nuk ka njoftime. Këtu shfaqen ulja e çmimit, ndryshimi i statusit dhe shpalljet e reja për kërkimet e ruajtura."],"Clear all":["Obriši sva obavještenja","Очистить всё","Fshi të gjitha"]});
+Object.assign(D,{"My profile":["Moj profil"],"No notifications yet.":["Još nema obavještenja. Ovdje se pojavljuju pad cijene, promjena statusa i novi oglasi za tvoje sačuvane pretrage."],"Clear all":["Obriši sva obavještenja"]});
 var ntOpenAt=0;
 function inGet(){try{return JSON.parse(localStorage.getItem("ap_inbox_"+uid)||"[]")}catch(e){return[]}}
 function inPut(a){try{localStorage.setItem("ap_inbox_"+uid,JSON.stringify(a.slice(0,50)))}catch(e){}}
@@ -1153,16 +1155,16 @@ async function setStatus(x,v){if((x.st||"")===v||!db)return;const d={...x};delet
    Prazno = push obavještenja stižu samo dok je stranica otvorena u pregledaču. */
 var VAPID_PUBLIC="BHJHAV_5-geoy6XD_LegQR2Wmk54vSzioCHd4dWYv0ztquq9GGpz4R6Li-bniDwEzAl2rn_FSNOJLjipjh3pGE8";
 var ssDocs=[],ssLoaded=false,savesLoaded=false,ntS=null;
-Object.assign(D,{"Saved searches":["Sačuvane pretrage","Сохранённые поиски","Kërkimet e ruajtura"],"Save search":["Sačuvaj pretragu","Сохранить поиск","Ruaj kërkimin"],"Save search & notify me":["Sačuvaj pretragu i obavijesti me","Сохранить поиск и уведомлять","Ruaj kërkimin dhe më njofto"],"Search is saved":["Pretraga je sačuvana","Поиск сохранён","Kërkimi është ruajtur"],"Search saved":["Pretraga sačuvana","Поиск сохранён","Kërkimi u ruajt"],"Vehicle saved":["Vozilo sačuvano","Авто сохранено","Makina u ruajt"],
-"Do you want to receive notifications about a price drop or a change in vehicle status (reserved, sold)?":["Želite li da primate obavještenja o padu cijene ili promjeni statusa vozila (rezervisano, prodato)?","Хотите получать уведомления о снижении цены или изменении статуса авто (зарезервировано, продано)?","Dëshironi të merrni njoftime për uljen e çmimit ose ndryshimin e statusit (rezervuar, shitur)?"],
-"Do you want to be notified when a new listing appears for":["Želite li da vas obavijestimo kad se pojavi novi oglas za","Уведомлять, когда появится новое объявление для","Dëshironi të njoftoheni kur del një shpallje e re për"],
-"Notify me about":["Obavijesti me o","Уведомлять о","Më njofto për"],"Price drop":["Padu cijene","Снижении цены","Uljes së çmimit"],"Status change":["Promjeni statusa","Изменении статуса","Ndryshimit të statusit"],"Push notifications":["Push notifikacije","Push-уведомления","Njoftime push"],"Sent to this device":["Stižu na ovaj uređaj","Приходят на это устройство","Vijnë në këtë pajisje"],
-"No, thanks":["Ne, hvala","Нет, спасибо","Jo, faleminderit"],"Turn on notifications":["Uključi obavještenja","Включить уведомления","Aktivizo njoftimet"],"Notifications":["Obavještenja","Уведомления","Njoftimet"],"Notifications turned on":["Obavještenja uključena","Уведомления включены","Njoftimet u aktivizuan"],"Notifications turned off":["Obavještenja isključena","Уведомления выключены","Njoftimet u çaktivizuan"],
-"Choose at least one notification type.":["Izaberi bar jednu vrstu obavještenja.","Выберите хотя бы один тип уведомлений.","Zgjidh të paktën një lloj njoftimi."],
-"Push notifications are blocked. Allow them in browser settings.":["Push obavještenja su blokirana. Dozvoli ih u podešavanjima pregledača.","Push-уведомления заблокированы. Разрешите их в настройках браузера.","Njoftimet push janë bllokuar. Lejoji te cilësimet e shfletuesit."],
-"Push notifications are not supported in this browser.":["Ovaj pregledač ne podržava push obavještenja. Na iPhone-u prvo dodaj stranicu na početni ekran.","Этот браузер не поддерживает push-уведомления. На iPhone сначала добавьте сайт на экран «Домой».","Ky shfletues nuk i mbështet njoftimet push. Në iPhone shtoje faqen në ekranin kryesor."],
-"You have no saved searches yet.":["Još nemaš sačuvanih pretraga. Ukucaj model ili postavi filtere na početnoj, pa dodirni „Sačuvaj pretragu“.","У вас пока нет сохранённых поисков. Введите модель или задайте фильтры и нажмите «Сохранить поиск».","Ende s'ke kërkime të ruajtura. Shkruaj modelin ose vendos filtra, pastaj prek „Ruaj kërkimin“."],
-"Status changed":["Promjena statusa","Статус изменён","Statusi ndryshoi"],"New listing":["Novi oglas","Новое объявление","Shpallje e re"],"was":["bilo","было","ishte"],"up to":["do","до","deri"],"from":["od","от","nga"],"Off":["Isključeno","Выкл.","Joaktiv"],"On":["Uključeno","Вкл.","Aktiv"],"Removed":["Obrisano","Удалено","U fshi"],"Price dropped":["Cijena snižena","Цена снижена","Çmimi u ul"]});
+Object.assign(D,{"Saved searches":["Sačuvane pretrage"],"Save search":["Sačuvaj pretragu"],"Save search & notify me":["Sačuvaj pretragu i obavijesti me"],"Search is saved":["Pretraga je sačuvana"],"Search saved":["Pretraga sačuvana"],"Vehicle saved":["Vozilo sačuvano"],
+"Do you want to receive notifications about a price drop or a change in vehicle status (reserved, sold)?":["Želite li da primate obavještenja o padu cijene ili promjeni statusa vozila (rezervisano, prodato)?"],
+"Do you want to be notified when a new listing appears for":["Želite li da vas obavijestimo kad se pojavi novi oglas za"],
+"Notify me about":["Obavijesti me o"],"Price drop":["Padu cijene"],"Status change":["Promjeni statusa"],"Push notifications":["Push notifikacije"],"Sent to this device":["Stižu na ovaj uređaj"],
+"No, thanks":["Ne, hvala"],"Turn on notifications":["Uključi obavještenja"],"Notifications":["Obavještenja"],"Notifications turned on":["Obavještenja uključena"],"Notifications turned off":["Obavještenja isključena"],
+"Choose at least one notification type.":["Izaberi bar jednu vrstu obavještenja."],
+"Push notifications are blocked. Allow them in browser settings.":["Push obavještenja su blokirana. Dozvoli ih u podešavanjima pregledača."],
+"Push notifications are not supported in this browser.":["Ovaj pregledač ne podržava push obavještenja. Na iPhone-u prvo dodaj stranicu na početni ekran."],
+"You have no saved searches yet.":["Još nemaš sačuvanih pretraga. Ukucaj model ili postavi filtere na početnoj, pa dodirni „Sačuvaj pretragu“."],
+"Status changed":["Promjena statusa"],"New listing":["Novi oglas"],"was":["bilo"],"up to":["do"],"from":["od"],"Off":["Isključeno"],"On":["Uključeno"],"Removed":["Obrisano"],"Price dropped":["Cijena snižena"]});
 const eurL=n=>lang==="me"?Number(n||0).toLocaleString("de-DE")+" €":eur(n);
 const nOgl=n=>lang==="me"?n+" "+(n%10===1&&n%100!==11?"oglas":"oglasa"):n+(n===1?" listing":" listings");
 function myNt(id){const v=saveDocs.find(v=>v.car===id&&v.user===uid);return v&&v.nt||null}
@@ -1360,7 +1362,7 @@ SPD("Ford|Focus","HSE","P1.0:74-92-114:MA:F;P1.4:55-59-66:M:F;P1.5:110-112-134-1
 SPD("Toyota|Corolla","HSE","P1.2:85:MA:F;P1.3:63-74:M:F;P1.6:81-97:MA:F;H1.8:90-103:A:F;H2.0:112-132:A:F;D1.4:66:M:F;D2.0:93:M:F");
 SPD("Dacia|Duster","U","P1.0:74-81:M:F;P1.3:96-110:MA:FA;P1.6:77-84:M:FA;D1.5:66-80-85:MA:FA");
 
-D["Hatchback"]=["Hečbek","Хэтчбек","Hatchback"];D["SUV"]=["SUV","Внедорожник","SUV"];D["Minivan"]=["Monovolumen","Минивэн","Minivan"];D["Pickup"]=["Pik-ap","Пикап","Pick-up"];
+D["Hatchback"]=["Hečbek"];D["SUV"]=["SUV"];D["Minivan"]=["Monovolumen"];D["Pickup"]=["Pik-ap"];
 var BODYALL=["Hatchback","Sedan","Estate","Coupe","Convertible","SUV","Minivan","Van","Pickup"];
 function spSet(id,vals,lab,ph){const s=$(id),sig=["",...vals].join("|");if([...s.options].map(o=>o.value).join("|")!==sig){const c=s.value;s.innerHTML='<option value="" disabled hidden>'+esc(t(ph))+'</option>'+vals.map(v=>'<option value="'+esc(v)+'">'+esc(lab(v))+'</option>').join("");s.value=vals.includes(c)?c:""}
  let ch=0;if(!s.value&&vals.length===1){s.value=vals[0];ch=1}if(s.value&&!vals.includes(s.value)){s.value="";ch=1}if(!s.value)s.selectedIndex=0;return ch}
@@ -1500,7 +1502,7 @@ TRD("suzuki","AGS:S:2014:;CVT:A:2010:;Automatic:A:1990:");
 TRD("tesla","Single-speed (EV):A:2012:");
 TRD("gen","Automatic:A:1990:;Semi-automatic (robotized):S:2000:;CVT:A:2005:;DCT (Dual clutch):S:2008:");
 
-D["Transmission type"]=["Tip mjenjača","Тип коробки","Lloji i transmisionit"];
+D["Transmission type"]=["Tip mjenjača"];
 function yrUpd(){const s=$("f-year");if(!s)return;const m=(mk()+"|"+md()).toLowerCase(),gn=($("f-gen").value||"").trim().split(" ")[0].toLowerCase();
  let r=gn&&YR[m+"|"+gn]||YM[m]||[1980,2026],y1=r[0],y2=Math.min(r[1],2026),vals=[];for(let y=y2;y>=y1;y--)vals.push(String(y));
  spSet("f-year",vals,x=>x,"Year")}
@@ -1508,7 +1510,7 @@ function genVW(){const g=$("f-gw"),v=mk()==="Volkswagen";g.hidden=!v;if(!v)$("f-
 function gateM(){$("f-model").disabled=!mk();genUpd();genVW();pwUpd();drUpd();yrUpd();specUpd();gateUpd();regHint()}
 function regYM(m){const n=new Date(),y=n.getFullYear(),c=n.getMonth()+1;return(+m<c?y+1:y)+"-"+m}
 function regHint(){const m=$("f-regd").value;$("f-regh").textContent=m?"\u2192 "+fmtM(regYM(m)):""}
-D["Make"]=["Proizvođač","Производитель","Prodhuesi"];D["make"]=["proizvođača","производителя","prodhuesin"];
+D["Make"]=["Proizvođač"];D["make"]=["proizvođača"];
 $("f-make").onchange=null;$("f-make").oninput=$("f-model").oninput=gateM;
 const sh2=document.querySelector("#m2 .sheet");sh2.addEventListener("input",gateM);sh2.addEventListener("change",gateM);sh2.addEventListener("click",()=>setTimeout(gateM,0));
 const mkl=$("mk-list"),mst=document.createElement("style");mst.textContent=".mkh{padding:6px 12px;font-size:11px;font-weight:700;opacity:.6;text-transform:uppercase}.mki{padding:10px 12px;cursor:pointer}.mki:hover,.mki:active{background:var(--in)}";document.head.appendChild(mst);
