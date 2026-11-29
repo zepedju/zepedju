@@ -138,11 +138,15 @@ body.mc .afl{display:none}
 .stb{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 9px;border-radius:999px;font-weight:800;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none}
 .stb::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9}
 .stb.sold{background:#d62839}.stb.res{background:#f59e0b;color:#1f1300}
-.card>.stb{position:absolute;top:10px;left:10px;z-index:3}
 .stb-d{margin:0 0 8px}
 .card.sold .ph,.card.sold .car{filter:grayscale(.85) brightness(.8)}
 .card.sold .p{color:var(--mu);text-decoration:line-through}
 .stsg{margin:2px 0 10px}
+.fhead{padding:0 0 4px;touch-action:none;cursor:grab}.fhead h2{margin:0 0 6px;padding:2px 0}
+.old{color:var(--mu);font-size:13px;font-weight:500;text-decoration:line-through;margin-left:8px}
+.stw{position:absolute;top:10px;left:10px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+.stb.drop{background:#16a34a}
+.stb-d{margin:0 6px 8px 0}
 </style>
 <header>
   <div class="logo" id="home" role="link" tabindex="0" aria-label="Home" style="cursor:pointer"><span class="lg" data-ic="car" data-s="22"></span><span>Auto<b>Plac</b></span></div>
@@ -218,8 +222,7 @@ body.mc .afl{display:none}
 </div></div>
 
 <div class="modal" id="m7"><div class="sheet fsheet">
-  <div class="grab"></div>
-  <h2>Filters</h2>
+  <div class="fhead"><div class="grab"></div><h2>Filters</h2></div>
   <div class="fbody" id="fbody"></div>
   <div class="ffoot"><button class="btn ghost" id="freset">Reset</button><button class="btn" id="fshow">Show results</button></div>
 </div></div>
@@ -515,7 +518,7 @@ function render(){
   let l=cars.filter(x=>(!q||(x.make+" "+x.model+" "+(x.gen||"")+" "+(x.ver||"")).toLowerCase().includes(q))&&(!f||x.fuel===f)&&(!c||x.city===c)&&(!mp||x.price<=mp)&&(view!=="mine"||x.owner===uid)&&(view!=="saved"||isSaved(x.id))&&passF(x));
   const s=$("sort").value;
   l.sort((a,b)=>((a.st==="sold")-(b.st==="sold"))||(s==="pa"?a.price-b.price:s==="pd"?b.price-a.price:s==="ya"?b.year-a.year:(b.created||0)-(a.created||0)));
-  curList=l.map(x=>x.id);$("grid").innerHTML=l.map(x=>`<div class="card${x.st==="sold"?" sold":""}" data-id="${esc(x.id)}">${stbadge(x)}<div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb"><div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(x.make)} ${esc(x.model)} ${esc(x.year)}</div><div class="p">${eur(x.price)}${ptl(x)}</div><div class="ago">${ago(x.created)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
+  curList=l.map(x=>x.id);$("grid").innerHTML=l.map(x=>`<div class="card${x.st==="sold"?" sold":""}" data-id="${esc(x.id)}">${cardBadges(x)}<div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb"><div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(x.make)} ${esc(x.model)} ${esc(x.year)}</div><div class="p">${prc(x)}</div><div class="ago">${ago(x.created)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
   l.forEach(x=>{if(x.imgs&&x.imgs.length>1){const el=document.querySelector('.card[data-id="'+CSS.escape(x.id)+'"] .ph');if(el){el.removeAttribute("style");el.className="";carousel(el,x.imgs,{fade:true,onTap:()=>open(x.id)})}}});
   $("empty").textContent=t(view==="mine"?"You haven't posted any cars yet.":view==="saved"?"You haven't saved any vehicles yet.":"No cars found yet. Be the first to post one!");$("mytitle").hidden=view==="all";$("mytitle").textContent=t(view==="saved"?"Saved vehicles":"My cars");$("empty").hidden=l.length>0;fUi();
 }
@@ -593,9 +596,9 @@ function open(id){if(Date.now()<lpBlock)return;if(!cars.find(c=>c.id===id))retur
   curIdx=adList.indexOf(id);curOpen=id;pgSet(curIdx,0)}
 function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelector(s);
   p.innerHTML=`${x.imgs&&x.imgs.length?`<div class="gal"></div>`:""}
-  <div class="dh"><h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2><button class="ib shr" aria-label="${esc(t("Share"))}" title="${esc(t("Share"))}">${ic("share",22)}</button>${sb(x,22)}</div><div class="pr"><div class="p">${eur(x.price)}${ptl(x)}</div>${mine?`<button class="ib ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
+  <div class="dh"><h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2><button class="ib shr" aria-label="${esc(t("Share"))}" title="${esc(t("Share"))}">${ic("share",22)}</button>${sb(x,22)}</div><div class="pr"><div class="p">${prc(x)}</div>${mine?`<button class="ib ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
   <div class="note agod">${ago(x.created)}</div>
-  ${stbadge(x,"stb-d")}${mine?`<div class="fs"><div class="fl">${esc(t("Listing status"))}</div><div class="seg stsg" style="grid-template-columns:repeat(3,1fr)">${[["",t("Active")],["res",t("Reserved")],["sold",t("Sold")]].map(([v,l])=>`<button type="button" data-v="${v}" class="${(x.st||"")===v?"on":""}">${esc(l)}</button>`).join("")}</div></div>`:""}
+  ${stbadge(x,"stb-d")}${dropbadge(x,"stb-d")}${mine?`<div class="fs"><div class="fl">${esc(t("Listing status"))}</div><div class="seg stsg" style="grid-template-columns:repeat(3,1fr)">${[["",t("Active")],["res",t("Reserved")],["sold",t("Sold")]].map(([v,l])=>`<button type="button" data-v="${v}" class="${(x.st||"")===v?"on":""}">${esc(l)}</button>`).join("")}</div></div>`:""}
   <div class="sg">${sc("engine",t("Power"),x.pw?x.pw+" kW ("+Math.round(x.pw*1.35962)+" "+t("hp")+")":"")}${sc("shift",t("Transmission"),t(x.gear)+(x.gn?" \u00b7 "+x.gn:""))}${sc("car",t("Body type"),x.body?t(x.body):"")}${sc("drive",t("Drive"),x.dr?t(DRN[x.dr]||x.dr):"")}${typeof x.cmp==="boolean"?sc("swap",t("Trade-in"),t(x.cmp?"Trade-in OK":"No trade-in")):""}${sc("pin",t("City"),x.city)}</div>${infoB(x)}
   ${x.seller?`<div class="note">${t("Seller:")} ${esc(x.seller)}</div>`:""}${x.desc?`<p class="desc">${esc(x.desc)}</p><button class="more" hidden>${t("Show more")}</button>`:""}
   ${x.phone?`<button class="btn call">${ic("phone",18)}${esc(x.phone)}</button>`:""}
@@ -692,9 +695,9 @@ $("save").onclick=async()=>{
       }
     }
     if(files.length&&!imgs.length){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent=(warn||"Photo upload failed.")+" Photos were cleared. Please pick different photos.";$("f-img").value="";pick();$("save").disabled=false;$("msg").scrollIntoView({block:"nearest"});return}
-    let id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),edited=0,stv="";
-    if(editing){id=editing.id;const cur=await db.collection("cars").doc(id).get(),cd=cur&&cur.exists?cur.data():null;if(!cd)throw{message:"This ad no longer exists."};if(cd.owner!==uid)throw{message:"You can only edit your own ads."};const w=editWait(cd);if(w>0)throw{message:t("You can edit this ad again in")+" "+fmtWait(w)};edited=Date.now();stv=cd.st||""}
-    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value.split("|")[0],gn:$("f-gear").value.split("|")[1]||"",city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,desc:v("f-desc"),imgs:editing?editing.imgs.concat(imgs).slice(0,15):imgs,seller:profile?cap(profile.name):"",owner:uid,created:Date.now(),edited,st:stv});
+    let id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),edited=0,stv="",opv=0;
+    if(editing){id=editing.id;const cur=await db.collection("cars").doc(id).get(),cd=cur&&cur.exists?cur.data():null;if(!cd)throw{message:"This ad no longer exists."};if(cd.owner!==uid)throw{message:"You can only edit your own ads."};const w=editWait(cd);if(w>0)throw{message:t("You can edit this ad again in")+" "+fmtWait(w)};edited=Date.now();stv=cd.st||"";{const np=+v("f-price");opv=np<cd.price?Math.max(cd.op||0,cd.price):((cd.op&&cd.op>np)?cd.op:0)}}
+    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value.split("|")[0],gn:$("f-gear").value.split("|")[1]||"",city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,desc:v("f-desc"),imgs:editing?editing.imgs.concat(imgs).slice(0,15):imgs,seller:profile?cap(profile.name):"",owner:uid,created:Date.now(),edited,st:stv,op:opv});
     $("m2").classList.remove("on");editing=null;formMode(false);exRender();
     ["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="dom";$("f-regd").value="";segUpd();
   }catch(e){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent="Could not publish: "+(e.code||"")+" "+(e.message||"error");$("msg").scrollIntoView({block:"nearest"})}
@@ -884,7 +887,12 @@ async function shareAd(x){const url=adUrl(x.id),title=(x.make+" "+x.model+" "+x.
 /* === Filteri i oznake Rezervisano / Prodato === */
 P.sliders='<path d="M3 6h7M18 6h3M3 12h3M14 12h7M3 18h9M20 18h1"/><circle cx="14" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="16" cy="18" r="2.5"/>';
 Object.assign(D,{"Filters":["Filteri","Фильтры","Filtra"],"Mileage":["Kilometraža","Пробег","Kilometrazhi"],"Up to":["do","до","deri në"],"From":["Od","От","Nga"],"To":["Do","До","Deri"],"Any":["Svejedno","Любая","Çdo"],"Registered only":["Samo registrovana","Только зарегистрированные","Vetëm të regjistruara"],"Show sold vehicles":["Prikaži i prodata vozila","Показывать проданные","Shfaq edhe të shitura"],"Show results":["Prikaži rezultate","Показать результаты","Shfaq rezultatet"],"Reset":["Resetuj","Сбросить","Rivendos"],"Sold":["Prodato","Продано","Shitur"],"Reserved":["Rezervisano","Зарезервировано","Rezervuar"],"Active":["Aktivan","Активно","Aktiv"],"Listing status":["Status oglasa","Статус объявления","Statusi i shpalljes"],"Marked as sold":["Oglas je označen kao prodat","Отмечено как проданное","Shënuar si i shitur"],"Marked as reserved":["Oglas je označen kao rezervisan","Отмечено как зарезервированное","Shënuar si i rezervuar"],"Listing is active":["Oglas je ponovo aktivan","Объявление снова активно","Shpallja është përsëri aktive"]});
-function F0(){return{y1:"",y2:"",km:"",gear:"",body:[],dr:[],reg:false,sold:false}}
+Object.assign(D,{"Price dropped":["Cijena snižena","Цена снижена","Çmimi u ul"]});
+function isDrop(x){return Number(x.op)>Number(x.price)}
+function prc(x){return eur(x.price)+(isDrop(x)?'<s class="old">'+eur(x.op)+"</s>":"")+ptl(x)}
+function dropbadge(x,c){return isDrop(x)?`<span class="stb drop${c?" "+c:""}">${esc(t("Price dropped"))}</span>`:""}
+function cardBadges(x){const a=stbadge(x)+dropbadge(x);return a?'<div class="stw">'+a+"</div>":""}
+function F0(){return{y1:"",y2:"",km:"",gear:"",body:[],dr:[],reg:false}}
 var F=F0();
 function passF(x){if(view!=="all")return true;
   if(F.y1&&x.year<+F.y1)return false;if(F.y2&&x.year>+F.y2)return false;
@@ -893,9 +901,8 @@ function passF(x){if(view!=="all")return true;
   if(F.body.length&&!F.body.includes(x.body))return false;
   if(F.dr.length&&!F.dr.includes(x.dr))return false;
   if(F.reg&&!(x.reg===true&&!(x.regd&&x.regd<new Date().toISOString().slice(0,7))))return false;
-  if(x.st==="sold"&&!F.sold)return false;
   return true}
-function fCount(){return(F.y1||F.y2?1:0)+(F.km?1:0)+(F.gear?1:0)+(F.body.length?1:0)+(F.dr.length?1:0)+(F.reg?1:0)+(F.sold?1:0)}
+function fCount(){return(F.y1||F.y2?1:0)+(F.km?1:0)+(F.gear?1:0)+(F.body.length?1:0)+(F.dr.length?1:0)+(F.reg?1:0)}
 function stbadge(x,c){return x.st==="sold"||x.st==="res"?`<span class="stb ${x.st}${c?" "+c:""}">${esc(t(x.st==="sold"?"Sold":"Reserved"))}</span>`:""}
 function fBody(){
   const yrs=[];for(let y=new Date().getFullYear();y>=1980;y--)yrs.push(y);
@@ -905,13 +912,13 @@ function fBody(){
   return `<div class="fs"><div class="fl">${esc(t("Year"))}</div><div class="row">${ys("y1","From")}${ys("y2","To")}</div></div>
 <div class="fs"><div class="fl">${esc(t("Mileage"))}</div><div class="chips">${[50000,100000,150000,200000,250000].map(n=>ch("km",String(n),t("Up to")+" "+n.toLocaleString("en-US")+" km",String(F.km)===String(n))).join("")}</div></div>
 <div class="fs"><div class="fl">${esc(t("Transmission"))}</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[["",t("Any")],["Manual",t("Manual")],["Automatic",t("Automatic")]].map(([v,l])=>`<button type="button" class="${F.gear===v?"on":""}" data-k="gear" data-v="${v}">${esc(l)}</button>`).join("")}</div></div>
-<div class="fs"><div class="fl">${esc(t("Body type"))}</div><div class="chips">${BODYALL.map(b=>ch("body",b,t(b),F.body.includes(b))).join("")}</div></div>
+<div class="fs"><div class="fl">${esc(t("Body type"))}</div><div class="chips">${["Hatchback","Sedan","Estate","Coupe","Convertible","SUV","Van","Pickup"].map(b=>ch("body",b,t(b),F.body.includes(b))).join("")}</div></div>
 <div class="fs"><div class="fl">${esc(t("Drive"))}</div><div class="chips">${["fwd","rwd","awd"].map(d=>ch("dr",d,t(DRN[d]),F.dr.includes(d))).join("")}</div></div>
-<div class="fs">${tg("reg","shield",t("Registered only"),F.reg)}${tg("sold","car",t("Show sold vehicles"),F.sold)}</div>`}
+<div class="fs">${tg("reg","shield",t("Registered only"),F.reg)}</div>`}
 function fUi(){const n=fCount(),b=$("fbtn");if(!b)return;
   b.classList.toggle("on",n>0);b.innerHTML=ic("sliders",18)+"<span>"+esc(t("Filters"))+"</span>"+(n?'<i class="fbadge">'+n+"</i>":"");
   const a=[];if(F.y1||F.y2)a.push(["y",(F.y1||"…")+" – "+(F.y2||"…")]);if(F.km)a.push(["km",t("Up to")+" "+Number(F.km).toLocaleString("en-US")+" km"]);if(F.gear)a.push(["gear",t(F.gear)]);
-  F.body.forEach(x=>a.push(["body:"+x,t(x)]));F.dr.forEach(x=>a.push(["dr:"+x,t(DRN[x])]));if(F.reg)a.push(["reg",t("Registered only")]);if(F.sold)a.push(["sold",t("Show sold vehicles")]);
+  F.body.forEach(x=>a.push(["body:"+x,t(x)]));F.dr.forEach(x=>a.push(["dr:"+x,t(DRN[x])]));if(F.reg)a.push(["reg",t("Registered only")]);
   $("afl").innerHTML=a.map(([k,l])=>'<button type="button" class="ac" data-r="'+esc(k)+'"><span>'+esc(l)+"</span>"+ic("x",14)+"</button>").join("")+(a.length>1?'<button type="button" class="ac clr" data-r="all">'+esc(t("Reset"))+"</button>":"");
   $("afl").hidden=!a.length;
   if($("m7").classList.contains("on")){const fb=$("fbody"),st=fb.scrollTop;fb.innerHTML=fBody();fb.scrollTop=st}
@@ -924,14 +931,21 @@ $("fbody").addEventListener("click",e=>{const b=e.target.closest("button[data-k]
   if(k==="km")F.km=String(F.km)===v?"":v;
   else if(k==="gear")F.gear=v;
   else if(k==="body"||k==="dr"){const a=F[k],i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v)}
-  else if(k==="reg"||k==="sold")F[k]=!F[k];
+  else if(k==="reg")F.reg=!F.reg;
   render()});
 $("fbody").addEventListener("change",e=>{const s=e.target.closest("select[data-k]");if(!s)return;F[s.dataset.k]=s.value;
   if(F.y1&&F.y2&&+F.y2<+F.y1){if(s.dataset.k==="y1")F.y2="";else F.y1=""}render()});
 $("afl").onclick=e=>{const b=e.target.closest(".ac");if(!b)return;const r=b.dataset.r;
-  if(r==="all")Object.assign(F,F0());else if(r==="y")F.y1=F.y2="";else if(r==="km")F.km="";else if(r==="gear")F.gear="";else if(r==="reg")F.reg=false;else if(r==="sold")F.sold=false;
+  if(r==="all")Object.assign(F,F0());else if(r==="y")F.y1=F.y2="";else if(r==="km")F.km="";else if(r==="gear")F.gear="";else if(r==="reg")F.reg=false;
   else if(r.startsWith("body:"))F.body=F.body.filter(x=>x!==r.slice(5));else if(r.startsWith("dr:"))F.dr=F.dr.filter(x=>x!==r.slice(3));
   render()};
+(function(){const sh=document.querySelector("#m7 .sheet"),m=$("m7");let y0=null,dy=0,drag=false;
+  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1||!e.target.closest(".fhead")){y0=null;return}y0=e.touches[0].clientY;dy=0;drag=false;sh.style.transition="none"},{passive:true});
+  sh.addEventListener("touchmove",e=>{if(y0===null)return;const d=e.touches[0].clientY-y0;if(!drag){if(d>6)drag=true;else return}dy=Math.max(0,d);e.preventDefault();sh.style.transform="translateY("+dy+"px)"},{passive:false});
+  const end=()=>{if(y0===null)return;y0=null;sh.style.transition="transform .2s";
+    if(drag&&dy>90){sh.style.transform="translateY(100%)";setTimeout(()=>{m.classList.remove("on");sh.style.transition="";sh.style.transform=""},200)}
+    else{sh.style.transform="";setTimeout(()=>{sh.style.transition=""},220)}drag=false};
+  sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)})();
 async function setStatus(x,v){if((x.st||"")===v||!db)return;const d={...x};delete d.id;d.st=v;
   try{await db.collection("cars").doc(x.id).set(d);x.st=v;const p=curPanel(),sc=p?p.scrollTop:0;refreshAd();if(p)setTimeout(()=>{p.scrollTop=sc},0);render();
     toast(t(v==="sold"?"Marked as sold":v==="res"?"Marked as reserved":"Listing is active"))}
@@ -970,7 +984,7 @@ var PWT={Petrol:{"1.0":[44,55,59,66,70,74,81,85,92,96,103,110],"1.1":[44,48,51,5
 var PWTAG={"gti":[110,132,147,155,162,169,180,195,221],"gtd":[125,135,147],"r":[188,195,206,221,235],"r32":[177,184],"s3":[154,195,213,221],"rs3":[250,270,294],"rs4":[309,331],"m5":[294,373,412,441,460]};
 function pwList(){const cc=$("f-cc").value,vv=($("f-ver").value||"").trim().toLowerCase(),pg=($("f-gen").value||"").trim().split(" ")[0];if(PWGEN[vv+"|"+pg])return PWGEN[vv+"|"+pg].map(String);if(PWTAG[vv])return PWTAG[vv].map(String);if(!cc)return[];let f=$("f-fuel").value;if(!f)f=Object.keys(FUELTAG).find(k=>FUELTAG[k].includes(vv))||"";if(f==="Electric")return[];const P=PWT.Petrol[cc]||[],D=PWT.Diesel[cc]||[];let a=f==="Diesel"?D:f?P:[...P,...D];a=a.filter((x,i)=>a.indexOf(x)===i).sort((x,y)=>x-y);return a.map(String)}
 var lpBlock=0;
-function peek(id){const x=cars.find(c=>c.id===id);if(!x)return;$("pk").innerHTML=`<h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)} \u00b7 ${Number(x.km||0).toLocaleString("en-US")} km \u00b7 ${esc(t(x.fuel))}</span></h2><div class="p">${eur(x.price)}${ptl(x)}</div>${x.desc?`<div class="pkd">${esc(x.desc)}</div>`:""}`;$("m6").classList.add("on")}
+function peek(id){const x=cars.find(c=>c.id===id);if(!x)return;$("pk").innerHTML=`<h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)} \u00b7 ${Number(x.km||0).toLocaleString("en-US")} km \u00b7 ${esc(t(x.fuel))}</span></h2><div class="p">${prc(x)}</div>${x.desc?`<div class="pkd">${esc(x.desc)}</div>`:""}`;$("m6").classList.add("on")}
 var DRMK={"Volkswagen":["fwd","awd"],"Audi":["fwd","awd"],"Seat":["fwd","awd"],"\u0160koda":["fwd","awd"],"BMW":["rwd","awd"],"Mercedes-Benz":["rwd","awd"],"Opel":["fwd"],"Ford":["fwd","awd"],"Renault":["fwd"],"Peugeot":["fwd"],"Citro\u00ebn":["fwd"],"Fiat":["fwd","awd"],"Toyota":["fwd","awd"],"Hyundai":["fwd","awd"],"Kia":["fwd","awd"],"Honda":["fwd","awd"],"Mazda":["fwd","awd"],"Nissan":["fwd","awd"],"Volvo":["fwd","awd"],"Dacia":["fwd","awd"],"Suzuki":["fwd","awd"],"Mini":["fwd","awd"]};
 var DRM={"Volkswagen|Polo":["fwd"],"Volkswagen|Touran":["fwd"],"Audi|A1":["fwd"],"BMW|X1":["fwd","awd"],"BMW|X3":["awd"],"BMW|X5":["awd"],"BMW|M3":["rwd"],"Mercedes-Benz|A-Class":["fwd","awd"],"\u0160koda|Fabia":["fwd"],"\u0160koda|Rapid":["fwd"],"Seat|Ibiza":["fwd"],"Ford|Fiesta":["fwd"],"Ford|Focus":["fwd"],"Ford|Mustang":["rwd"],"Renault|Clio":["fwd"],"Renault|Megane":["fwd"],"Fiat|Punto":["fwd"],"Toyota|Yaris":["fwd"],"Toyota|Corolla":["fwd"],"Toyota|Avensis":["fwd"],"Toyota|Land Cruiser":["awd"],"Honda|Civic":["fwd"],"Mazda|3":["fwd"],"Mazda|6":["fwd"]};
 var DRTAG={"quattro":["awd"],"xdrive":["awd"],"4matic":["awd"],"alltrack":["awd"],"allroad":["awd"],"scout":["awd"],"r":["awd"],"r32":["awd"],"s3":["awd"],"rs3":["awd"],"s4":["awd"],"rs4":["awd"],"s6":["awd"],"rs6":["awd"],"gti":["fwd"],"gtd":["fwd"],"m3":["rwd"],"m5":["rwd","awd"]};
