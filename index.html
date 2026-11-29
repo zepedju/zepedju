@@ -825,16 +825,21 @@ window.addEventListener("popstate",()=>{const id=hashId();
 /* Upiši adresu Workera (npr. "https://autoplac.tvoje-ime.workers.dev") da link ima sliku i cijenu u pregledu. Prazno = direktan link. */
 var SHARE_BASE="https://autoplac.zepedju.workers.dev";
 function adUrl(id){return SHARE_BASE?SHARE_BASE.replace(/\/$/,"")+"/o/"+encodeURIComponent(id)+"?s="+encodeURIComponent(location.origin+location.pathname):location.origin+location.pathname+location.search+"#oglas="+encodeURIComponent(id)}
-/* Nakon dijeljenja (ili povratka u sajt) oglas se iznova iscrta, bez ponovnog učitavanja stranice. */
-var shareWait=false;
+/* Nakon dijeljenja oglas se iznova iscrta. Ako preglednik (Firefox na telefonu) ne završi dijeljenje, stranica se
+   ponovo učita (adresa ima #oglas=ID pa se isti oglas odmah otvori), da meni za dijeljenje opet radi. */
+var shareWait=false,shareT=0,shareAway=false;
 function refreshAd(){if(!$("m1").classList.contains("on"))return;try{clearAd(curIdx);fillAd(curIdx)}catch(e){}}
-function afterShare(){shareWait=false;setTimeout(refreshAd,150)}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&shareWait)afterShare()});
-window.addEventListener("focus",()=>{if(shareWait)afterShare()});
-window.addEventListener("pageshow",()=>{if(shareWait)afterShare()});
+function afterShare(){if(!shareWait)return;shareWait=false;setTimeout(refreshAd,150)}
+function hardRefresh(){if(!shareWait)return;shareWait=false;try{location.reload()}catch(e){}}
+function onReturn(){if(!shareWait||!shareAway)return;setTimeout(hardRefresh,500)}
+document.addEventListener("visibilitychange",()=>{if(!shareWait)return;if(document.hidden)shareAway=true;else onReturn()});
+window.addEventListener("blur",()=>{if(shareWait)shareAway=true});
+window.addEventListener("focus",onReturn);
+window.addEventListener("pageshow",()=>{if(shareWait){shareAway=true;onReturn()}});
+document.addEventListener("pointerdown",()=>{if(shareWait&&Date.now()-shareT>1200)hardRefresh()},true);
 async function shareAd(x){const url=adUrl(x.id),title=(x.make+" "+x.model+" "+x.year).trim(),text=title+" – "+eur(x.price);
   let why="";
-  if(navigator.share){shareWait=true;for(const d of [{title,text,url},{text:title+" "+url},{url}]){try{await navigator.share(d);afterShare();return}catch(e){if(e&&e.name==="AbortError"){afterShare();return}why=(e&&e.name)||"error";console.warn("share failed:",e)}}}
+  if(navigator.share){shareWait=true;shareAway=false;shareT=Date.now();for(const d of [{title,text,url},{text:title+" "+url},{url}]){try{await navigator.share(d);afterShare();return}catch(e){if(e&&e.name==="AbortError"){afterShare();return}why=(e&&e.name)||"error";console.warn("share failed:",e)}}}
   let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){try{const a=document.createElement("textarea");a.value=url;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove()}catch(e2){}}
   toast(ok?t("Link copied")+(why?" ("+why+")":""):url)}
 (async()=>{
