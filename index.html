@@ -823,7 +823,7 @@ window.addEventListener("popstate",()=>{const id=hashId();
   if(id&&cars.find(c=>c.id===id)){if(curOpen!==id||!$("m1").classList.contains("on"))open(id)}
   else $("m1").classList.remove("on")});
 /* Upiši adresu Workera (npr. "https://autoplac.tvoje-ime.workers.dev") da link ima sliku i cijenu u pregledu. Prazno = direktan link. */
-var SHARE_BASE="https://holy-breeze-a33a.zepedju.workers.dev";
+var SHARE_BASE="https://autoplac.zepedju.workers.dev";
 function adUrl(id){return SHARE_BASE?SHARE_BASE.replace(/\/$/,"")+"/o/"+encodeURIComponent(id)+"?s="+encodeURIComponent(location.origin+location.pathname):location.origin+location.pathname+location.search+"#oglas="+encodeURIComponent(id)}
 async function shareAd(x){const url=adUrl(x.id),title=(x.make+" "+x.model+" "+x.year).trim(),text=title+" – "+eur(x.price);
   if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
