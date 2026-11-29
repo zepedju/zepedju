@@ -147,6 +147,22 @@ body.mc .afl{display:none}
 .stw{position:absolute;top:10px;left:10px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
 .stb.drop{background:#16a34a}
 .stb-d{margin:0 6px 8px 0}
+.bell{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:var(--in);display:flex;align-items:center;justify-content:center;padding:0}
+.bell .ic{color:var(--ic)}.bell.on{background:var(--ac);border-color:var(--ac)}.bell.on .ic{color:#fff}
+.cb{position:relative}.cb>.bell{position:absolute;top:8px;right:10px;z-index:2}.grid.fb .cb>.bell{top:6px;right:0}.cb:has(>.bell){padding-right:56px}.grid.fb .cb:has(>.bell){padding-right:46px}
+.ssbar{margin:-4px 0 12px}.ssbar .btn{width:100%;gap:8px}.ssbar .btn .ic{color:var(--ac)}
+body.mc .ssbar{display:none}
+.grid.ssv{display:flex;flex-direction:column;gap:10px}
+.ssr{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 12px 12px 14px;cursor:pointer}
+.ssm{flex:1;min-width:0}.ssm b{display:block;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ssm small{display:block;color:var(--mu);font-size:13px;margin-top:3px}
+.ssch{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.ssch span{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border:1px solid var(--bd);border-radius:999px;padding:3px 9px;color:var(--mu)}
+.ssch span.on{border-color:var(--ac);color:var(--tx)}.ssch .ic{color:inherit}
+.ssnew{display:inline-block;background:var(--ac);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+#m8 .sheet p{margin:0 0 14px;color:var(--mu);line-height:1.45}#m8 .sheet p b{color:var(--tx)}
+#m8 .hero{width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--ac) 14%,transparent);display:flex;align-items:center;justify-content:center;margin:0 0 12px}#m8 .hero .ic{color:var(--ac)}
+#m8 .tg2[disabled]{opacity:.5}
 </style>
 <header>
   <div class="logo" id="home" role="link" tabindex="0" aria-label="Home" style="cursor:pointer"><span class="lg" data-ic="car" data-s="22"></span><span>Auto<b>Plac</b></span></div>
@@ -166,6 +182,7 @@ body.mc .afl{display:none}
     <select id="sort"><option value="new">Newest</option><option value="pa">Price ↑</option><option value="pd">Price ↓</option><option value="ya">Year ↓</option></select>
   </div>
   <div class="afl" id="afl" hidden></div>
+  <div class="ssbar" id="ssbar" hidden><button class="btn ghost" id="ssbtn"><span data-ic="bell"></span><span id="ssbtnt">Save search</span></button></div>
   <h2 id="mytitle" hidden style="margin:4px 2px 12px"></h2>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden>No cars found yet. Be the first to post one!</div>
@@ -218,6 +235,7 @@ body.mc .afl{display:none}
   <h2>My cars</h2>
   <button class="btn" id="v-mine"><span data-ic="car"></span><span>My cars</span></button>
   <button class="btn ghost" id="v-saved"><span data-ic="bookmark"></span><span>Saved vehicles</span></button>
+  <button class="btn ghost" id="v-ss"><span data-ic="bell"></span><span>Saved searches</span></button>
   <button class="btn ghost" id="v-x" style="justify-content:center"><span>Close</span></button>
 </div></div>
 
@@ -228,6 +246,7 @@ body.mc .afl{display:none}
 </div></div>
 
 <div class="modal" id="m6"><div class="sheet" id="pk"></div></div>
+<div class="modal" id="m8"><div class="sheet" id="nt"></div></div>
 <div class="modal" id="m4"><div class="sheet">
   <div class="grab"></div>
   <div class="mi" id="ph-vbadge" style="margin:0 0 10px"></div>
@@ -296,11 +315,16 @@ function applyLang(){
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
   while(n=w.nextNode()){if(n.parentElement.closest("#grid,#detail,#minet,#f-vb,#f-make,#f-model,#a-go,#a-title,#ph-copy,script,style"))continue;const s=n.nodeValue.trim();if(!s)continue;if(n.__o===undefined)n.__o=s;if(D[n.__o])n.nodeValue=t(n.__o)}
   document.querySelectorAll("[placeholder]").forEach(e=>{if(e.__p===undefined)e.__p=e.getAttribute("placeholder");e.setAttribute("placeholder",t(e.__p))});
-  $("minet").textContent=t(view==="saved"?"Saved vehicles":"My cars");
+  $("minet").textContent=t(view==="saved"?"Saved vehicles":view==="searches"?"Saved searches":"My cars");
   setMode();ptUpd();vbUpd();cmUpd();segUpd();fillMake();if(typeof pendingId==="undefined"||!pendingId)closeAd();render();
 }
 $("lang").onclick=()=>{lang=lang==="me"?"en":"me";try{localStorage.setItem("lang",lang)}catch(x){}applyLang()};
 P.bookmark='<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>';
+P.bell='<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>';
+P.belloff='<path d="M8.7 3A6 6 0 0 1 18 8c0 2.6.4 4.5 1 5.9M17 17H3s3-2 3-9c0-.8.1-1.5.4-2.2"/><path d="M13.7 21a2 2 0 0 1-3.4 0M2 2l20 20"/>';
+P.mail='<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>';
+P.tag='<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>';
+P.flag='<path d="M4 22V4c4-2 8 2 12 0v10c-4 2-8-2-12 0"/>';
 P.viber='<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M9.3 8.2c.3 2.9 2.8 5.4 5.7 5.7l1.2-1.2-2-1-.9.7a3.5 3.5 0 0 1-1.9-1.9l.7-.9-1-2z"/>';
 const VB='<path fill="#7360f2" d="M12 1.5c-4.600 0-7.500.700-8.900 2.100C1.700 5 1.300 6.900 1.300 10.300c0 3.300.4 5.500 2 6.900.8.700 1.800 1 2.900 1.100v2.800c0 .6.700.8 1.100.4l2.700-3c.6 0 1.300.1 2 .1 4.600 0 7.500-.7 8.900-2.100 1.400-1.400 1.800-3.300 1.800-6.200s-.4-4.800-1.800-6.200C19.500 2.200 16.600 1.500 12 1.500z"/><path fill="#fff" d="M8.800 5.900c-.4-.1-.8 0-1.100.3l-.6.600c-.6.600-.7 1.400-.4 2.100 1.100 2.500 2.700 4.300 5 5.700.8.500 1.600.4 2.200-.2l.6-.6c.3-.3.400-.7.200-1.100l-.8-1.500c-.2-.4-.6-.5-1-.4l-.9.300c-.3.100-.5 0-.7-.2-.6-.5-1.100-1.100-1.500-1.800-.1-.3-.1-.5.100-.7l.5-.5c.3-.3.300-.6.200-.9z"/><path fill="none" stroke="#fff" stroke-width="1.100" stroke-linecap="round" d="M13.200 5.400a4.600 4.600 0 0 1 4.700 4.700M13.200 7.700a2.300 2.300 0 0 1 2.300 2.300"/>';
 const vi=x=>x.viber?`<span class="vbadge" role="img" aria-label="Viber"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="geometricPrecision"><path fill="#fff" d="M6.6 2.4c.7-.2 1.4.1 1.8.7l2 3.1c.4.6.3 1.4-.2 1.9l-1.4 1.4c1.2 2.4 3.1 4.3 5.6 5.6l1.4-1.4c.5-.5 1.3-.6 1.9-.2l3.1 2c.6.4.9 1.1.7 1.8l-.5 1.9c-.3 1.1-1.3 1.8-2.4 1.8C10.1 21 3 13.9 3 5.4c0-1.1.7-2.1 1.8-2.4z"/><path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" d="M14 3.5a6.5 6.5 0 0 1 6.5 6.5M14 7a3 3 0 0 1 3 3"/></svg>Viber</span>`:"";
@@ -319,7 +343,7 @@ async function toggleSave(id){
   if(!uid||!profile){setMode("in");$("m3").classList.add("on");return}
   if(!db)return;
   const ref=db.collection("saves").doc(id+"__"+uid);
-  try{if(isSaved(id))await ref.delete();else await ref.set({car:id,user:uid,created:Date.now()})}catch(e){}
+  try{if(isSaved(id))await ref.delete();else{const x=cars.find(c=>c.id===id);await ref.set({car:id,user:uid,created:Date.now(),nt:{on:false,price:true,st:true,push:false,email:false}});ntSeed(x);ntOpen("car",id)}}catch(e){}
 }
 document.addEventListener("click",e=>{const b=e.target.closest(".sb");if(!b)return;e.stopPropagation();toggleSave(b.dataset.sv)},true);
 
@@ -513,12 +537,14 @@ function ago(ts){if(!ts)return"";const s=Math.max(0,(Date.now()-ts)/1e3),me=lang
  const y=Math.floor(d/365);return me?"Prije "+y+" "+pl(y,"godinu","godine","godina"):y+(y===1?" year ago":" years ago")}
 function vmIcon(){const b=$("vm");if(b)b.innerHTML=vmode==="fb"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>'}
 function render(){
+  ssUi();if(view==="searches"){ssRender();fUi();return}
+  $("grid").classList.remove("ssv");
   $("grid").classList.toggle("fb",vmode==="fb");vmIcon();
   const q=$("q").value.trim().toLowerCase(),f=$("fuel").value,c=$("city").value,mp=+$("maxp").value||0;
   let l=cars.filter(x=>(!q||(x.make+" "+x.model+" "+(x.gen||"")+" "+(x.ver||"")).toLowerCase().includes(q))&&(!f||x.fuel===f)&&(!c||x.city===c)&&(!mp||x.price<=mp)&&(view!=="mine"||x.owner===uid)&&(view!=="saved"||isSaved(x.id))&&passF(x));
   const s=$("sort").value;
   l.sort((a,b)=>((a.st==="sold")-(b.st==="sold"))||(s==="pa"?a.price-b.price:s==="pd"?b.price-a.price:s==="ya"?b.year-a.year:(b.created||0)-(a.created||0)));
-  curList=l.map(x=>x.id);$("grid").innerHTML=l.map(x=>`<div class="card${x.st==="sold"?" sold":""}" data-id="${esc(x.id)}">${cardBadges(x)}<div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb"><div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(x.make)} ${esc(x.model)} ${esc(x.year)}</div><div class="p">${prc(x)}</div><div class="ago">${ago(x.created)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
+  curList=l.map(x=>x.id);$("grid").innerHTML=l.map(x=>`<div class="card${x.st==="sold"?" sold":""}" data-id="${esc(x.id)}">${cardBadges(x)}<div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb">${view==="saved"?bellBtn(x.id):""}<div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(x.make)} ${esc(x.model)} ${esc(x.year)}</div><div class="p">${prc(x)}</div><div class="ago">${ago(x.created)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
   l.forEach(x=>{if(x.imgs&&x.imgs.length>1){const el=document.querySelector('.card[data-id="'+CSS.escape(x.id)+'"] .ph');if(el){el.removeAttribute("style");el.className="";carousel(el,x.imgs,{fade:true,onTap:()=>open(x.id)})}}});
   $("empty").textContent=t(view==="mine"?"You haven't posted any cars yet.":view==="saved"?"You haven't saved any vehicles yet.":"No cars found yet. Be the first to post one!");$("mytitle").hidden=view==="all";$("mytitle").textContent=t(view==="saved"?"Saved vehicles":"My cars");$("empty").hidden=l.length>0;fUi();
 }
@@ -615,15 +641,15 @@ function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelect
 }
 $("m1").onclick=e=>{if(e.target===$("m1"))closeAd()};
 function setView(v){view=v;document.body.classList.toggle("mc",v!=="all");$("mine").classList.toggle("on",v!=="all");
-  $("mine").querySelector("[data-ic]").innerHTML=ic(v==="saved"?"bookmark":"car");
-  $("minet").textContent=t(v==="saved"?"Saved vehicles":"My cars");window.scrollTo(0,0);render()}
+  $("mine").querySelector("[data-ic]").innerHTML=ic(v==="saved"?"bookmark":v==="searches"?"bell":"car");
+  $("minet").textContent=t(v==="saved"?"Saved vehicles":v==="searches"?"Saved searches":"My cars");window.scrollTo(0,0);render()}
 function setMine(v){setView(v?"mine":"all")}
-function menuState(){[["v-mine","mine"],["v-saved","saved"]].forEach(([i,k])=>$(i).className="btn"+(view===k?"":" ghost"))}
+function menuState(){[["v-mine","mine"],["v-saved","saved"],["v-ss","searches"]].forEach(([i,k])=>$(i).className="btn"+(view===k?"":" ghost"))}
 $("mine").onclick=()=>{menuState();$("m5").classList.add("on")};
-[["v-mine","mine"],["v-saved","saved"]].forEach(([i,k])=>$(i).onclick=()=>{$("m5").classList.remove("on");setView(k)});
+[["v-mine","mine"],["v-saved","saved"],["v-ss","searches"]].forEach(([i,k])=>$(i).onclick=()=>{$("m5").classList.remove("on");setView(k)});
 $("v-x").onclick=()=>$("m5").classList.remove("on");
 $("m5").onclick=e=>{if(e.target===$("m5"))$("m5").classList.remove("on")};
-function goHome(){["m1","m2","m3","m5"].forEach(i=>$(i).classList.remove("on"));["q","maxp"].forEach(i=>$(i).value="");["fuel","city"].forEach(i=>$(i).value="");$("sort").value="new";Object.assign(F,F0());setMine(false)}
+function goHome(){["m1","m2","m3","m5","m8"].forEach(i=>$(i).classList.remove("on"));["q","maxp"].forEach(i=>$(i).value="");["fuel","city"].forEach(i=>$(i).value="");$("sort").value="new";Object.assign(F,F0());setMine(false)}
 $("home").onclick=goHome;$("home").onkeydown=e=>{if(e.key==="Enter")goHome()};
 
 $("post").onclick=()=>{if(editing){editing=null;exRender();$("reset").onclick()}formMode(false);
@@ -813,7 +839,7 @@ $("m3").onclick=e=>{if(e.target===$("m3"))$("m3").classList.remove("on")};
 function setMode(m){if(m)mode=m;$("a-tin").className="btn"+(mode==="in"?"":" ghost");$("a-tup").className="btn"+(mode==="up"?"":" ghost");$("a-phone").hidden=mode!=="up";$("a-city").hidden=!(mode==="up"||needCity);const l=t(mode==="up"?"Sign up":"Log in");$("a-go").textContent=l;$("a-title").textContent=l;$("a-msg").textContent=""}
 $("a-tin").onclick=()=>setMode("in");$("a-tup").onclick=()=>setMode("up");
 async function hashPw(p,salt){const e=new TextEncoder(),k=await crypto.subtle.importKey("raw",e.encode(p),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:e.encode(salt),iterations:100000,hash:"SHA-256"},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function setUser(name,d){uid=name;profile={name,phone:d.phone||"",city:d.city||""};try{localStorage.setItem("sess",name)}catch(e){}$("m3").classList.remove("on");acct();render()}
+function setUser(name,d){uid=name;profile={name,phone:d.phone||"",city:d.city||"",email:d.email||""};try{localStorage.setItem("sess",name)}catch(e){}$("m3").classList.remove("on");acct();render();ntCheck()}
 $("a-go").onclick=async()=>{
   const u=$("a-user").value.trim().toLowerCase(),p=$("a-pass").value,msg=$("a-msg");
   if(!/^[a-z0-9_.]{3,20}$/.test(u)){msg.textContent="Username: 3-20 letters, numbers, _ or .";return}
@@ -950,6 +976,132 @@ async function setStatus(x,v){if((x.st||"")===v||!db)return;const d={...x};delet
   try{await db.collection("cars").doc(x.id).set(d);x.st=v;const p=curPanel(),sc=p?p.scrollTop:0;refreshAd();if(p)setTimeout(()=>{p.scrollTop=sc},0);render();
     toast(t(v==="sold"?"Marked as sold":v==="res"?"Marked as reserved":"Listing is active"))}
   catch(e){toast("Error: "+(e.code||e.message||""))}}
+/* === Obavještenja (push): sačuvana vozila (pad cijene / status) i sačuvane pretrage (novi oglasi) === */
+/* Javni VAPID ključ -> prave push notifikacije i kad je aplikacija zatvorena (vidi NOTIFIKACIJE-SETUP.md).
+   Prazno = push obavještenja stižu samo dok je stranica otvorena u pregledaču. */
+var VAPID_PUBLIC="BHJHAV_5-geoy6XD_LegQR2Wmk54vSzioCHd4dWYv0ztquq9GGpz4R6Li-bniDwEzAl2rn_FSNOJLjipjh3pGE8";
+var ssDocs=[],ssLoaded=false,savesLoaded=false,ntS=null;
+Object.assign(D,{"Saved searches":["Sačuvane pretrage","Сохранённые поиски","Kërkimet e ruajtura"],"Save search":["Sačuvaj pretragu","Сохранить поиск","Ruaj kërkimin"],"Save search & notify me":["Sačuvaj pretragu i obavijesti me","Сохранить поиск и уведомлять","Ruaj kërkimin dhe më njofto"],"Search is saved":["Pretraga je sačuvana","Поиск сохранён","Kërkimi është ruajtur"],"Search saved":["Pretraga sačuvana","Поиск сохранён","Kërkimi u ruajt"],"Vehicle saved":["Vozilo sačuvano","Авто сохранено","Makina u ruajt"],
+"Do you want to receive notifications about a price drop or a change in vehicle status (reserved, sold)?":["Želite li da primate obavještenja o padu cijene ili promjeni statusa vozila (rezervisano, prodato)?","Хотите получать уведомления о снижении цены или изменении статуса авто (зарезервировано, продано)?","Dëshironi të merrni njoftime për uljen e çmimit ose ndryshimin e statusit (rezervuar, shitur)?"],
+"Do you want to be notified when a new listing appears for":["Želite li da vas obavijestimo kad se pojavi novi oglas za","Уведомлять, когда появится новое объявление для","Dëshironi të njoftoheni kur del një shpallje e re për"],
+"Notify me about":["Obavijesti me o","Уведомлять о","Më njofto për"],"Price drop":["Padu cijene","Снижении цены","Uljes së çmimit"],"Status change":["Promjeni statusa","Изменении статуса","Ndryshimit të statusit"],"Push notifications":["Push notifikacije","Push-уведомления","Njoftime push"],"Sent to this device":["Stižu na ovaj uređaj","Приходят на это устройство","Vijnë në këtë pajisje"],
+"No, thanks":["Ne, hvala","Нет, спасибо","Jo, faleminderit"],"Turn on notifications":["Uključi obavještenja","Включить уведомления","Aktivizo njoftimet"],"Notifications":["Obavještenja","Уведомления","Njoftimet"],"Notifications turned on":["Obavještenja uključena","Уведомления включены","Njoftimet u aktivizuan"],"Notifications turned off":["Obavještenja isključena","Уведомления выключены","Njoftimet u çaktivizuan"],
+"Choose at least one notification type.":["Izaberi bar jednu vrstu obavještenja.","Выберите хотя бы один тип уведомлений.","Zgjidh të paktën një lloj njoftimi."],
+"Push notifications are blocked. Allow them in browser settings.":["Push obavještenja su blokirana. Dozvoli ih u podešavanjima pregledača.","Push-уведомления заблокированы. Разрешите их в настройках браузера.","Njoftimet push janë bllokuar. Lejoji te cilësimet e shfletuesit."],
+"Push notifications are not supported in this browser.":["Ovaj pregledač ne podržava push obavještenja. Na iPhone-u prvo dodaj stranicu na početni ekran.","Этот браузер не поддерживает push-уведомления. На iPhone сначала добавьте сайт на экран «Домой».","Ky shfletues nuk i mbështet njoftimet push. Në iPhone shtoje faqen në ekranin kryesor."],
+"You have no saved searches yet.":["Još nemaš sačuvanih pretraga. Ukucaj model ili postavi filtere na početnoj, pa dodirni „Sačuvaj pretragu“.","У вас пока нет сохранённых поисков. Введите модель или задайте фильтры и нажмите «Сохранить поиск».","Ende s'ke kërkime të ruajtura. Shkruaj modelin ose vendos filtra, pastaj prek „Ruaj kërkimin“."],
+"Status changed":["Promjena statusa","Статус изменён","Statusi ndryshoi"],"New listing":["Novi oglas","Новое объявление","Shpallje e re"],"was":["bilo","было","ishte"],"up to":["do","до","deri"],"from":["od","от","nga"],"Off":["Isključeno","Выкл.","Joaktiv"],"On":["Uključeno","Вкл.","Aktiv"],"Removed":["Obrisano","Удалено","U fshi"],"Price dropped":["Cijena snižena","Цена снижена","Çmimi u ul"]});
+const eurL=n=>lang==="me"?Number(n||0).toLocaleString("de-DE")+" €":eur(n);
+const nOgl=n=>lang==="me"?n+" "+(n%10===1&&n%100!==11?"oglas":"oglasa"):n+(n===1?" listing":" listings");
+function myNt(id){const v=saveDocs.find(v=>v.car===id&&v.user===uid);return v&&v.nt||null}
+function bellBtn(id){const n=myNt(id),on=!!(n&&n.on);return `<button class="bell${on?" on":""}" data-bl="${esc(id)}" aria-label="${esc(t("Notifications"))}" aria-pressed="${on}">${ic(on?"bell":"belloff",19)}</button>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-bl],[data-ssb],[data-ssd]");if(!b)return;e.stopPropagation();e.preventDefault();
+  if(b.dataset.bl)bellCar(b.dataset.bl);else if(b.dataset.ssb)bellSS(b.dataset.ssb);else ssDel(b.dataset.ssd,b)},true);
+async function setCarNt(id,nt){const v=saveDocs.find(v=>v.car===id&&v.user===uid);if(!v||!db)return;v.nt=nt;render();await db.collection("saves").doc(id+"__"+uid).set({...v,nt})}
+async function setSSNt(id,nt){const s=ssDocs.find(v=>v.id===id);if(!s||!db)return;s.nt=nt;render();const d={...s,nt};delete d.id;await db.collection("searches").doc(id).set(d)}
+function bellCar(id){const n=myNt(id);if(n&&n.on){setCarNt(id,{...n,on:false}).catch(()=>{});toast(t("Notifications turned off"))}else ntOpen("car",id)}
+function bellSS(id){const s=ssDocs.find(v=>v.id===id);if(!s)return;if(s.nt&&s.nt.on){setSSNt(id,{...s.nt,on:false}).catch(()=>{});toast(t("Notifications turned off"))}else ntOpen("ss",id)}
+
+/* --- Sačuvane pretrage --- */
+function curCrit(){return{q:$("q").value.trim(),fuel:$("fuel").value,city:$("city").value,maxp:+$("maxp").value||0,F:JSON.parse(JSON.stringify(F))}}
+function critEmpty(c){const f=c.F||{};return!c.q&&!c.fuel&&!c.city&&!c.maxp&&!f.y1&&!f.y2&&!f.km&&!f.gear&&!(f.body||[]).length&&!(f.dr||[]).length&&!f.reg}
+function critKey(c){const f=c.F||{};return JSON.stringify([(c.q||"").toLowerCase(),c.fuel||"",c.city||"",c.maxp||0,f.y1||"",f.y2||"",f.km||"",f.gear||"",[...(f.body||[])].sort(),[...(f.dr||[])].sort(),!!f.reg])}
+function mS(c,x){if(!x||x.st==="sold")return false;const f=c.F||{},hay=(x.make+" "+x.model+" "+(x.gen||"")+" "+(x.ver||"")).toLowerCase(),q=(c.q||"").toLowerCase().trim();
+  if(q&&!hay.includes(q)){const ws=hay.split(/[\s()\-\/]+/);if(!q.split(/\s+/).every(w=>ws.some(h=>h.startsWith(w))))return false}
+  if(c.fuel&&x.fuel!==c.fuel)return false;if(c.city&&x.city!==c.city)return false;if(c.maxp&&Number(x.price)>c.maxp)return false;
+  if(f.y1&&+x.year<+f.y1)return false;if(f.y2&&+x.year>+f.y2)return false;if(f.km&&Number(x.km||0)>+f.km)return false;
+  if(f.gear&&(f.gear==="Manual"?x.gear!=="Manual":x.gear==="Manual"))return false;
+  if(f.body&&f.body.length&&!f.body.includes(x.body))return false;if(f.dr&&f.dr.length&&!f.dr.includes(x.dr))return false;
+  if(f.reg&&!(x.reg===true&&!(x.regd&&x.regd<new Date().toISOString().slice(0,7))))return false;return true}
+function critParts(c){const f=c.F||{},a=[];
+  if(c.maxp)a.push(t("up to")+" "+eurL(c.maxp));if(c.fuel)a.push(t(c.fuel));if(c.city)a.push(c.city);
+  if(f.y1&&f.y2)a.push(f.y1+"–"+f.y2);else if(f.y1)a.push(t("from")+" "+f.y1);else if(f.y2)a.push(t("up to")+" "+f.y2);
+  if(f.km)a.push(t("up to")+" "+Number(f.km).toLocaleString(lang==="me"?"de-DE":"en-US")+" km");if(f.gear)a.push(t(f.gear));
+  (f.body||[]).forEach(b=>a.push(t(b)));(f.dr||[]).forEach(d=>a.push(t(DRN[d]||d)));if(f.reg)a.push(t("Registered only"));return a}
+function critTitle(c){return c.q?cap(c.q):t("All cars")}
+function critLabel(c){return[critTitle(c),...critParts(c)].join(" · ").replace(" · "+t("up to")," "+t("up to"))}
+function mySS(){return uid?ssDocs.filter(s=>s.user===uid):[]}
+function ssFind(c){const k=critKey(c);return mySS().find(s=>critKey(s.c)===k)}
+function ssUi(){const b=$("ssbar");if(!b||typeof F==="undefined"||!F)return;const c=curCrit(),show=view==="all"&&!critEmpty(c);b.hidden=!show;if(!show)return;
+  const ex=ssFind(c);$("ssbtnt").textContent=ex?t("Search is saved")+" ✓":t("Save search & notify me");$("ssbtn").querySelector("[data-ic]").innerHTML=ic(ex&&ex.nt&&ex.nt.on?"bell":ex?"belloff":"bell")}
+$("ssbtn").onclick=async()=>{if(!uid||!profile){setMode("in");$("m3").classList.add("on");return}if(!db)return;
+  const c=curCrit(),ex=ssFind(c);if(ex){if(ex.nt&&ex.nt.on)setView("searches");else ntOpen("ss",ex.id);return}
+  const id=uid+"__"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d={user:uid,created:Date.now(),c,label:critLabel(c),nt:{on:false,push:true}};
+  ssDocs.push({id,...d});ntSeedSS(id,c);render();
+  try{await db.collection("searches").doc(id).set(d);ntOpen("ss",id)}catch(e){ssDocs=ssDocs.filter(s=>s.id!==id);render();toast("Error: "+(e.code||e.message||""))}};
+function ssRender(){const g=$("grid");g.classList.remove("fb");g.classList.add("ssv");curList=[];
+  const l=mySS().sort((a,b)=>(b.created||0)-(a.created||0)),day=Date.now()-864e5;
+  g.innerHTML=l.map(s=>{const m=cars.filter(x=>mS(s.c,x)),nw=m.filter(x=>(x.created||0)>day&&(x.created||0)>(s.created||0)).length,on=!!(s.nt&&s.nt.on),p=critParts(s.c);
+    return `<div class="ssr" data-ss="${esc(s.id)}"><div class="ssm"><b>${esc(critTitle(s.c))}${nw?`<span class="ssnew">+${nw}</span>`:""}</b><small>${esc(p.length?p.join(" · "):nOgl(m.length))}</small>
+    <div class="ssch"><span>${ic("car",13)}${esc(nOgl(m.length))}</span><span class="${on?"on":""}">${ic(on?"bell":"belloff",13)}${esc(t("Push notifications"))}: ${esc(t(on?"On":"Off"))}</span></div></div>
+    <button class="bell${on?" on":""}" data-ssb="${esc(s.id)}" aria-label="${esc(t("Notifications"))}" aria-pressed="${on}">${ic(on?"bell":"belloff",19)}</button>
+    <button class="ib" data-ssd="${esc(s.id)}" aria-label="${esc(t("Delete"))}">${ic("trash",20)}</button></div>`}).join("");
+  $("mytitle").hidden=false;$("mytitle").textContent=t("Saved searches");$("empty").textContent=t("You have no saved searches yet.");$("empty").hidden=l.length>0}
+$("grid").addEventListener("click",e=>{const r=e.target.closest(".ssr");if(!r)return;const s=ssDocs.find(v=>v.id===r.dataset.ss);if(!s)return;const c=s.c||{};
+  $("q").value=c.q||"";$("fuel").value=c.fuel||"";$("city").value=c.city||"";$("maxp").value=c.maxp||"";Object.assign(F,F0(),JSON.parse(JSON.stringify(c.F||{})));setView("all")});
+async function ssDel(id,b){if(!b.classList.contains("arm")){b.classList.add("arm");toast(t("Tap again to confirm"));setTimeout(()=>b.classList.remove("arm"),3000);return}
+  ssDocs=ssDocs.filter(s=>s.id!==id);render();toast(t("Removed"));try{await db.collection("searches").doc(id).delete()}catch(e){}}
+
+/* --- Modal: pitanje o obavještenjima --- */
+function pushSupported(){return"Notification" in window}
+function ntOpen(kind,id){const cur=kind==="car"?myNt(id):((ssDocs.find(s=>s.id===id)||{}).nt);
+  ntS={kind,id,price:cur?cur.price!==false:true,st:cur?cur.st!==false:true};ntDraw();$("m8").classList.add("on")}
+function ntDraw(){const S=ntS,isCar=S.kind==="car",s=isCar?null:ssDocs.find(v=>v.id===S.id),ok=pushSupported(),den=ok&&Notification.permission==="denied";
+  const tg=(k,i,l,sub)=>`<button type="button" class="tg2${S[k]?" on":""}" data-nk="${k}">${ic(i,20)}<span class="tt">${esc(l)}${sub?`<small style="display:block;font-weight:500;color:var(--mu);font-size:12.5px">${esc(sub)}</small>`:""}</span><span class="sw2"></span></button>`;
+  $("nt").innerHTML=`<div class="grab"></div><div class="hero">${ic("bell",26)}</div><h2>${esc(t(isCar?"Vehicle saved":"Search saved"))}</h2>
+  <p>${isCar?esc(t("Do you want to receive notifications about a price drop or a change in vehicle status (reserved, sold)?")):esc(t("Do you want to be notified when a new listing appears for"))+" <b>„"+esc(s?critLabel(s.c):"")+"“</b>?"}</p>
+  ${isCar?`<div class="fs"><div class="fl">${esc(t("Notify me about"))}</div>${tg("price","tag",t("Price drop"))}${tg("st","flag",t("Status change"),t("Reserved")+" / "+t("Sold"))}</div>`:""}
+  <div class="it" style="margin-bottom:12px">${ic("bell",18)}<div><small>${esc(t("Push notifications"))}</small><b style="font-weight:600;font-size:13.5px;color:var(--mu)">${esc(!ok?t("Push notifications are not supported in this browser."):den?t("Push notifications are blocked. Allow them in browser settings."):t("Sent to this device"))}</b></div></div>
+  <div class="note" id="nt-msg" style="color:var(--ac);font-weight:600;min-height:18px;margin-bottom:6px"></div>
+  <div class="row"><button class="btn ghost" id="nt-no">${esc(t("No, thanks"))}</button><button class="btn" id="nt-yes"${ok?"":" disabled"}>${esc(t("Turn on notifications"))}</button></div>`}
+$("nt").addEventListener("click",e=>{const b=e.target.closest("[data-nk]");if(b){ntS[b.dataset.nk]=!ntS[b.dataset.nk];ntDraw();return}
+  if(e.target.closest("#nt-no"))$("m8").classList.remove("on");else if(e.target.closest("#nt-yes"))ntSave()});
+$("m8").onclick=e=>{if(e.target===$("m8"))$("m8").classList.remove("on")};
+async function ntSave(){const S=ntS,msg=$("nt-msg"),btn=$("nt-yes");
+  if(S.kind==="car"&&!S.price&&!S.st){msg.textContent=t("Choose at least one notification type.");return}
+  btn.disabled=true;
+  try{const r=await pushSetup();
+    if(r!=="granted"){msg.textContent=t(r==="denied"?"Push notifications are blocked. Allow them in browser settings.":"Push notifications are not supported in this browser.");btn.disabled=false;return}
+    if(S.kind==="car")await setCarNt(S.id,{on:true,price:S.price,st:S.st,push:true});else await setSSNt(S.id,{on:true,push:true});
+    $("m8").classList.remove("on");toast(t("Notifications turned on"))}
+  catch(e){msg.textContent="Error: "+(e.code||e.message||"");btn.disabled=false}}
+
+/* --- Push: dozvola, service worker i pretplata --- */
+function b64u(s){const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function sha(s){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function swReg(){if(!("serviceWorker" in navigator))return null;try{return await navigator.serviceWorker.register("sw.js")}catch(e){return null}}
+async function pushSetup(){if(!pushSupported())return"unsupported";let p=Notification.permission;
+  if(p==="default"){try{p=await Notification.requestPermission()}catch(e){p=Notification.permission}}
+  if(p!=="granted")return"denied";
+  const reg=await swReg();
+  if(VAPID_PUBLIC&&reg&&"PushManager" in window){try{await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
+    const j=sub.toJSON();await db.collection("push").doc(uid+"__"+(await sha(j.endpoint)).slice(0,20)).set({user:uid,sub:j,lang,created:Date.now()})}catch(e){console.warn("push subscribe",e)}}
+  return"granted"}
+
+/* --- Praćenje promjena (radi dok je stranica otvorena; server šalje push i kad je zatvorena) --- */
+function seenGet(){try{const S=JSON.parse(localStorage.getItem("ap_seen_"+uid)||"{}");S.c=S.c||{};S.s=S.s||{};return S}catch(e){return{c:{},s:{}}}}
+function seenPut(S){try{localStorage.setItem("ap_seen_"+uid,JSON.stringify(S))}catch(e){}}
+function ntSeed(x){if(!x||!uid)return;const S=seenGet();S.c[x.id]=[Number(x.price),x.st||""];seenPut(S)}
+function ntSeedSS(id,c){if(!uid)return;const S=seenGet();S.s[id]=cars.filter(x=>mS(c,x)).map(x=>x.id);seenPut(S)}
+function ntCheck(){if(!uid||!carsLoaded)return;const S=seenGet(),ev=[];
+  if(savesLoaded)saveDocs.filter(v=>v.user===uid).forEach(v=>{const x=cars.find(c=>c.id===v.car);if(!x)return;const o=S.c[x.id],n=v.nt||{};
+    if(o&&n.on){if(n.price!==false&&Number(x.price)<o[0])ev.push({k:"price",x,old:o[0]});if(n.st!==false&&(x.st||"")!==o[1]&&(x.st==="res"||x.st==="sold"))ev.push({k:"st",x})}
+    S.c[x.id]=[Number(x.price),x.st||""]});
+  if(ssLoaded)mySS().forEach(s=>{const ids=cars.filter(x=>mS(s.c,x)).map(x=>x.id),o=S.s[s.id];
+    if(o&&s.nt&&s.nt.on)ids.filter(i=>!o.includes(i)).forEach(i=>{const x=cars.find(c=>c.id===i);if(x&&x.owner!==uid)ev.push({k:"new",x,s})});
+    S.s[s.id]=ids});
+  seenPut(S);ntFire(ev)}
+function ntText(e){const x=e.x,nm=(x.make+" "+x.model+gv(x)).trim();
+  return e.k==="price"?nm+" — "+eurL(x.price)+" ("+t("was")+" "+eurL(e.old)+")":e.k==="st"?nm+" — "+t(x.st==="sold"?"Sold":"Reserved"):"„"+critLabel(e.s.c)+"“: "+nm+" "+x.year+" — "+eurL(x.price)}
+function ntTitle(e){return e.k==="price"?t("Price dropped"):e.k==="st"?t("Status changed"):t("New listing")}
+function ntFire(ev){if(!ev.length)return;toast(ntTitle(ev[0])+": "+ntText(ev[0])+(ev.length>1?" (+"+(ev.length-1)+")":""));
+  if(VAPID_PUBLIC||!pushSupported()||Notification.permission!=="granted")return; /* sa VAPID ključem push šalje server */
+  ev.slice(0,5).forEach(e=>showLocal(ntTitle(e),ntText(e),e.x.id,(e.x.imgs||[])[0]))}
+async function showLocal(title,body,id,img){const o={body,tag:"ap-"+id,icon:img||undefined,data:{url:location.pathname+location.search+"#oglas="+encodeURIComponent(id)}};
+  try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r){await r.showNotification(title,o);return}}catch(e){}
+  try{const n=new Notification(title,o);n.onclick=()=>{window.focus();open(id);n.close()}}catch(e){}}
+if(pushSupported()&&Notification.permission==="granted")swReg();
 (async()=>{
   applyLang();
   try{
@@ -959,8 +1111,9 @@ async function setStatus(x,v){if((x.st||"")===v||!db)return;const d={...x};delet
     try{const su=localStorage.getItem("sess");if(su){const ps=await db.collection("accounts").doc(su).get();if(ps.exists)setUser(su,ps.data())}}catch(e){}
     $("imgnote").textContent=assets?"Up to 15 photos.":"Photo upload is not enabled for this account, so up to 2 small photos are saved in compact form.";acct();applyLang();
     if(!db)return;
-    db.collection("cars").onSnapshot(s=>{cars=s.docs.map(d=>({id:d.id,...d.data()}));carsLoaded=true;render();deepOpen()},()=>{});
-    db.collection("saves").onSnapshot(s=>{saveDocs=s.docs.map(d=>d.data());render();if($("m1").classList.contains("on")){document.querySelectorAll("#detail .sb").forEach(b=>{const x=cars.find(c=>c.id===b.dataset.sv);if(x)b.outerHTML=sb(x,22)})}},()=>{});
+    db.collection("cars").onSnapshot(s=>{cars=s.docs.map(d=>({id:d.id,...d.data()}));carsLoaded=true;render();deepOpen();ntCheck()},()=>{});
+    db.collection("searches").onSnapshot(s=>{ssDocs=s.docs.map(d=>({id:d.id,...d.data()}));ssLoaded=true;render();ntCheck()},()=>{});
+    db.collection("saves").onSnapshot(s=>{saveDocs=s.docs.map(d=>d.data());savesLoaded=true;render();ntCheck();if($("m1").classList.contains("on")){document.querySelectorAll("#detail .sb").forEach(b=>{const x=cars.find(c=>c.id===b.dataset.sv);if(x)b.outerHTML=sb(x,22)})}},()=>{});
   }catch(e){}
 })();
 function fillMake(){const m=t("Make");$("f-make").placeholder=m==="Make"?"Manufacturer":m;$("f-model").placeholder=t("Model");$("f-cc").placeholder="";gateM()}
