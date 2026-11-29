@@ -22,11 +22,11 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--i
 .card{-webkit-touch-callout:none}.card .ph,.card .car{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .grid.fb{grid-template-columns:repeat(2,1fr);gap:14px 8px}@media(min-width:700px){.grid.fb{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 .grid.fb .card{border:0;background:transparent;border-radius:10px}.grid.fb .ph,.grid.fb .card .car{aspect-ratio:4/3;border-radius:10px}.grid.fb .cb{display:flex;flex-direction:column;padding:8px 2px 2px}
-.grid.fb .p{order:1;font-weight:800;font-size:18px}.grid.fb .t2{order:2;display:block;font-size:14px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.grid.fb .t,.grid.fb .mi,.grid.fb .hrow{display:none}.t2{display:none}
+.grid.fb .t2{order:1;display:block;font-size:16px;font-weight:600;margin:0 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.grid.fb .p{order:2;font-weight:800;font-size:20px;margin:0}.grid.fb .p .pl{display:block;margin:1px 0 0;font-size:13px}.grid.fb .t,.grid.fb .mi,.grid.fb .hrow{display:none}.t2{display:none}
 #vm{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}#vm svg{width:20px;height:20px}
 .ph{aspect-ratio:4/3;background:var(--bd) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:40px}
 .cb{padding:10px 12px}.t{font-weight:700}.p{color:var(--ac);font-weight:800;font-size:18px;margin:2px 0}.m{color:var(--mu);font-size:13px}
-.ago{font-size:12px;color:var(--mu);margin-top:2px}.grid.fb .ago{order:3}
+.ago{font-size:12px;color:var(--mu);margin-top:2px}.grid.fb .ago{order:3;font-size:13px;margin-top:3px}.grid:not(.fb) .card .t{font-size:19px;line-height:1.25}.grid:not(.fb) .card .ago{font-size:14px}.grid:not(.fb) .card .m{font-size:16px}.grid:not(.fb) .card .m .ic{width:17px;height:17px}
 #detail .dh h2{font-size:24px}#detail .pr .p{font-size:24px}#detail .pr .pl{font-size:15px}#detail .sg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:6px;margin:10px 0}#detail .sc{display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;padding:6px 10px;min-height:38px;border:1px solid var(--bd);border-radius:12px;background:var(--in);min-width:0}#detail .sc .ic{width:20px;height:20px;flex:none;color:var(--mu)}#detail .sc b{font-size:13.5px;line-height:1.2;overflow-wrap:anywhere}#detail .vr{margin:0 0 8px}#detail .note{font-size:14px}#detail .desc{font-size:15px}#detail .agod{font-size:14px;margin:0 0 6px}
 #detail{padding:0;overflow:hidden;height:92%}
 .adt{display:flex;height:100%;width:100%;touch-action:pan-y pinch-zoom;will-change:transform}
@@ -137,7 +137,7 @@ body.mc .afl{display:none}
 .stb{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 6px;border-radius:999px;font-weight:800;font-size:10px;letter-spacing:.4px;text-transform:uppercase;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);opacity:.5;pointer-events:none}
 .stb::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.9}
 .stb.sold{background:#d62839}.stb.res{background:#f59e0b;color:#1f1300}
-.slr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 8px}.vsel{display:inline-flex;align-items:center;gap:4px;color:#16a34a;font-weight:700}.scam{display:flex;gap:8px;align-items:flex-start;margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);font-size:12.5px;line-height:1.4}.scam .ic{flex:none;color:#d97706;margin-top:1px}.rpt{margin:4px 0 12px}.rpb{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:6px 0;color:var(--mu);font:inherit;font-size:13px;cursor:pointer}.rpo{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rpo .note{width:100%}.rpr{padding:7px 12px;border-radius:999px;border:1px solid var(--bd);background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}.rpr[disabled]{opacity:.5}.rpok{color:#16a34a;font-weight:600}.stb-d{margin:0 0 8px}.stt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 8px}.btn.bump{width:100%;margin:0 0 10px}.btn.bump[disabled]{background:var(--bd);color:var(--mu);cursor:default}
+.slr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 8px}.vsel{display:inline-flex;align-items:center;gap:4px;color:#16a34a;font-weight:700}.scam{display:flex;gap:8px;align-items:flex-start;margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);font-size:12.5px;line-height:1.4}.scam .ic{flex:none;color:#d97706;margin-top:1px}.rpt{margin:4px 0 12px}.rpb{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:6px 0;color:var(--mu);font:inherit;font-size:13px;cursor:pointer}.rpo{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rpo .note{width:100%}.rpr{padding:7px 12px;border-radius:999px;border:1px solid var(--bd);background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}.rpr[disabled]{opacity:.5}.rpok{color:#16a34a;font-weight:600}#mine{position:relative}#mine.dot::after{content:"";position:absolute;top:5px;right:5px;width:11px;height:11px;border-radius:50%;background:var(--ac);border:2px solid var(--bg,#0f1115)}.ntd{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--ac);color:#fff;font-style:normal;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}.ntd[hidden]{display:none}.ntr{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--bd);border-radius:14px;cursor:pointer}.ntr.un{border-color:var(--ac)}.nti{flex:none;margin-top:2px;color:var(--ac)}.ntm{display:flex;flex-direction:column;gap:3px;min-width:0}.ntm b{font-size:15px}.ntm small{font-size:13px;color:var(--mu);line-height:1.35}.ntnew{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-left:6px;vertical-align:middle}.ntclr{align-self:flex-end;font-size:13px;padding:6px 12px}.stb-d{margin:0 0 8px}.stt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 8px}.btn.bump{width:100%;margin:0 0 10px}.btn.bump[disabled]{background:var(--bd);color:var(--mu);cursor:default}
 .card.sold .ph,.card.sold .car{filter:grayscale(.85) brightness(.8)}
 .card.sold .p{color:var(--mu);text-decoration:line-through}
 .stsg{margin:2px 0 10px}
@@ -232,6 +232,7 @@ body.mc .ssbar{display:none}
 
 <div class="modal" id="m5"><div class="sheet">
   <h2>My cars</h2>
+  <button class="btn ghost" id="v-nt"><span data-ic="bell"></span><span>Notifications</span><i class="ntd" hidden></i></button>
   <button class="btn" id="v-mine"><span data-ic="car"></span><span>My cars</span></button>
   <button class="btn ghost" id="v-saved"><span data-ic="bookmark"></span><span>Saved vehicles</span></button>
   <button class="btn ghost" id="v-ss"><span data-ic="bell"></span><span>Saved searches</span></button>
@@ -314,7 +315,7 @@ function applyLang(){
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
   while(n=w.nextNode()){if(n.parentElement.closest("#grid,#detail,#minet,#f-vb,#f-make,#f-model,#a-go,#a-title,#ph-copy,script,style"))continue;const s=n.nodeValue.trim();if(!s)continue;if(n.__o===undefined)n.__o=s;if(D[n.__o])n.nodeValue=t(n.__o)}
   document.querySelectorAll("[placeholder]").forEach(e=>{if(e.__p===undefined)e.__p=e.getAttribute("placeholder");e.setAttribute("placeholder",t(e.__p))});
-  $("minet").textContent=t(view==="saved"?"Saved vehicles":view==="searches"?"Saved searches":"My cars");
+  mineUi();
   setMode();ptUpd();vbUpd();cmUpd();segUpd();fillMake();if(typeof pendingId==="undefined"||!pendingId)closeAd();render();
 }
 $("lang").onclick=()=>{lang=lang==="me"?"en":"me";try{localStorage.setItem("lang",lang)}catch(x){}applyLang()};
@@ -536,7 +537,8 @@ function ago(ts){if(!ts)return"";const s=Math.max(0,(Date.now()-ts)/1e3),me=lang
  const y=Math.floor(d/365);return me?"Prije "+y+" "+pl(y,"godinu","godine","godina"):y+(y===1?" year ago":" years ago")}
 function vmIcon(){const b=$("vm");if(b)b.innerHTML=vmode==="fb"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>'}
 function render(){
-  ssUi();if(view==="searches"){ssRender();fUi();return}
+  mineUi();ssUi();if(view==="searches"){ssRender();fUi();return}
+  if(view==="notifs"){ntRender();fUi();return}
   $("grid").classList.remove("ssv");
   $("grid").classList.toggle("fb",vmode==="fb");vmIcon();
   const q=$("q").value.trim().toLowerCase(),f=$("fuel").value,c=$("city").value,mp=+$("maxp").value||0;
@@ -642,12 +644,11 @@ function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelect
 }
 $("m1").onclick=e=>{if(e.target===$("m1"))closeAd()};
 function setView(v){view=v;document.body.classList.toggle("mc",v!=="all");$("mine").classList.toggle("on",v!=="all");
-  $("mine").querySelector("[data-ic]").innerHTML=ic(v==="saved"?"bookmark":v==="searches"?"bell":"car");
-  $("minet").textContent=t(v==="saved"?"Saved vehicles":v==="searches"?"Saved searches":"My cars");window.scrollTo(0,0);render()}
+  if(v==="notifs")ntOpenAt=inSeenGet();mineUi();window.scrollTo(0,0);render()}
 function setMine(v){setView(v?"mine":"all")}
-function menuState(){[["v-mine","mine"],["v-saved","saved"],["v-ss","searches"]].forEach(([i,k])=>$(i).className="btn"+(view===k?"":" ghost"))}
+function menuState(){[["v-nt","notifs"],["v-mine","mine"],["v-saved","saved"],["v-ss","searches"]].forEach(([i,k])=>$(i).className="btn"+(view===k?"":" ghost"))}
 $("mine").onclick=()=>{menuState();$("m5").classList.add("on")};
-[["v-mine","mine"],["v-saved","saved"],["v-ss","searches"]].forEach(([i,k])=>$(i).onclick=()=>{$("m5").classList.remove("on");setView(k)});
+[["v-nt","notifs"],["v-mine","mine"],["v-saved","saved"],["v-ss","searches"]].forEach(([i,k])=>$(i).onclick=()=>{$("m5").classList.remove("on");setView(k)});
 $("v-x").onclick=()=>$("m5").classList.remove("on");
 $("m5").onclick=e=>{if(e.target===$("m5"))$("m5").classList.remove("on")};
 function goHome(){["m1","m2","m3","m5","m8"].forEach(i=>$(i).classList.remove("on"));["q","maxp"].forEach(i=>$(i).value="");["fuel","city"].forEach(i=>$(i).value="");$("sort").value="new";Object.assign(F,F0());setMine(false)}
@@ -1034,6 +1035,30 @@ function srchHay(x){const cc=x.cc?(+x.cc).toFixed(1):"",loc=k=>{try{return t(k)}
   return nrm([x.make,x.model,x.gen,x.ver,x.year,cc,x.fuel,loc(x.fuel),x.gear,loc(x.gear),x.body,x.body?loc(x.body):"",x.city].filter(v=>v!==undefined&&v!==null&&v!=="").join(" "))}
 function srchMatch(q,x){const hay=srchHay(x);
   return nrm(q).split(/[\s,;]+/).filter(Boolean).every(w=>{if(/^\d+,\d+$/.test(w))w=w.replace(",",".");w=SRCH_SYN[w]||w;return hay.includes(w)})}
+/* === Obavještenja: lista unutar menija "Moja auta", sa tačkom kad ima nepročitanih === */
+Object.assign(D,{"No notifications yet.":["Još nema obavještenja. Ovdje se pojavljuju pad cijene, promjena statusa i novi oglasi za tvoje sačuvane pretrage.","Уведомлений пока нет. Здесь появятся снижение цены, смена статуса и новые объявления по вашим сохранённым поискам.","Ende nuk ka njoftime. Këtu shfaqen ulja e çmimit, ndryshimi i statusit dhe shpalljet e reja për kërkimet e ruajtura."],"Clear all":["Obriši sva obavještenja","Очистить всё","Fshi të gjitha"]});
+var ntOpenAt=0;
+function inGet(){try{return JSON.parse(localStorage.getItem("ap_inbox_"+uid)||"[]")}catch(e){return[]}}
+function inPut(a){try{localStorage.setItem("ap_inbox_"+uid,JSON.stringify(a.slice(0,50)))}catch(e){}}
+function inSeenGet(){try{return Number(localStorage.getItem("ap_ntseen_"+uid))||0}catch(e){return 0}}
+function inSeenPut(v){try{localStorage.setItem("ap_ntseen_"+uid,String(v))}catch(e){}}
+function ntUnread(){if(!uid)return 0;const t0=inSeenGet();return inGet().filter(e=>e.ts>t0).length}
+function ntAdd(ev){if(!uid||!ev||!ev.length)return;const a=inGet(),ks=new Set(a.map(e=>e.key));let n=0;
+  ev.forEach(e=>{const x=e.x,key=e.k+":"+x.id+":"+(e.k==="price"?x.price:e.k==="st"?x.st:(e.s&&e.s.id)||"");if(ks.has(key))return;ks.add(key);a.unshift({key,k:e.k,id:x.id,ts:Date.now(),title:ntTitle(e),text:ntText(e)});n++});
+  if(n){inPut(a);mineUi()}}
+function mineIcon(){const n=view==="all"&&ntUnread()>0;return view==="saved"?"bookmark":(view==="searches"||view==="notifs"||n)?"bell":"car"}
+function mineLabel(){const n=view==="all"&&ntUnread()>0;return view==="saved"?"Saved vehicles":view==="searches"?"Saved searches":(view==="notifs"||n)?"Notifications":"My cars"}
+function mineUi(){const b=$("mine");if(!b)return;const n=ntUnread(),l=t(mineLabel());b.classList.toggle("dot",n>0);
+  const i=b.querySelector("[data-ic]");if(i)i.innerHTML=ic(mineIcon());const m=$("minet");if(m)m.textContent=l;b.title=l;b.setAttribute("aria-label",l);
+  const d=document.querySelector("#v-nt .ntd");if(d){d.hidden=!n;d.textContent=n>9?"9+":String(n)}}
+function ntRender(){const g=$("grid");g.classList.remove("fb");g.classList.add("ssv");curList=[];const a=inGet(),t0=ntOpenAt;
+  g.innerHTML=(a.length?`<button type="button" class="btn ghost ntclr">${esc(t("Clear all"))}</button>`:"")+a.map(e=>{const un=e.ts>t0;
+    return `<div class="ntr${un?" un":""}" data-ntc="${esc(e.id)}"><span class="nti">${ic(e.k==="new"?"car":"bell",20)}</span><div class="ntm"><b>${esc(e.title)}${un?'<i class="ntnew"></i>':""}</b><small>${esc(e.text)}</small><small class="nta">${esc(ago(e.ts))}</small></div></div>`}).join("");
+  $("mytitle").hidden=false;$("mytitle").textContent=t("Notifications");$("empty").textContent=t("No notifications yet.");$("empty").hidden=a.length>0;
+  inSeenPut(Date.now());mineUi()}
+$("grid").addEventListener("click",e=>{if(view!=="notifs")return;
+  if(e.target.closest(".ntclr")){inPut([]);ntRender();return}
+  const r=e.target.closest(".ntr");if(!r)return;const id=r.dataset.ntc;if(cars.find(c=>c.id===id))open(id)});
 async function setStatus(x,v){if((x.st||"")===v||!db)return;const d={...x};delete d.id;d.st=v;
   try{await db.collection("cars").doc(x.id).set(d);x.st=v;const p=curPanel(),sc=p?p.scrollTop:0;refreshAd();if(p)setTimeout(()=>{p.scrollTop=sc},0);render();
     toast(t(v==="sold"?"Marked as sold":v==="res"?"Marked as reserved":"Listing is active"))}
@@ -1160,7 +1185,7 @@ function ntCheck(){if(!uid||!carsLoaded)return;const S=seenGet(),ev=[];
 function ntText(e){const x=e.x,nm=(x.make+" "+x.model+gv(x)).trim();
   return e.k==="price"?nm+" — "+eurL(x.price)+" ("+t("was")+" "+eurL(e.old)+")":e.k==="st"?nm+" — "+t(x.st==="sold"?"Sold":"Reserved"):"„"+critLabel(e.s.c)+"“: "+nm+" "+x.year+" — "+eurL(x.price)}
 function ntTitle(e){return e.k==="price"?t("Price dropped"):e.k==="st"?t("Status changed"):t("New listing")}
-function ntFire(ev){if(!ev.length)return;toast(ntTitle(ev[0])+": "+ntText(ev[0])+(ev.length>1?" (+"+(ev.length-1)+")":""));
+function ntFire(ev){if(!ev.length)return;ntAdd(ev);toast(ntTitle(ev[0])+": "+ntText(ev[0])+(ev.length>1?" (+"+(ev.length-1)+")":""));
   if(VAPID_PUBLIC||!pushSupported()||Notification.permission!=="granted")return; /* sa VAPID ključem push šalje server */
   ev.slice(0,5).forEach(e=>showLocal(ntTitle(e),ntText(e),e.x.id,(e.x.imgs||[])[0]))}
 async function showLocal(title,body,id,img){const o={body,tag:"ap-"+id,icon:img||undefined,data:{url:location.pathname+location.search+"#oglas="+encodeURIComponent(id)}};
