@@ -114,6 +114,35 @@ select:disabled{opacity:.55}
 .desc{white-space:pre-line;margin:10px 0 2px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}.desc.open{display:block;-webkit-line-clamp:unset;line-clamp:none}
 .more{background:none;border:0;padding:2px 0 10px;color:var(--ac);font-weight:600}
 .ib{background:none;border:0;padding:4px 0;margin-top:3px;flex:none;color:var(--ic)}.ib .ic{color:var(--ic)}.ib.arm .ic{color:var(--ac)}
+.qrow{display:flex;gap:8px}.qrow input{flex:1;min-width:0}
+#fbtn{flex:none;padding:0 14px;gap:7px;height:auto}#fbtn.on{border-color:var(--ac)}
+.fbadge{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:var(--ac);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.afl{display:flex;gap:6px;overflow-x:auto;margin:-2px 0 12px;padding-bottom:2px;scrollbar-width:none}.afl::-webkit-scrollbar{display:none}
+.ac{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent);color:var(--tx);border-radius:999px;padding:6px 9px 6px 12px;font-weight:600;font-size:13px}
+.ac .ic{color:var(--ac)}.ac.clr{border-color:var(--bd);background:none;color:var(--mu);padding:6px 12px}
+body.mc .afl{display:none}
+.fsheet{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+.fsheet h2{font-size:22px}
+.fbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:6px}
+.ffoot{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd);background:var(--card)}
+.fbody .fs{margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--bd);background:var(--in);color:var(--tx);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;transition:background .15s,color .15s,border-color .15s}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.tg2{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin-bottom:8px;background:var(--in);border:1px solid var(--bd);border-radius:12px;color:var(--tx);font-weight:600;font-size:15px;text-align:left}
+.tg2 .ic{color:var(--ic)}.tg2 .tt{flex:1}
+.sw2{position:relative;width:44px;height:26px;border-radius:13px;background:var(--bd);flex:none;transition:background .2s}
+.sw2::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg2.on .sw2{background:var(--ac)}.tg2.on .sw2::after{transform:translateX(18px)}
+.card{position:relative}
+.stb{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 9px;border-radius:999px;font-weight:800;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none}
+.stb::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9}
+.stb.sold{background:#d62839}.stb.res{background:#f59e0b;color:#1f1300}
+.card>.stb{position:absolute;top:10px;left:10px;z-index:3}
+.stb-d{margin:0 0 8px}
+.card.sold .ph,.card.sold .car{filter:grayscale(.85) brightness(.8)}
+.card.sold .p{color:var(--mu);text-decoration:line-through}
+.stsg{margin:2px 0 10px}
 </style>
 <header>
   <div class="logo" id="home" role="link" tabindex="0" aria-label="Home" style="cursor:pointer"><span class="lg" data-ic="car" data-s="22"></span><span>Auto<b>Plac</b></span></div>
@@ -126,12 +155,13 @@ select:disabled{opacity:.55}
 </header>
 <main>
   <div class="filters">
-    <input class="wide" id="q" placeholder="Search make or model…">
+    <div class="wide qrow"><input id="q" placeholder="Search make or model…"><button class="btn ghost" id="fbtn" aria-label="Filters"></button></div>
     <select id="fuel"><option value="">Any fuel</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option><option>LPG</option></select>
     <select id="city"><option value="">Any city</option></select>
     <input id="maxp" type="number" inputmode="numeric" placeholder="Max price €">
     <select id="sort"><option value="new">Newest</option><option value="pa">Price ↑</option><option value="pd">Price ↓</option><option value="ya">Year ↓</option></select>
   </div>
+  <div class="afl" id="afl" hidden></div>
   <h2 id="mytitle" hidden style="margin:4px 2px 12px"></h2>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden>No cars found yet. Be the first to post one!</div>
@@ -185,6 +215,13 @@ select:disabled{opacity:.55}
   <button class="btn" id="v-mine"><span data-ic="car"></span><span>My cars</span></button>
   <button class="btn ghost" id="v-saved"><span data-ic="bookmark"></span><span>Saved vehicles</span></button>
   <button class="btn ghost" id="v-x" style="justify-content:center"><span>Close</span></button>
+</div></div>
+
+<div class="modal" id="m7"><div class="sheet fsheet">
+  <div class="grab"></div>
+  <h2>Filters</h2>
+  <div class="fbody" id="fbody"></div>
+  <div class="ffoot"><button class="btn ghost" id="freset">Reset</button><button class="btn" id="fshow">Show results</button></div>
 </div></div>
 
 <div class="modal" id="m6"><div class="sheet" id="pk"></div></div>
@@ -475,12 +512,12 @@ function vmIcon(){const b=$("vm");if(b)b.innerHTML=vmode==="fb"?'<svg viewBox="0
 function render(){
   $("grid").classList.toggle("fb",vmode==="fb");vmIcon();
   const q=$("q").value.trim().toLowerCase(),f=$("fuel").value,c=$("city").value,mp=+$("maxp").value||0;
-  let l=cars.filter(x=>(!q||(x.make+" "+x.model+" "+(x.gen||"")+" "+(x.ver||"")).toLowerCase().includes(q))&&(!f||x.fuel===f)&&(!c||x.city===c)&&(!mp||x.price<=mp)&&(view!=="mine"||x.owner===uid)&&(view!=="saved"||isSaved(x.id)));
+  let l=cars.filter(x=>(!q||(x.make+" "+x.model+" "+(x.gen||"")+" "+(x.ver||"")).toLowerCase().includes(q))&&(!f||x.fuel===f)&&(!c||x.city===c)&&(!mp||x.price<=mp)&&(view!=="mine"||x.owner===uid)&&(view!=="saved"||isSaved(x.id))&&passF(x));
   const s=$("sort").value;
-  l.sort((a,b)=>s==="pa"?a.price-b.price:s==="pd"?b.price-a.price:s==="ya"?b.year-a.year:(b.created||0)-(a.created||0));
-  curList=l.map(x=>x.id);$("grid").innerHTML=l.map(x=>`<div class="card" data-id="${esc(x.id)}"><div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb"><div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(x.make)} ${esc(x.model)} ${esc(x.year)}</div><div class="p">${eur(x.price)}${ptl(x)}</div><div class="ago">${ago(x.created)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
+  l.sort((a,b)=>((a.st==="sold")-(b.st==="sold"))||(s==="pa"?a.price-b.price:s==="pd"?b.price-a.price:s==="ya"?b.year-a.year:(b.created||0)-(a.created||0)));
+  curList=l.map(x=>x.id);$("grid").innerHTML=l.map(x=>`<div class="card${x.st==="sold"?" sold":""}" data-id="${esc(x.id)}">${stbadge(x)}<div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb"><div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(x.make)} ${esc(x.model)} ${esc(x.year)}</div><div class="p">${eur(x.price)}${ptl(x)}</div><div class="ago">${ago(x.created)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
   l.forEach(x=>{if(x.imgs&&x.imgs.length>1){const el=document.querySelector('.card[data-id="'+CSS.escape(x.id)+'"] .ph');if(el){el.removeAttribute("style");el.className="";carousel(el,x.imgs,{fade:true,onTap:()=>open(x.id)})}}});
-  $("empty").textContent=t(view==="mine"?"You haven't posted any cars yet.":view==="saved"?"You haven't saved any vehicles yet.":"No cars found yet. Be the first to post one!");$("mytitle").hidden=view==="all";$("mytitle").textContent=t(view==="saved"?"Saved vehicles":"My cars");$("empty").hidden=l.length>0;
+  $("empty").textContent=t(view==="mine"?"You haven't posted any cars yet.":view==="saved"?"You haven't saved any vehicles yet.":"No cars found yet. Be the first to post one!");$("mytitle").hidden=view==="all";$("mytitle").textContent=t(view==="saved"?"Saved vehicles":"My cars");$("empty").hidden=l.length>0;fUi();
 }
 
 var curList=[],curOpen=null,adList=[],curIdx=0;
@@ -558,6 +595,7 @@ function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelect
   p.innerHTML=`${x.imgs&&x.imgs.length?`<div class="gal"></div>`:""}
   <div class="dh"><h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2><button class="ib shr" aria-label="${esc(t("Share"))}" title="${esc(t("Share"))}">${ic("share",22)}</button>${sb(x,22)}</div><div class="pr"><div class="p">${eur(x.price)}${ptl(x)}</div>${mine?`<button class="ib ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
   <div class="note agod">${ago(x.created)}</div>
+  ${stbadge(x,"stb-d")}${mine?`<div class="fs"><div class="fl">${esc(t("Listing status"))}</div><div class="seg stsg" style="grid-template-columns:repeat(3,1fr)">${[["",t("Active")],["res",t("Reserved")],["sold",t("Sold")]].map(([v,l])=>`<button type="button" data-v="${v}" class="${(x.st||"")===v?"on":""}">${esc(l)}</button>`).join("")}</div></div>`:""}
   <div class="sg">${sc("engine",t("Power"),x.pw?x.pw+" kW ("+Math.round(x.pw*1.35962)+" "+t("hp")+")":"")}${sc("shift",t("Transmission"),t(x.gear)+(x.gn?" \u00b7 "+x.gn:""))}${sc("car",t("Body type"),x.body?t(x.body):"")}${sc("drive",t("Drive"),x.dr?t(DRN[x.dr]||x.dr):"")}${typeof x.cmp==="boolean"?sc("swap",t("Trade-in"),t(x.cmp?"Trade-in OK":"No trade-in")):""}${sc("pin",t("City"),x.city)}</div>${infoB(x)}
   ${x.seller?`<div class="note">${t("Seller:")} ${esc(x.seller)}</div>`:""}${x.desc?`<p class="desc">${esc(x.desc)}</p><button class="more" hidden>${t("Show more")}</button>`:""}
   ${x.phone?`<button class="btn call">${ic("phone",18)}${esc(x.phone)}</button>`:""}
@@ -566,7 +604,7 @@ function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelect
   if(x.imgs&&x.imgs.length)carousel(q(".gal"),x.imgs,{onTap:k=>openLb(x.imgs,k)});
   if(q(".call"))q(".call").onclick=()=>openPhone(x.phone,x.viber);
   q(".shr").onclick=()=>shareAd(x);
-  if(mine){const ed=q(".ed"),del=q(".del"),dm=q(".dmsg");ed.onclick=()=>editAd(x);let armed=false;del.onclick=async()=>{
+  if(mine){p.querySelectorAll(".stsg button").forEach(b=>b.onclick=()=>setStatus(x,b.dataset.v));const ed=q(".ed"),del=q(".del"),dm=q(".dmsg");ed.onclick=()=>editAd(x);let armed=false;del.onclick=async()=>{
     if(!armed){armed=true;del.classList.add("arm");dm.textContent=t("Tap again to confirm");return}
     del.disabled=true;
     try{await db.collection("cars").doc(id).delete();saveDocs.filter(v=>v.car===id).forEach(v=>db.collection("saves").doc(id+"__"+v.user).delete().catch(()=>{}));closeAd()}
@@ -582,7 +620,7 @@ $("mine").onclick=()=>{menuState();$("m5").classList.add("on")};
 [["v-mine","mine"],["v-saved","saved"]].forEach(([i,k])=>$(i).onclick=()=>{$("m5").classList.remove("on");setView(k)});
 $("v-x").onclick=()=>$("m5").classList.remove("on");
 $("m5").onclick=e=>{if(e.target===$("m5"))$("m5").classList.remove("on")};
-function goHome(){["m1","m2","m3","m5"].forEach(i=>$(i).classList.remove("on"));["q","maxp"].forEach(i=>$(i).value="");["fuel","city"].forEach(i=>$(i).value="");$("sort").value="new";setMine(false)}
+function goHome(){["m1","m2","m3","m5"].forEach(i=>$(i).classList.remove("on"));["q","maxp"].forEach(i=>$(i).value="");["fuel","city"].forEach(i=>$(i).value="");$("sort").value="new";Object.assign(F,F0());setMine(false)}
 $("home").onclick=goHome;$("home").onkeydown=e=>{if(e.key==="Enter")goHome()};
 
 $("post").onclick=()=>{if(editing){editing=null;exRender();$("reset").onclick()}formMode(false);
@@ -654,9 +692,9 @@ $("save").onclick=async()=>{
       }
     }
     if(files.length&&!imgs.length){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent=(warn||"Photo upload failed.")+" Photos were cleared. Please pick different photos.";$("f-img").value="";pick();$("save").disabled=false;$("msg").scrollIntoView({block:"nearest"});return}
-    let id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),edited=0;
-    if(editing){id=editing.id;const cur=await db.collection("cars").doc(id).get(),cd=cur&&cur.exists?cur.data():null;if(!cd)throw{message:"This ad no longer exists."};if(cd.owner!==uid)throw{message:"You can only edit your own ads."};const w=editWait(cd);if(w>0)throw{message:t("You can edit this ad again in")+" "+fmtWait(w)};edited=Date.now()}
-    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value.split("|")[0],gn:$("f-gear").value.split("|")[1]||"",city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,desc:v("f-desc"),imgs:editing?editing.imgs.concat(imgs).slice(0,15):imgs,seller:profile?cap(profile.name):"",owner:uid,created:Date.now(),edited});
+    let id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),edited=0,stv="";
+    if(editing){id=editing.id;const cur=await db.collection("cars").doc(id).get(),cd=cur&&cur.exists?cur.data():null;if(!cd)throw{message:"This ad no longer exists."};if(cd.owner!==uid)throw{message:"You can only edit your own ads."};const w=editWait(cd);if(w>0)throw{message:t("You can edit this ad again in")+" "+fmtWait(w)};edited=Date.now();stv=cd.st||""}
+    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value.split("|")[0],gn:$("f-gear").value.split("|")[1]||"",city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,desc:v("f-desc"),imgs:editing?editing.imgs.concat(imgs).slice(0,15):imgs,seller:profile?cap(profile.name):"",owner:uid,created:Date.now(),edited,st:stv});
     $("m2").classList.remove("on");editing=null;formMode(false);exRender();
     ["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="dom";$("f-regd").value="";segUpd();
   }catch(e){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent="Could not publish: "+(e.code||"")+" "+(e.message||"error");$("msg").scrollIntoView({block:"nearest"})}
@@ -842,6 +880,62 @@ async function shareAd(x){const url=adUrl(x.id),title=(x.make+" "+x.model+" "+x.
   if(navigator.share){shareWait=true;shareAway=false;shareT=Date.now();for(const d of [{title,text,url},{text:title+" "+url},{url}]){try{await navigator.share(d);afterShare();return}catch(e){if(e&&e.name==="AbortError"){afterShare();return}why=(e&&e.name)||"error";console.warn("share failed:",e)}}}
   let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){try{const a=document.createElement("textarea");a.value=url;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove()}catch(e2){}}
   toast(ok?t("Link copied")+(why?" ("+why+")":""):url)}
+
+/* === Filteri i oznake Rezervisano / Prodato === */
+P.sliders='<path d="M3 6h7M18 6h3M3 12h3M14 12h7M3 18h9M20 18h1"/><circle cx="14" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="16" cy="18" r="2.5"/>';
+Object.assign(D,{"Filters":["Filteri","Фильтры","Filtra"],"Mileage":["Kilometraža","Пробег","Kilometrazhi"],"Up to":["do","до","deri në"],"From":["Od","От","Nga"],"To":["Do","До","Deri"],"Any":["Svejedno","Любая","Çdo"],"Registered only":["Samo registrovana","Только зарегистрированные","Vetëm të regjistruara"],"Show sold vehicles":["Prikaži i prodata vozila","Показывать проданные","Shfaq edhe të shitura"],"Show results":["Prikaži rezultate","Показать результаты","Shfaq rezultatet"],"Reset":["Resetuj","Сбросить","Rivendos"],"Sold":["Prodato","Продано","Shitur"],"Reserved":["Rezervisano","Зарезервировано","Rezervuar"],"Active":["Aktivan","Активно","Aktiv"],"Listing status":["Status oglasa","Статус объявления","Statusi i shpalljes"],"Marked as sold":["Oglas je označen kao prodat","Отмечено как проданное","Shënuar si i shitur"],"Marked as reserved":["Oglas je označen kao rezervisan","Отмечено как зарезервированное","Shënuar si i rezervuar"],"Listing is active":["Oglas je ponovo aktivan","Объявление снова активно","Shpallja është përsëri aktive"]});
+function F0(){return{y1:"",y2:"",km:"",gear:"",body:[],dr:[],reg:false,sold:false}}
+var F=F0();
+function passF(x){if(view!=="all")return true;
+  if(F.y1&&x.year<+F.y1)return false;if(F.y2&&x.year>+F.y2)return false;
+  if(F.km&&Number(x.km||0)>+F.km)return false;
+  if(F.gear&&(F.gear==="Manual"?x.gear!=="Manual":x.gear==="Manual"))return false;
+  if(F.body.length&&!F.body.includes(x.body))return false;
+  if(F.dr.length&&!F.dr.includes(x.dr))return false;
+  if(F.reg&&!(x.reg===true&&!(x.regd&&x.regd<new Date().toISOString().slice(0,7))))return false;
+  if(x.st==="sold"&&!F.sold)return false;
+  return true}
+function fCount(){return(F.y1||F.y2?1:0)+(F.km?1:0)+(F.gear?1:0)+(F.body.length?1:0)+(F.dr.length?1:0)+(F.reg?1:0)+(F.sold?1:0)}
+function stbadge(x,c){return x.st==="sold"||x.st==="res"?`<span class="stb ${x.st}${c?" "+c:""}">${esc(t(x.st==="sold"?"Sold":"Reserved"))}</span>`:""}
+function fBody(){
+  const yrs=[];for(let y=new Date().getFullYear();y>=1980;y--)yrs.push(y);
+  const ys=(k,ph)=>`<select data-k="${k}"><option value="">${esc(t(ph))}</option>${yrs.map(y=>`<option value="${y}"${String(F[k])===String(y)?" selected":""}>${y}</option>`).join("")}</select>`;
+  const ch=(k,v,l,on)=>`<button type="button" class="chip${on?" on":""}" data-k="${k}" data-v="${esc(v)}">${esc(l)}</button>`;
+  const tg=(k,i,l,on)=>`<button type="button" class="tg2${on?" on":""}" data-k="${k}">${ic(i,20)}<span class="tt">${esc(l)}</span><span class="sw2"></span></button>`;
+  return `<div class="fs"><div class="fl">${esc(t("Year"))}</div><div class="row">${ys("y1","From")}${ys("y2","To")}</div></div>
+<div class="fs"><div class="fl">${esc(t("Mileage"))}</div><div class="chips">${[50000,100000,150000,200000,250000].map(n=>ch("km",String(n),t("Up to")+" "+n.toLocaleString("en-US")+" km",String(F.km)===String(n))).join("")}</div></div>
+<div class="fs"><div class="fl">${esc(t("Transmission"))}</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[["",t("Any")],["Manual",t("Manual")],["Automatic",t("Automatic")]].map(([v,l])=>`<button type="button" class="${F.gear===v?"on":""}" data-k="gear" data-v="${v}">${esc(l)}</button>`).join("")}</div></div>
+<div class="fs"><div class="fl">${esc(t("Body type"))}</div><div class="chips">${BODYALL.map(b=>ch("body",b,t(b),F.body.includes(b))).join("")}</div></div>
+<div class="fs"><div class="fl">${esc(t("Drive"))}</div><div class="chips">${["fwd","rwd","awd"].map(d=>ch("dr",d,t(DRN[d]),F.dr.includes(d))).join("")}</div></div>
+<div class="fs">${tg("reg","shield",t("Registered only"),F.reg)}${tg("sold","car",t("Show sold vehicles"),F.sold)}</div>`}
+function fUi(){const n=fCount(),b=$("fbtn");if(!b)return;
+  b.classList.toggle("on",n>0);b.innerHTML=ic("sliders",18)+"<span>"+esc(t("Filters"))+"</span>"+(n?'<i class="fbadge">'+n+"</i>":"");
+  const a=[];if(F.y1||F.y2)a.push(["y",(F.y1||"…")+" – "+(F.y2||"…")]);if(F.km)a.push(["km",t("Up to")+" "+Number(F.km).toLocaleString("en-US")+" km"]);if(F.gear)a.push(["gear",t(F.gear)]);
+  F.body.forEach(x=>a.push(["body:"+x,t(x)]));F.dr.forEach(x=>a.push(["dr:"+x,t(DRN[x])]));if(F.reg)a.push(["reg",t("Registered only")]);if(F.sold)a.push(["sold",t("Show sold vehicles")]);
+  $("afl").innerHTML=a.map(([k,l])=>'<button type="button" class="ac" data-r="'+esc(k)+'"><span>'+esc(l)+"</span>"+ic("x",14)+"</button>").join("")+(a.length>1?'<button type="button" class="ac clr" data-r="all">'+esc(t("Reset"))+"</button>":"");
+  $("afl").hidden=!a.length;
+  if($("m7").classList.contains("on")){const fb=$("fbody"),st=fb.scrollTop;fb.innerHTML=fBody();fb.scrollTop=st}
+  $("fshow").textContent=t("Show results")+" ("+curList.length+")"}
+$("fbtn").onclick=()=>{$("m7").classList.add("on");fUi()};
+$("fshow").onclick=()=>$("m7").classList.remove("on");
+$("freset").onclick=()=>{Object.assign(F,F0());render()};
+$("m7").onclick=e=>{if(e.target===$("m7"))$("m7").classList.remove("on")};
+$("fbody").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k,v=b.dataset.v;
+  if(k==="km")F.km=String(F.km)===v?"":v;
+  else if(k==="gear")F.gear=v;
+  else if(k==="body"||k==="dr"){const a=F[k],i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v)}
+  else if(k==="reg"||k==="sold")F[k]=!F[k];
+  render()});
+$("fbody").addEventListener("change",e=>{const s=e.target.closest("select[data-k]");if(!s)return;F[s.dataset.k]=s.value;
+  if(F.y1&&F.y2&&+F.y2<+F.y1){if(s.dataset.k==="y1")F.y2="";else F.y1=""}render()});
+$("afl").onclick=e=>{const b=e.target.closest(".ac");if(!b)return;const r=b.dataset.r;
+  if(r==="all")Object.assign(F,F0());else if(r==="y")F.y1=F.y2="";else if(r==="km")F.km="";else if(r==="gear")F.gear="";else if(r==="reg")F.reg=false;else if(r==="sold")F.sold=false;
+  else if(r.startsWith("body:"))F.body=F.body.filter(x=>x!==r.slice(5));else if(r.startsWith("dr:"))F.dr=F.dr.filter(x=>x!==r.slice(3));
+  render()};
+async function setStatus(x,v){if((x.st||"")===v||!db)return;const d={...x};delete d.id;d.st=v;
+  try{await db.collection("cars").doc(x.id).set(d);x.st=v;const p=curPanel(),sc=p?p.scrollTop:0;refreshAd();if(p)setTimeout(()=>{p.scrollTop=sc},0);render();
+    toast(t(v==="sold"?"Marked as sold":v==="res"?"Marked as reserved":"Listing is active"))}
+  catch(e){toast("Error: "+(e.code||e.message||""))}}
 (async()=>{
   applyLang();
   try{
