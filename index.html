@@ -1118,7 +1118,7 @@ async function ntSave(){const S=ntS,msg=$("nt-msg"),btn=$("nt-yes");
   try{const r=await pushSetup();
     if(r!=="granted"){msg.textContent=t(r==="denied"?"Push notifications are blocked. Allow them in browser settings.":"Push notifications are not supported in this browser.");btn.disabled=false;return}
     if(S.kind==="car")await setCarNt(S.id,{on:true,price:S.price,st:S.st,push:true});else await setSSNt(S.id,{on:true,push:true});
-    $("m8").classList.remove("on");toast(pushErr||t("Notifications turned on"))}
+    if(pushErr){msg.textContent=pushErr;btn.disabled=false;return}$("m8").classList.remove("on");toast(t("Notifications turned on"))}
   catch(e){msg.textContent="Error: "+(e.code||e.message||"");btn.disabled=false}}
 
 /* --- Push: dozvola, service worker i pretplata --- */
