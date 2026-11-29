@@ -30,9 +30,9 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--i
 .ago{font-size:12px;color:var(--mu);margin-top:2px}.grid.fb .ago{order:3}
 #detail .dh h2{font-size:24px}#detail .pr .p{font-size:24px}#detail .pr .pl{font-size:15px}#detail .sg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:6px;margin:10px 0}#detail .sc{display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;padding:6px 10px;min-height:38px;border:1px solid var(--bd);border-radius:12px;background:var(--in);min-width:0}#detail .sc .ic{width:20px;height:20px;flex:none;color:var(--mu)}#detail .sc b{font-size:13.5px;line-height:1.2;overflow-wrap:anywhere}#detail .vr{margin:0 0 8px}#detail .note{font-size:14px}#detail .desc{font-size:15px}#detail .agod{font-size:14px;margin:0 0 6px}
 #detail{padding:0;overflow:hidden;height:92%}
-.adt{position:relative;height:100%;width:100%;touch-action:pan-y pinch-zoom}
-.adt::-webkit-scrollbar{display:none}.ad{contain:content}.gal .trk,.lb .trk{will-change:transform}
-.ad{position:absolute;top:0;left:0;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.adt{display:flex;height:100%;width:100%;touch-action:pan-y pinch-zoom;will-change:transform}
+.adt::-webkit-scrollbar{display:none}.ad{contain:content}.gal .trk,.lb .trk{will-change:transform}.sl img{transform:translateZ(0)}
+.ad{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .empty{text-align:center;color:var(--mu);padding:40px 10px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
 .modal.on{display:flex}
@@ -68,6 +68,7 @@ a.call{display:flex;text-decoration:none}
 .mi{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0}
 .mi span{display:inline-flex;align-items:center;gap:4px}
 .ph .ic{opacity:.55}
+#ph-vbi{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#7360f2;margin:0 0 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}#ph-vbi[hidden]{display:none}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 label.pick{cursor:pointer;width:100%}
 #f-exist{display:flex;gap:6px;overflow-x:auto;margin:6px 0}#f-exist .xi{position:relative;flex:none}#f-exist img{height:60px;aspect-ratio:4/3;object-fit:cover;border-radius:8px}#f-exist b{position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:var(--ac);color:#fff;font-size:14px;line-height:20px;text-align:center;cursor:pointer}
@@ -153,8 +154,8 @@ select:disabled{opacity:.55}
   <div class="fs"><div class="fl">Registration</div>
     <div class="seg" id="f-reg"><button type="button" data-v="1">Registered</button><button type="button" data-v="0">Unregistered</button></div>
     <div id="f-regw" style="margin-top:8px"><div class="fl">Registered until</div><select id="f-regd"><option value="" disabled selected hidden>Month</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select><div class="note" id="f-regh"></div></div></div>
-  <div class="fs"><div class="fl">Ownership</div>
-    <div class="seg" id="f-own"><button type="button" data-v="buyer">In buyer's name</button><button type="button" data-v="tr">Transfer</button></div></div>
+  <div class="fs"><div class="fl">Plates</div>
+    <div class="seg" id="f-own"><button type="button" data-v="dom">Domestic plates</button><button type="button" data-v="for">Foreign plates</button></div></div>
   <input id="f-price" type="number" inputmode="numeric" placeholder="Price €" style="margin-bottom:10px;font-size:17px;font-weight:700">
   <div class="fs"><div class="fl">Price</div>
     <div class="seg" id="f-pt"><button type="button" data-v="neg">Negotiable</button><button type="button" data-v="fix">Fixed price</button></div></div>
@@ -190,6 +191,7 @@ select:disabled{opacity:.55}
 <div class="modal" id="m6"><div class="sheet" id="pk"></div></div>
 <div class="modal" id="m4"><div class="sheet">
   <div class="grab"></div>
+  <a id="ph-vbi" hidden aria-label="Viber"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.6 2.4c.7-.2 1.4.1 1.8.7l2 3.1c.4.6.3 1.4-.2 1.9l-1.4 1.4c1.2 2.4 3.1 4.3 5.6 5.6l1.4-1.4c.5-.5 1.3-.6 1.9-.2l3.1 2c.6.4.9 1.1.7 1.8l-.5 1.9c-.3 1.1-1.3 1.8-2.4 1.8C10.1 21 3 13.9 3 5.4c0-1.1.7-2.1 1.8-2.4z"/><path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" d="M14 3.5a6.5 6.5 0 0 1 6.5 6.5M14 7a3 3 0 0 1 3 3"/></svg></a>
   <h2 id="ph-num"></h2>
   <a class="btn" id="ph-call" style="width:100%;margin-bottom:8px"><span data-ic="phone"></span>Call</a>
   <a class="btn" id="ph-vb" style="width:100%;margin-bottom:8px;background:#7360f2" hidden><span data-ic="msg"></span>Viber message</a>
@@ -243,7 +245,7 @@ const D={"hp":["KS","л.с.","KF"],"Power (kW)":["Snaga (kW)","Мощность 
 "Up to 15 photos.":["Do 15 slika.","До 15 фото.","Deri në 15 foto."],"Cancel":["Otkaži","Отмена","Anulo"],"Publish":["Objavi oglas","Опубликовать","Publiko"],
 "Create your account":["Napravi nalog","Создайте аккаунт","Krijo llogarinë"],"Create account":["Napravi nalog","Создать аккаунт","Krijo llogarinë"],"Your name":["Tvoje ime","Ваше имя","Emri yt"],
 "Create a seller account to post cars. Your name and phone are shown on your listings.":["Napravi prodavački nalog da bi objavljivao aute. Ime i telefon se prikazuju na oglasima.","Создайте аккаунт продавца, чтобы публиковать авто. Имя и телефон показываются в объявлениях.","Krijo një llogari shitësi për të postuar makina. Emri dhe telefoni shfaqen te njoftimet."],
-"Delete":["Obriši","Удалить","Fshi"],"Close":["Zatvori","Закрыть","Mbyll"],"Tap again to confirm":["Dodirni ponovo za potvrdu","Нажмите ещё раз","Prek sërish për të konfirmuar"],"Seller:":["Prodavac:","Продавец:","Shitësi:"],"Show more":["Prikaži više","Показать больше","Shfaq më shumë"],"Show less":["Prikaži manje","Свернуть","Shfaq më pak"],"Body type":["Karoserija","Кузов","Karroceria"],"Sedan":["Limuzina","Седан","Sedan"],"Coupe":["Kupe","Купе","Kupe"],"Estate":["Karavan","Универсал","Karavan"],"Convertible":["Kabriolet","Кабриолет","Kabriolet"],"Van":["Van","Фургон","Furgon"],"No trade-in":["Bez kompenzacije","Без обмена","Pa shkëmbim"],"Registration":["Registracija","Регистрация","Regjistrimi"],"Registered":["Registrovan","Зарегистрирован","I regjistruar"],"Unregistered":["Neregistrovan","Не зарегистрирован","I paregjistruar"],"Registered until":["Registrovan do","Регистрация до","I regjistruar deri"],"Expired":["Istekla","Истекла","Ka skaduar"],"Ownership":["Vlasništvo","Владение","Pronësia"],"In buyer's name":["Na ime kupca","На имя покупателя","Në emër të blerësit"],"Transfer":["Prevod","Переоформление","Transferim"],"Transfer required":["Ide prevod","Требуется переоформление","Kërkohet transferim"],"registration date":["datum registracije","дату регистрации","datën e regjistrimit"],"Price":["Cijena","Цена","Çmimi"],"Fuel":["Gorivo","Топливо","Karburanti"],"Transmission":["Mjenjač","Коробка передач","Transmisioni"],"Semi-automatic":["Poluautomatik","Робот","Gjysmë-automatik"],"Engine size":["Kubikaža","Объём двигателя","Kubikazhi"],"fuel":["gorivo","топливо","karburantin"],"transmission":["mjenjač","коробку передач","transmisionin"],"Make":["Marka","Марка","Marka"],"Model":["Model","Модель","Modeli"],"Popular":["Popularne","Популярные","Të njohura"],"All makes":["Ostale marke","Другие марки","Markat e tjera"],"Popular models":["Popularni modeli","Популярные модели","Modelet e njohura"],"All models":["Ostali modeli","Другие модели","Modelet e tjera"],"Other":["Ostalo","Другое","Tjetër"],"No":["Ne","Нет","Jo"],"Yes":["Da","Да","Po"],"Trade-in":["Kompenzacija","Обмен","Shkëmbim"],"Trade-in OK":["Kompenzacija: Da","Обмен возможен","Shkëmbim: Po"]};
+"Delete":["Obriši","Удалить","Fshi"],"Close":["Zatvori","Закрыть","Mbyll"],"Tap again to confirm":["Dodirni ponovo za potvrdu","Нажмите ещё раз","Prek sërish për të konfirmuar"],"Seller:":["Prodavac:","Продавец:","Shitësi:"],"Show more":["Prikaži više","Показать больше","Shfaq më shumë"],"Show less":["Prikaži manje","Свернуть","Shfaq më pak"],"Body type":["Karoserija","Кузов","Karroceria"],"Sedan":["Limuzina","Седан","Sedan"],"Coupe":["Kupe","Купе","Kupe"],"Estate":["Karavan","Универсал","Karavan"],"Convertible":["Kabriolet","Кабриолет","Kabriolet"],"Van":["Van","Фургон","Furgon"],"No trade-in":["Bez kompenzacije","Без обмена","Pa shkëmbim"],"Registration":["Registracija","Регистрация","Regjistrimi"],"Registered":["Registrovan","Зарегистрирован","I regjistruar"],"Unregistered":["Neregistrovan","Не зарегистрирован","I paregjistruar"],"Registered until":["Registrovan do","Регистрация до","I regjistruar deri"],"Expired":["Istekla","Истекла","Ka skaduar"],"Plates":["Table","Номера","Targa"],"Domestic plates":["Domaće table","Отечественные номера","Targa vendase"],"Foreign plates":["Stranac","Иностранные номера","Targa të huaja"],"Ownership":["Vlasništvo","Владение","Pronësia"],"In buyer's name":["Na ime kupca","На имя покупателя","Në emër të blerësit"],"Transfer":["Prevod","Переоформление","Transferim"],"Transfer required":["Ide prevod","Требуется переоформление","Kërkohet transferim"],"registration date":["datum registracije","дату регистрации","datën e regjistrimit"],"Price":["Cijena","Цена","Çmimi"],"Fuel":["Gorivo","Топливо","Karburanti"],"Transmission":["Mjenjač","Коробка передач","Transmisioni"],"Semi-automatic":["Poluautomatik","Робот","Gjysmë-automatik"],"Engine size":["Kubikaža","Объём двигателя","Kubikazhi"],"fuel":["gorivo","топливо","karburantin"],"transmission":["mjenjač","коробку передач","transmisionin"],"Make":["Marka","Марка","Marka"],"Model":["Model","Модель","Modeli"],"Popular":["Popularne","Популярные","Të njohura"],"All makes":["Ostale marke","Другие марки","Markat e tjera"],"Popular models":["Popularni modeli","Популярные модели","Modelet e njohura"],"All models":["Ostali modeli","Другие модели","Modelet e tjera"],"Other":["Ostalo","Другое","Tjetër"],"No":["Ne","Нет","Jo"],"Yes":["Da","Да","Po"],"Trade-in":["Kompenzacija","Обмен","Shkëmbim"],"Trade-in OK":["Kompenzacija: Da","Обмен возможен","Shkëmbim: Po"]};
 const LG=["en","me"];
 const FLAGS={me:"ME",en:"EN"};
 let lang;try{lang=localStorage.getItem("lang")}catch(e){}
@@ -445,7 +447,7 @@ function gateUpd(){let lock=false;const G=["f-make","f-model","f-year","f-km","f
 $("f-make").onchange=()=>fillModel();$("f-model").onchange=owUpd;$("f-make-o").oninput=$("f-model-o").oninput=gateUpd;
 const mk=()=>($("f-make").value==="__o"?$("f-make-o").value:$("f-make").value).trim();
 const md=()=>($("f-make").value==="__o"||$("f-model").value==="__o"?$("f-model-o").value:$("f-model").value.split("|")[0]).trim();
-let regv="1",ownv="buyer";
+let regv="1",ownv="dom";
 function segUpd(){$("f-reg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===regv));$("f-own").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===ownv));$("f-regw").hidden=regv!=="1";$("f-own").parentElement.style.display=regv==="1"?"none":""}
 $("f-reg").onclick=e=>{const b=e.target.closest("button");if(b){regv=b.dataset.v;segUpd()}};
 $("f-own").onclick=e=>{const b=e.target.closest("button");if(b){ownv=b.dataset.v;segUpd()}};
@@ -453,7 +455,7 @@ const fmtM=s=>{const m=/^(\d{4})-(\d{2})/.exec(s||"");return m?m[2]+"/"+m[1]:""}
 function infoB(x){const has=typeof x.reg==="boolean",ho=!!x.own;if(!has&&!ho)return"";let r="";
   if(has){const d=fmtM(x.regd),exp=x.reg&&!!d&&x.regd<new Date().toISOString().slice(0,7);
     r=`<div class="it ${x.reg&&!exp?"ok":"bad"}">${ic("shield",18)}<div><small>${esc(t("Registration"))}</small><b>${esc(!x.reg?t("Unregistered"):exp?t("Expired")+" "+d:d?t("Registered until")+" "+d:t("Registered"))}</b></div></div>`}
-  const o=ho?`<div class="it">${ic("doc",18)}<div><small>${esc(t("Ownership"))}</small><b>${esc(t(x.own==="tr"?"Transfer required":"In buyer's name"))}</b></div></div>`:"";
+  const o=ho?`<div class="it">${ic("doc",18)}<div><small>${esc(t(x.own==="dom"||x.own==="for"?"Plates":"Ownership"))}</small><b>${esc(t(x.own==="for"?"Foreign plates":x.own==="dom"?"Domestic plates":x.own==="tr"?"Transfer required":"In buyer's name"))}</b></div></div>`:"";
   return `<div class="info">${r}${o}</div>`}
 const ptl=x=>x.pt==="fix"?`<span class="pl">${esc(t("Fixed price"))}</span>`:x.pt==="neg"?`<span class="pl">${esc(t("Negotiable"))}</span>`:"";
 const eur=n=>"€"+Number(n||0).toLocaleString("en-US");
@@ -490,9 +492,8 @@ function adFill(){const tok=++adTok,n=adList.length,j=curIdx,q=[];for(let d=1;d<
  const next=()=>{if(tok!==adTok)return;if(s>=q.length){for(let k=0;k<n;k++)if(Math.abs(k-j)>5)clearAd(k);return}const k=q[s++];if(k>=0&&k<n)fillAd(k);adSched(next)};adSched(next)}
 function adSync(){const n=adList.length;if(!n)return;fillAd(curIdx);clearTimeout(adIdle);adIdle=setTimeout(adFill,60)}
 const pgW=()=>adTr().clientWidth||1;
-function pgVis(){const c=adTr().children;for(let k=0;k<c.length;k++){const on=Math.abs(k-curIdx)<=2;if(on===(c[k].style.display!=="none"))continue;c[k].style.display=on?"":"none"}}
 function pgPut(px,ms){const tr=adTr();tr.style.transition=ms?"transform "+ms+"ms cubic-bezier(.22,.8,.3,1)":"none";tr.style.transform="translate3d("+px+"px,0,0)"}
-function pgSet(i,ms){const n=adList.length;if(!n)return;i=Math.max(0,Math.min(n-1,i));curIdx=i;curOpen=adList[i];pgVis();fillAd(i);pgPut(-i*pgW(),ms||0);adTok++;clearTimeout(adIdle);adIdle=setTimeout(adFill,(ms||0)+60)}
+function pgSet(i,ms){const n=adList.length;if(!n)return;i=Math.max(0,Math.min(n-1,i));curIdx=i;curOpen=adList[i];fillAd(i);pgPut(-i*pgW(),ms||0);adTok++;clearTimeout(adIdle);adIdle=setTimeout(adFill,(ms||0)+60)}
 function adGo(dir){if(!$("m1").classList.contains("on"))return;const i=curIdx+dir;if(i<0||i>=adList.length)return;pgSet(i,220)}
 /* Pager između oglasa: instagram-stories stil. Brzi flick se registruje, animacija se može prekinuti novim swipeom. */
 (function(){const tr=adTr();let ptr=null,x0=0,y0=0,dx=0,tx0=0,axis=null,vs=[],sw=0;
@@ -501,7 +502,7 @@ function adGo(dir){if(!$("m1").classList.contains("on"))return;const i=curIdx+di
   if(ptr!==null&&e.isPrimary)ptr=null;if(ptr!==null||(e.pointerType==="mouse"&&e.button!==0))return;
   if(e.target.closest(".car,input,textarea,select"))return;
   const w=pgW(),n=adList.length;if(!n)return;const t=curTx();tr.style.transition="none";tr.style.transform="translate3d("+t+"px,0,0)";
-  const ri=Math.max(0,Math.min(n-1,Math.round(-t/w)));curIdx=ri;curOpen=adList[ri];pgVis();fillAd(ri);
+  const ri=Math.max(0,Math.min(n-1,Math.round(-t/w)));curIdx=ri;curOpen=adList[ri];fillAd(ri);
   tx0=t;ptr=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;axis=null;vs=[{t:e.timeStamp,x:e.clientX}];adTok++;clearTimeout(adIdle)});
  tr.addEventListener("pointermove",e=>{if(e.pointerId!==ptr)return;
   const ddx=e.clientX-x0,ddy=e.clientY-y0;
@@ -550,9 +551,9 @@ function fillAd(k){const p=adTr().children[k];if(!p||p.dataset.f)return;const x=
 function clearAd(k){const p=adTr().children[k];if(!p||!p.dataset.f)return;p.innerHTML="";delete p.dataset.f}
 function open(id){if(Date.now()<lpBlock)return;if(!cars.find(c=>c.id===id))return;
   adList=curList.indexOf(id)>=0?curList.slice():[id];
-  const tr=adTr();tr.innerHTML=adList.map((k,ix)=>`<section class="ad" data-id="${esc(k)}" style="left:${ix*100}%"></section>`).join("");
+  const tr=adTr();tr.innerHTML=adList.map(k=>`<section class="ad" data-id="${esc(k)}"></section>`).join("");
   $("m1").classList.add("on");
-  curIdx=adList.indexOf(id);curOpen=id;try{pgSet(curIdx,0)}catch(err){console.error(err);tr.innerHTML='<div class="empty">Greška: '+esc(String(err&&err.message||err))+"</div>"}}
+  curIdx=adList.indexOf(id);curOpen=id;pgSet(curIdx,0)}
 function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelector(s);
   p.innerHTML=`${x.imgs&&x.imgs.length?`<div class="gal"></div>`:""}
   <div class="dh"><h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2>${sb(x,22)}</div><div class="pr"><div class="p">${eur(x.price)}${ptl(x)}</div>${mine?`<button class="ib ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
@@ -606,9 +607,9 @@ function editAd(x){const w=editWait(x);if(w>0){const dm=curPanel()&&curPanel().q
  setSel("f-cc",x.cc);gateM();setSel("f-year",x.year);gateM();setSel("f-fuel",x.fuel);gateM();setSel("f-gear",x.gear+(x.gn?"|"+x.gn:""));gateM();
  setSel("f-dr",x.dr);setSel("f-body",x.body);setSel("f-pw",x.pw);gateM();
  $("f-km").value=x.km;$("f-price").value=x.price;$("f-desc").value=x.desc||"";
- ptv=x.pt||"neg";ptUpd();vbv=x.viber!==false;vbUpd();cmv=!!x.cmp;cmUpd();regv=x.reg===false?"0":"1";ownv=x.own||"buyer";segUpd();if(x.regd)setSel("f-regd",String(x.regd).slice(5));
+ ptv=x.pt||"neg";ptUpd();vbv=x.viber!==false;vbUpd();cmv=!!x.cmp;cmUpd();regv=x.reg===false?"0":"1";ownv=({buyer:"dom",tr:"for"})[x.own]||x.own||"dom";segUpd();if(x.regd)setSel("f-regd",String(x.regd).slice(5));
  setSel("f-cc",x.cc);setSel("f-year",x.year);setSel("f-fuel",x.fuel);setSel("f-gear",x.gear+(x.gn?"|"+x.gn:""));setSel("f-dr",x.dr);setSel("f-body",x.body);setSel("f-pw",x.pw);gateUpd()}
-$("reset").onclick=()=>{["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="buyer";$("f-regd").value="";segUpd();$("msg").style.cssText="";$("msg").textContent=""};
+$("reset").onclick=()=>{["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="dom";$("f-regd").value="";segUpd();$("msg").style.cssText="";$("msg").textContent=""};
 let m2dn=null;$("m2").addEventListener("pointerdown",e=>{m2dn=e.target});
 $("m2").onclick=e=>{if(e.target===$("m2")&&m2dn===$("m2"))$("m2").classList.remove("on")};
 (function(){const sh=document.querySelector("#m2 .sheet");let y0=null,dy=0,drag=false;
@@ -656,7 +657,7 @@ $("save").onclick=async()=>{
     if(editing){id=editing.id;const cur=await db.collection("cars").doc(id).get(),cd=cur&&cur.exists?cur.data():null;if(!cd)throw{message:"This ad no longer exists."};if(cd.owner!==uid)throw{message:"You can only edit your own ads."};const w=editWait(cd);if(w>0)throw{message:t("You can edit this ad again in")+" "+fmtWait(w)};edited=Date.now()}
     await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value.split("|")[0],gn:$("f-gear").value.split("|")[1]||"",city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,desc:v("f-desc"),imgs:editing?editing.imgs.concat(imgs).slice(0,15):imgs,seller:profile?cap(profile.name):"",owner:uid,created:Date.now(),edited});
     $("m2").classList.remove("on");editing=null;formMode(false);exRender();
-    ["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="buyer";$("f-regd").value="";segUpd();
+    ["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="dom";$("f-regd").value="";segUpd();
   }catch(e){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent="Could not publish: "+(e.code||"")+" "+(e.message||"error");$("msg").scrollIntoView({block:"nearest"})}
   $("save").disabled=false;
 };
@@ -746,10 +747,12 @@ function closeLb(){$("lb").classList.remove("on");$("lbc").innerHTML="";lbCar=nu
 $("lbx").onclick=closeLb;
 document.addEventListener("keydown",e=>{if(!$("lb").classList.contains("on"))return;if(e.key==="Escape")closeLb();if(lbCar&&e.key==="ArrowLeft")lbCar.go(lbCar.i-1);if(lbCar&&e.key==="ArrowRight")lbCar.go(lbCar.i+1)});
 function vnum(p){let n=String(p).replace(/[^+\d]/g,"");if(n.startsWith("00"))n="+"+n.slice(2);else if(n.startsWith("0"))n="+382"+n.slice(1);else if(!n.startsWith("+"))n="+"+n;return n}
-function openPhone(p,v){$("ph-num").textContent=p;$("ph-call").href="tel:"+p.replace(/[^+\d]/g,"");$("ph-vb").hidden=!v;$("ph-vb").href="viber://chat?number="+encodeURIComponent(vnum(p));$("ph-copy").textContent=t("Copy number");$("m4").classList.add("on")}
+/* Android Viber traži broj bez "+", iOS/desktop sa kodiranim "+" */
+function vlink(p){const d=vnum(p).replace(/\D/g,"");return /Android/i.test(navigator.userAgent)?"viber://chat?number="+d:"viber://chat?number=%2B"+d}
+function openPhone(p,v){$("ph-num").textContent=p;$("ph-call").href="tel:"+p.replace(/[^+\d]/g,"");$("ph-vb").hidden=!v;$("ph-vbi").hidden=!v;const vh=vlink(p);$("ph-vb").href=vh;$("ph-vbi").href=vh;$("ph-copy").textContent=t("Copy number");$("m4").classList.add("on")}
 $("m4").onclick=e=>{if(e.target===$("m4"))$("m4").classList.remove("on")};
 $("ph-call").onclick=()=>setTimeout(()=>$("m4").classList.remove("on"),300);
-$("ph-vb").onclick=()=>setTimeout(()=>$("m4").classList.remove("on"),300);
+$("ph-vb").onclick=$("ph-vbi").onclick=()=>setTimeout(()=>$("m4").classList.remove("on"),300);
 $("ph-copy").onclick=async()=>{const p=$("ph-num").textContent;let ok=false;
   try{await navigator.clipboard.writeText(p);ok=true}catch(e){try{const a=document.createElement("textarea");a.value=p;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove()}catch(e2){}}
   $("ph-copy").textContent=ok?t("Copied"):p;if(ok)setTimeout(()=>$("m4").classList.remove("on"),700)};
