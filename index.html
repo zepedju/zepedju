@@ -30,9 +30,9 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--i
 .ago{font-size:12px;color:var(--mu);margin-top:2px}.grid.fb .ago{order:3}
 #detail .dh h2{font-size:24px}#detail .pr .p{font-size:24px}#detail .pr .pl{font-size:15px}#detail .sg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:6px;margin:10px 0}#detail .sc{display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;padding:6px 10px;min-height:38px;border:1px solid var(--bd);border-radius:12px;background:var(--in);min-width:0}#detail .sc .ic{width:20px;height:20px;flex:none;color:var(--mu)}#detail .sc b{font-size:13.5px;line-height:1.2;overflow-wrap:anywhere}#detail .vr{margin:0 0 8px}#detail .note{font-size:14px}#detail .desc{font-size:15px}#detail .agod{font-size:14px;margin:0 0 6px}
 #detail{padding:0;overflow:hidden;height:92%}
-.adt{display:flex;height:100%;width:100%;touch-action:pan-y pinch-zoom;will-change:transform}
-.adt::-webkit-scrollbar{display:none}.ad{contain:content}.gal .trk,.lb .trk{will-change:transform}.sl img{transform:translateZ(0)}
-.ad{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.adt{position:relative;height:100%;width:100%;touch-action:pan-y pinch-zoom}
+.adt::-webkit-scrollbar{display:none}.ad{contain:content}.gal .trk,.lb .trk{will-change:transform}
+.ad{position:absolute;top:0;left:0;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .empty{text-align:center;color:var(--mu);padding:40px 10px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
 .modal.on{display:flex}
@@ -490,8 +490,9 @@ function adFill(){const tok=++adTok,n=adList.length,j=curIdx,q=[];for(let d=1;d<
  const next=()=>{if(tok!==adTok)return;if(s>=q.length){for(let k=0;k<n;k++)if(Math.abs(k-j)>5)clearAd(k);return}const k=q[s++];if(k>=0&&k<n)fillAd(k);adSched(next)};adSched(next)}
 function adSync(){const n=adList.length;if(!n)return;fillAd(curIdx);clearTimeout(adIdle);adIdle=setTimeout(adFill,60)}
 const pgW=()=>adTr().clientWidth||1;
+function pgVis(){const c=adTr().children;for(let k=0;k<c.length;k++){const on=Math.abs(k-curIdx)<=2;if(on===(c[k].style.display!=="none"))continue;c[k].style.display=on?"":"none"}}
 function pgPut(px,ms){const tr=adTr();tr.style.transition=ms?"transform "+ms+"ms cubic-bezier(.22,.8,.3,1)":"none";tr.style.transform="translate3d("+px+"px,0,0)"}
-function pgSet(i,ms){const n=adList.length;if(!n)return;i=Math.max(0,Math.min(n-1,i));curIdx=i;curOpen=adList[i];fillAd(i);pgPut(-i*pgW(),ms||0);adTok++;clearTimeout(adIdle);adIdle=setTimeout(adFill,(ms||0)+60)}
+function pgSet(i,ms){const n=adList.length;if(!n)return;i=Math.max(0,Math.min(n-1,i));curIdx=i;curOpen=adList[i];pgVis();fillAd(i);pgPut(-i*pgW(),ms||0);adTok++;clearTimeout(adIdle);adIdle=setTimeout(adFill,(ms||0)+60)}
 function adGo(dir){if(!$("m1").classList.contains("on"))return;const i=curIdx+dir;if(i<0||i>=adList.length)return;pgSet(i,220)}
 /* Pager između oglasa: instagram-stories stil. Brzi flick se registruje, animacija se može prekinuti novim swipeom. */
 (function(){const tr=adTr();let ptr=null,x0=0,y0=0,dx=0,tx0=0,axis=null,vs=[],sw=0;
@@ -500,7 +501,7 @@ function adGo(dir){if(!$("m1").classList.contains("on"))return;const i=curIdx+di
   if(ptr!==null&&e.isPrimary)ptr=null;if(ptr!==null||(e.pointerType==="mouse"&&e.button!==0))return;
   if(e.target.closest(".car,input,textarea,select"))return;
   const w=pgW(),n=adList.length;if(!n)return;const t=curTx();tr.style.transition="none";tr.style.transform="translate3d("+t+"px,0,0)";
-  const ri=Math.max(0,Math.min(n-1,Math.round(-t/w)));curIdx=ri;curOpen=adList[ri];fillAd(ri);
+  const ri=Math.max(0,Math.min(n-1,Math.round(-t/w)));curIdx=ri;curOpen=adList[ri];pgVis();fillAd(ri);
   tx0=t;ptr=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;axis=null;vs=[{t:e.timeStamp,x:e.clientX}];adTok++;clearTimeout(adIdle)});
  tr.addEventListener("pointermove",e=>{if(e.pointerId!==ptr)return;
   const ddx=e.clientX-x0,ddy=e.clientY-y0;
@@ -549,9 +550,9 @@ function fillAd(k){const p=adTr().children[k];if(!p||p.dataset.f)return;const x=
 function clearAd(k){const p=adTr().children[k];if(!p||!p.dataset.f)return;p.innerHTML="";delete p.dataset.f}
 function open(id){if(Date.now()<lpBlock)return;if(!cars.find(c=>c.id===id))return;
   adList=curList.indexOf(id)>=0?curList.slice():[id];
-  const tr=adTr();tr.innerHTML=adList.map(k=>`<section class="ad" data-id="${esc(k)}"></section>`).join("");
+  const tr=adTr();tr.innerHTML=adList.map((k,ix)=>`<section class="ad" data-id="${esc(k)}" style="left:${ix*100}%"></section>`).join("");
   $("m1").classList.add("on");
-  curIdx=adList.indexOf(id);curOpen=id;pgSet(curIdx,0)}
+  curIdx=adList.indexOf(id);curOpen=id;try{pgSet(curIdx,0)}catch(err){console.error(err);tr.innerHTML='<div class="empty">Greška: '+esc(String(err&&err.message||err))+"</div>"}}
 function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelector(s);
   p.innerHTML=`${x.imgs&&x.imgs.length?`<div class="gal"></div>`:""}
   <div class="dh"><h2>${esc(x.make)} ${esc(x.model)}${esc((x.gen?" "+x.gen.split(" ")[0]:"")+(x.cc?" "+x.cc:"")+(x.ver?" "+x.ver:""))}<span style="display:block">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2>${sb(x,22)}</div><div class="pr"><div class="p">${eur(x.price)}${ptl(x)}</div>${mine?`<button class="ib ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
