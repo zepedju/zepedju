@@ -497,7 +497,7 @@ function adGo(dir){if(!$("m1").classList.contains("on"))return;const i=curIdx+di
 (function(){const tr=adTr();let ptr=null,x0=0,y0=0,dx=0,tx0=0,axis=null,vs=[],sw=0;
  const curTx=()=>{const m=/matrix(?:3d)?\(([^)]+)\)/.exec(getComputedStyle(tr).transform||"");if(!m)return-curIdx*pgW();const a=m[1].split(",");return parseFloat(a.length>6?a[12]:a[4])||0};
  tr.addEventListener("pointerdown",e=>{
-  if(ptr!==null||(e.pointerType==="mouse"&&e.button!==0))return;
+  if(ptr!==null&&e.isPrimary)ptr=null;if(ptr!==null||(e.pointerType==="mouse"&&e.button!==0))return;
   if(e.target.closest(".car,input,textarea,select"))return;
   const w=pgW(),n=adList.length;if(!n)return;const t=curTx();tr.style.transition="none";tr.style.transform="translate3d("+t+"px,0,0)";
   const ri=Math.max(0,Math.min(n-1,Math.round(-t/w)));curIdx=ri;curOpen=adList[ri];fillAd(ri);
@@ -535,7 +535,7 @@ $("grid").onclick=e=>{if(e.target.closest(".car"))return;const k=e.target.closes
   const ph=e.target.closest(".ph,.car"),card=ph&&ph.closest(".card");if(!card)return;
   const x=cars.find(c=>c.id===card.dataset.id);if(!x||!x.imgs||!x.imgs.length)return;
   stop();fired=false;sx=e.clientX;sy=e.clientY;
-  tm=setTimeout(()=>{tm=0;fired=true;lpBlock=Date.now()+60000;openLb(x.imgs,0)},450)});
+  tm=setTimeout(()=>{tm=0;fired=true;lpBlock=Date.now()+1500;openLb(x.imgs,0)},450)});
  g.addEventListener("pointermove",e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)stop()});
  ["pointerup","pointercancel","pointerleave"].forEach(t=>g.addEventListener(t,t==="pointerleave"?stop:done));
  document.addEventListener("pointerup",done);document.addEventListener("pointercancel",done);
@@ -545,7 +545,7 @@ $("grid").onclick=e=>{if(e.target.closest(".car"))return;const k=e.target.closes
 
 D["Power"]=D["Power"]||["Snaga","Мощность","Fuqia"];D["City"]=D["City"]||["Grad","Город","Qyteti"];D["Trade-in"]=["Kompenzacija","Обмен","Këmbim"];
 function sc(i,l,v){return v?`<div class="sc">${ic(i,26)}<b>${esc(v)}</b></div>`:""}
-function fillAd(k){const p=adTr().children[k];if(!p||p.dataset.f)return;const x=cars.find(c=>c.id===adList[k]);if(!x)return;p.dataset.f="1";adBuild(x,p)}
+function fillAd(k){const p=adTr().children[k];if(!p||p.dataset.f)return;const x=cars.find(c=>c.id===adList[k]);if(!x)return;p.dataset.f="1";try{adBuild(x,p)}catch(err){console.error(err);p.innerHTML='<div class="empty">Greška pri prikazu oglasa: '+esc(String(err&&err.message||err))+"</div>"}}
 function clearAd(k){const p=adTr().children[k];if(!p||!p.dataset.f)return;p.innerHTML="";delete p.dataset.f}
 function open(id){if(Date.now()<lpBlock)return;if(!cars.find(c=>c.id===id))return;
   adList=curList.indexOf(id)>=0?curList.slice():[id];
