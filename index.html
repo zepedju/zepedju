@@ -311,7 +311,7 @@ let lang;try{lang=localStorage.getItem("lang")}catch(e){}
 if(!LG.includes(lang))lang="me";
 const t=s=>{const d=D[s],i=LG.indexOf(lang)-1;return d&&i>=0&&d[i]||s};
 function applyLang(){
-  document.documentElement.lang=lang==="me"?"cnr":"en";$("lang").innerHTML='<span>'+(lang==="me"?"Jezik":"Language")+'</span><span class="lang" style="margin-left:auto;display:inline-flex;align-items:center">'+FLAGS[lang]+'</span>';$("lang2").textContent=FLAGS[lang];$("lang").title=lang==="me"?"Crnogorski":"English";
+  document.documentElement.lang=lang==="me"?"cnr":"en";$("lang").innerHTML=ic("globe",18)+'<span>'+(lang==="me"?"Crnogorski":"English")+'</span><span style="margin-left:auto;color:var(--mu);font-size:13px;font-weight:700">'+FLAGS[lang]+'</span>';$("lang2").textContent=FLAGS[lang];$("lang").title=lang==="me"?"Crnogorski":"English";
   document.querySelectorAll("option").forEach(o=>{if(!o.hasAttribute("value"))o.setAttribute("value",o.textContent)});
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
   while(n=w.nextNode()){if(n.parentElement.closest("#grid,#detail,#minet,#f-vb,#f-make,#f-model,#a-go,#a-title,#ph-copy,script,style"))continue;const s=n.nodeValue.trim();if(!s)continue;if(n.__o===undefined)n.__o=s;if(D[n.__o])n.nodeValue=t(n.__o)}
@@ -335,6 +335,7 @@ P.doc='<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><pa
 P.engine='<path d="M5 10h2l2-2h6l2 2h2v3h2v-2h1v6h-1v-2h-2v3h-2l-2 2H9l-2-2H5z"/><path d="M3 12v4M9 5h6M12 5v3"/>';
 P.swap='<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>';
 if(!P.search)P.search='<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>';
+P.globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/>';
 const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=ic(e.dataset.ic,+e.dataset.s||18));
 let db=null,assets=null,uid=null,profile=null,savedProfile=null,isAdmin=false,cars=[],saveDocs=[],view="all";
@@ -835,6 +836,15 @@ $("ph-copy").onclick=async()=>{const p=$("ph-num").textContent;let ok=false;
   const end=()=>{if(y0===null)return;y0=null;if(!drag)return;drag=false;sh.style.transition="transform .2s";
     if(dy>80){sh.style.transform="translateY(100%)";setTimeout(()=>{m.classList.remove("on");sh.style.transition="none";sh.style.transform=""},200)}else sh.style.transform=""};
   sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)})();
+(function(){const sh=document.querySelector("#m5 .sheet"),m=$("m5");let y0=null,dy=0,drag=false;
+  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;drag=false;sh.style.transition="none"},{passive:true});
+  sh.addEventListener("touchmove",e=>{if(y0===null)return;if(!drag&&sh.scrollTop>0){y0=e.touches[0].clientY;return}const d=e.touches[0].clientY-y0;
+    if(!drag){if(d>8)drag=true;else return}
+    dy=Math.max(0,d);sh.style.transform="translateY("+dy+"px)";e.preventDefault()},{passive:false});
+  const end=()=>{if(y0===null)return;y0=null;if(!drag)return;drag=false;sh.style.transition="transform .2s";
+    if(dy>80){sh.style.transform="translateY(100%)";setTimeout(()=>{m.classList.remove("on");sh.style.transition="none";sh.style.transform=""},200)}else sh.style.transform=""};
+  sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end);
+  sh.addEventListener("click",e=>{if(dy>8){e.stopPropagation();e.preventDefault();dy=0}},true)})();
 let mode="in",needCity=false;
 $("login").onclick=()=>{setMode("in");$("m3").classList.add("on")};
 $("a-x").onclick=()=>$("m3").classList.remove("on");
