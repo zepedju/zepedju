@@ -174,7 +174,7 @@ body.mc .ssbar{display:none}
 </header>
 <main>
   <div class="filters">
-    <div class="wide qrow"><input id="q" placeholder="Search make or model…"><button class="btn ghost" id="fbtn" aria-label="Filters"></button></div>
+    <div class="wide qrow"><input id="q" placeholder="Search make, model, year, engine, fuel…"><button class="btn ghost" id="fbtn" aria-label="Filters"></button></div>
     <select id="fuel"><option value="">Any fuel</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option><option>LPG</option></select>
     <select id="city"><option value="">Any city</option></select>
     <input id="maxp" type="number" inputmode="numeric" placeholder="Max price €">
@@ -290,7 +290,7 @@ const P={shift:'<circle cx="6" cy="5" r="1.6"/><circle cx="12" cy="5" r="1.6"/><
 const D={"hp":["KS","л.с.","KF"],"Power (kW)":["Snaga (kW)","Мощность (кВт)","Fuqia (kW)"],"Drive":["Pogon","Привод","Ngasja"],"Front-wheel drive":["Prednji pogon","Передний привод","Ngasje e përparme"],"Rear-wheel drive":["Zadnji pogon","Задний привод","Ngasje e pasme"],"4x4":["4x4","4x4","4x4"],"Engine power (kW)":["Snaga motora (kW)","Мощность (кВт)","Fuqia e motorit (kW)"],"None of these":["Nije ni jedna od ovih","Ничего из этого","Asnjëra nga këto"],"Month":["Mjesec","Месяц","Muaji"],"January":["Januar","Январь","Janar"],"February":["Februar","Февраль","Shkurt"],"March":["Mart","Март","Mars"],"April":["April","Апрель","Prill"],"May":["Maj","Май","Maj"],"June":["Jun","Июнь","Qershor"],"July":["Jul","Июль","Korrik"],"August":["Avgust","Август","Gusht"],"September":["Septembar","Сентябрь","Shtator"],"October":["Oktobar","Октябрь","Tetor"],"November":["Novembar","Ноябрь","Nëntor"],"December":["Decembar","Декабрь","Dhjetor"],"Version":["Oznaka / verzija","Версия / обозначение","Shenja / versioni"],"Volume":["Zapremina","Объём","Vëllimi"],"City":["Grad","Город","Qyteti"],"Generation":["Generacija","Поколение","Gjenerata"],"Viber: Yes":["Viber: Da","Viber: Да","Viber: Po"],"Viber: No":["Viber: Ne","Viber: Нет","Viber: Jo"],"Reset fields":["Resetuj polja","Сбросить поля","Rivendos fushat"],"Please add:":["Molimo dodaj:","Пожалуйста, добавьте:","Ju lutem shto:"],"and":["i","и","dhe"],"generation":["generaciju","поколение","gjeneratën"],"make":["marku","марку","markën"],"model":["model","модель","modelin"],"year":["godište","год","vitin"],"price":["cijenu","цену","çmimin"],"mileage":["kilometražu","пробег","kilometrazhin"],"phone number":["broj telefona","номер телефона","numrin e telefonit"],"a valid phone number":["ispravan broj telefona","корректный номер телефона","një numër telefoni të vlefshëm"],"at least one photo":["bar jednu sliku","хотя бы одно фото","të paktën një foto"],"Call":["Pozovi","Позвонить","Telefono"],"Viber message":["Viber poruka","Сообщение в Viber","Mesazh në Viber"],"Copy number":["Kopiraj broj","Скопировать номер","Kopjo numrin"],"Copied":["Kopirano","Скопировано","U kopjua"],"You haven't posted any cars yet.":["Još nisi objavio nijedan auto.","Вы ещё не разместили ни одного авто.","Ende nuk ke postuar asnjë makinë."],"Log in":["Prijava","Войти","Hyr"],"Sign up":["Registracija","Регистрация","Regjistrohu"],"Username":["Korisničko ime","Имя пользователя","Përdoruesi"],"Password":["Lozinka","Пароль","Fjalëkalimi"],"Negotiable":["Po dogovoru","Договорная","Me marrëveshje"],"Fixed price":["Fiksna cijena","Фиксированная цена","Çmim fiks"],
 "Saved vehicles":["Sačuvana vozila","Сохранённые авто","Makinat e ruajtura"],"Save":["Sačuvaj","Сохранить","Ruaj"],"Saved":["Sačuvano","Сохранено","Ruajtur"],"You haven't saved any vehicles yet.":["Još nisi sačuvao nijedno vozilo.","Вы ещё не сохранили ни одного авто.","Ende nuk ke ruajtur asnjë makinë."],
 "My cars":["Moja auta","Мои авто","Makinat e mia"],"All cars":["Sva auta","Все авто","Të gjitha"],"Post":["Objavi","Подать","Posto"],
-"Search make or model…":["Pretraga marke ili modela…","Поиск марки или модели…","Kërko markën ose modelin…"],
+"Search make, model, year, engine, fuel…":["Pretraga: marka, model, godina, motor, gorivo…","Поиск: марка, модель, год, двигатель, топливо…","Kërko: marka, modeli, viti, motori, karburanti…"],
 "Any fuel":["Sva goriva","Любое топливо","Çdo karburant"],"Petrol":["Benzin","Бензин","Benzinë"],"Diesel":["Dizel","Дизель","Naftë"],"Hybrid":["Hibrid","Гибрид","Hibrid"],"Electric":["Električni","Электро","Elektrik"],"LPG":["Plin (LPG)","Газ (LPG)","Gaz (LPG)"],
 "Any city":["Svi gradovi","Любой город","Çdo qytet"],"Max price €":["Maks. cijena €","Макс. цена €","Çmimi maks. €"],"Newest":["Najnovije","Новые","Më të rejat"],
 "Price ↑":["Cijena ↑","Цена ↑","Çmimi ↑"],"Price ↓":["Cijena ↓","Цена ↓","Çmimi ↓"],"Year ↓":["Godište ↓","Год ↓","Viti ↓"],
@@ -540,7 +540,7 @@ function render(){
   $("grid").classList.remove("ssv");
   $("grid").classList.toggle("fb",vmode==="fb");vmIcon();
   const q=$("q").value.trim().toLowerCase(),f=$("fuel").value,c=$("city").value,mp=+$("maxp").value||0;
-  let l=cars.filter(x=>(!q||(x.make+" "+x.model+" "+(x.gen||"")+" "+(x.ver||"")).toLowerCase().includes(q))&&(!f||x.fuel===f)&&(!c||x.city===c)&&(!mp||x.price<=mp)&&(view!=="mine"||x.owner===uid)&&(view!=="saved"||isSaved(x.id))&&passF(x));
+  let l=cars.filter(x=>(!q||srchMatch(q,x))&&(!f||x.fuel===f)&&(!c||x.city===c)&&(!mp||x.price<=mp)&&(view!=="mine"||x.owner===uid)&&(view!=="saved"||isSaved(x.id))&&passF(x));
   const s=$("sort").value;
   l.sort((a,b)=>((a.st==="sold")-(b.st==="sold"))||(s==="pa"?a.price-b.price:s==="pd"?b.price-a.price:s==="ya"?b.year-a.year:bumpT(b)-bumpT(a)));
   curList=l.map(x=>x.id);$("grid").innerHTML=l.map(x=>`<div class="card${x.st==="sold"?" sold":""}" data-id="${esc(x.id)}">${cardBadges(x)}<div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb">${view==="saved"?bellBtn(x.id):""}<div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(x.make)} ${esc(x.model)} ${esc(x.year)}</div><div class="p">${prc(x)}</div><div class="ago">${ago(bumpT(x))}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
@@ -1027,6 +1027,13 @@ function reportUi(x,box){if(!box)return;const b=box.querySelector(".rpb"),o=box.
     o.querySelectorAll(".rpr").forEach(r=>r.onclick=async()=>{if(!db)return;o.querySelectorAll(".rpr").forEach(z=>z.disabled=true);
       try{const who=uid||("dev:"+devId());await db.collection("reports").doc(x.id+"__"+who).set({car:x.id,owner:x.owner||"",reason:r.dataset.k,user:uid||"",dev:devId(),ts:Date.now()});o.innerHTML=`<div class="note rpok">${esc(t("Thank you, your report was sent."))}</div>`}
       catch(e){o.querySelectorAll(".rpr").forEach(z=>z.disabled=false);o.insertAdjacentHTML("beforeend",`<div class="note" style="color:var(--ac)">${esc(t("Report not sent. Please try again."))}</div>`)}})}}
+/* === Pretraga: više riječi, bilo kojim redoslijedom (marka, model, motor, godina, gorivo, mjenjač, karoserija, grad) === */
+function nrm(v){return String(v==null?"":v).toLowerCase().replace(/đ/g,"dj").normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+var SRCH_SYN={dizel:"diesel",dizl:"diesel",nafta:"diesel",benzin:"petrol",benzinac:"petrol",benzinski:"petrol",hibrid:"hybrid",hibridni:"hybrid",elektro:"electric",elektricni:"electric",elektricno:"electric",struja:"electric",plin:"lpg",rucni:"manual",rucno:"manual",manuelni:"manual",manualni:"manual",automatik:"automatic",automatski:"automatic",karavan:"estate",limuzina:"sedan",kabriolet:"convertible",hecbek:"hatchback"};
+function srchHay(x){const cc=x.cc?(+x.cc).toFixed(1):"",loc=k=>{try{return t(k)}catch(e){return k}};
+  return nrm([x.make,x.model,x.gen,x.ver,x.year,cc,x.fuel,loc(x.fuel),x.gear,loc(x.gear),x.body,x.body?loc(x.body):"",x.city].filter(v=>v!==undefined&&v!==null&&v!=="").join(" "))}
+function srchMatch(q,x){const hay=srchHay(x);
+  return nrm(q).split(/[\s,;]+/).filter(Boolean).every(w=>{if(/^\d+,\d+$/.test(w))w=w.replace(",",".");w=SRCH_SYN[w]||w;return hay.includes(w)})}
 async function setStatus(x,v){if((x.st||"")===v||!db)return;const d={...x};delete d.id;d.st=v;
   try{await db.collection("cars").doc(x.id).set(d);x.st=v;const p=curPanel(),sc=p?p.scrollTop:0;refreshAd();if(p)setTimeout(()=>{p.scrollTop=sc},0);render();
     toast(t(v==="sold"?"Marked as sold":v==="res"?"Marked as reserved":"Listing is active"))}
@@ -1062,7 +1069,7 @@ function curCrit(){return{q:$("q").value.trim(),fuel:$("fuel").value,city:$("cit
 function critEmpty(c){const f=c.F||{};return!c.q&&!c.fuel&&!c.city&&!c.maxp&&!f.y1&&!f.y2&&!f.km&&!f.gear&&!(f.body||[]).length&&!(f.dr||[]).length&&!f.reg}
 function critKey(c){const f=c.F||{};return JSON.stringify([(c.q||"").toLowerCase(),c.fuel||"",c.city||"",c.maxp||0,f.y1||"",f.y2||"",f.km||"",f.gear||"",[...(f.body||[])].sort(),[...(f.dr||[])].sort(),!!f.reg])}
 function mS(c,x){if(!x||x.st==="sold")return false;const f=c.F||{},hay=(x.make+" "+x.model+" "+(x.gen||"")+" "+(x.ver||"")).toLowerCase(),q=(c.q||"").toLowerCase().trim();
-  if(q&&!hay.includes(q)){const ws=hay.split(/[\s()\-\/]+/);if(!q.split(/\s+/).every(w=>ws.some(h=>h.startsWith(w))))return false}
+  if(q&&!srchMatch(q,x))return false
   if(c.fuel&&x.fuel!==c.fuel)return false;if(c.city&&x.city!==c.city)return false;if(c.maxp&&Number(x.price)>c.maxp)return false;
   if(f.y1&&+x.year<+f.y1)return false;if(f.y2&&+x.year>+f.y2)return false;if(f.km&&Number(x.km||0)>+f.km)return false;
   if(f.gear&&(f.gear==="Manual"?x.gear!=="Manual":x.gear==="Manual"))return false;
