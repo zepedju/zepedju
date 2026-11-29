@@ -895,19 +895,17 @@ function adUrl(id){return SHARE_BASE?SHARE_BASE.replace(/\/$/,"")+"/o/"+encodeUR
    ponovo učita (adresa ima #oglas=ID pa se isti oglas odmah otvori), da meni za dijeljenje opet radi. */
 var shareWait=false,shareT=0,shareAway=false;
 function refreshAd(){if(!$("m1").classList.contains("on"))return;try{clearAd(curIdx);fillAd(curIdx)}catch(e){}}
-function afterShare(){if(!shareWait)return;shareWait=false;setTimeout(refreshAd,150)}
+function afterShare(){if(!shareWait)return;shareWait=false;setTimeout(()=>{try{location.reload()}catch(e){refreshAd()}},150)}
 function hardRefresh(){if(!shareWait)return;shareWait=false;try{location.reload()}catch(e){}}
 function onReturn(){if(!shareWait||!shareAway)return;setTimeout(hardRefresh,500)}
 document.addEventListener("visibilitychange",()=>{if(!shareWait)return;if(document.hidden)shareAway=true;else onReturn()});
 window.addEventListener("blur",()=>{if(shareWait)shareAway=true});
 window.addEventListener("focus",onReturn);
 window.addEventListener("pageshow",()=>{if(shareWait){shareAway=true;onReturn()}});
-document.addEventListener("pointerdown",()=>{if(shareWait&&shareAway&&Date.now()-shareT>1200)hardRefresh()},true);
-var shBusy=0;
-async function shareAd(x){if(shBusy&&Date.now()-shBusy<30000)return;shBusy=Date.now();try{await shareAd0(x)}finally{shBusy=0;shareWait=false}}
-async function shareAd0(x){const url=adUrl(x.id),title=(x.make+" "+x.model+" "+x.year).trim(),text=title+" – "+eur(x.price);
+document.addEventListener("pointerdown",()=>{if(shareWait&&Date.now()-shareT>1200)hardRefresh()},true);
+async function shareAd(x){const url=adUrl(x.id),title=(x.make+" "+x.model+" "+x.year).trim(),text=title+" – "+eur(x.price);
   let why="";
-  if(navigator.share){shareWait=true;shareAway=false;shareT=Date.now();setTimeout(()=>{shareWait=false},20000);for(const d of [{title,text,url},{text:title+" "+url},{url}]){try{await navigator.share(d);trackShare(x);afterShare();return}catch(e){if(e&&e.name==="AbortError"){afterShare();return}why=(e&&e.name)||"error";console.warn("share failed:",e)}}}
+  if(navigator.share){shareWait=true;shareAway=false;shareT=Date.now();for(const d of [{title,text,url},{text:title+" "+url},{url}]){try{await navigator.share(d);trackShare(x);afterShare();return}catch(e){if(e&&e.name==="AbortError"){afterShare();return}why=(e&&e.name)||"error";console.warn("share failed:",e)}}}
   let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){try{const a=document.createElement("textarea");a.value=url;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove()}catch(e2){}}
   if(ok)trackShare(x);
   toast(ok?t("Link copied")+(why?" ("+why+")":""):url)}
