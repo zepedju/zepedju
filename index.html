@@ -187,6 +187,20 @@ body.mc .ssbar{display:none}
 :root[data-theme="dark"]{color-scheme:dark}#theme{margin-bottom:8px}
 #detail .sc.ok{border-color:rgba(22,163,74,.35)}#detail .sc.ok .ic,#detail .sc.ok b{color:#16a34a}#detail .sc.bad .ic,#detail .sc.bad b{color:var(--ac)}
 </style>
+<style id="hd-icons">
+/* HD ikonice i dugmad u headeru */
+svg{shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
+.ic{overflow:visible}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+header .btn{width:44px;height:44px;min-width:44px;padding:0;flex:none;border-radius:12px;line-height:0}
+header .btn[hidden]{display:none}
+header .btn [data-ic]{display:flex;align-items:center;justify-content:center;line-height:0}
+header .btn svg{display:block;width:22px;height:22px;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;shape-rendering:geometricPrecision}
+header #post svg{stroke-width:2.6}
+header #mine.dot::after{top:7px;right:7px;border-color:var(--card)}
+#fbtn svg,#frs svg{width:20px;height:20px;stroke-width:2.2;shape-rendering:geometricPrecision}
+@media (max-width:440px){header .btn{width:40px;height:40px;min-width:40px;padding:0}header #mine.dot::after{top:5px;right:5px}}
+</style>
 <header>
   <div class="logo" id="home" role="link" tabindex="0" aria-label="Home" style="cursor:pointer"><span class="lg" data-ic="car" data-s="22"></span><span>Auto<b>Plac</b></span></div>
   <button class="lang" id="lang2" aria-label="Language"></button>
