@@ -1815,8 +1815,8 @@ function cpPrep(){const pool=cpPool(),ids=pool.map(c=>c.id);
   let sel=(cpDemo?cpSel:cmpIds()).filter((id,i,a)=>ids.includes(id)&&a.indexOf(id)===i);
   const used=new Set(sel);for(const c of pool){if(sel.length>=3)break;if(!used.has(c.id)){sel.push(c.id);used.add(c.id)}}
   cpSel=sel;return pool}
-function cmpOpen(){const s=cmpIds();cpN=s.length>=3?3:2;cpPrep();cpRender();$("m11").classList.add("on");$("cpx").scrollTop=0}
-function cmpClose(){$("m11").classList.remove("on")}
+function cmpOpen(){const s=cmpIds();cpN=s.length>=3?3:2;cpPrep();cpRender();$("m11").classList.add("on");document.body.classList.add("cpup");$("cpx").scrollTop=0}
+function cmpClose(){$("m11").classList.remove("on");document.body.classList.remove("cpup")}
 function cpRender(){const pool=cpPrep(),three=pool.length>=3;if(!three)cpN=2;
   const byId=id=>pool.find(c=>c.id===id),cs=cpSel.slice(0,cpN).map(byId),N=cs.length,RS=cpRows(),RULED=RS.flatMap(g=>g.rows).filter(r=>r.r);
   const wins=cs.map(()=>0),info=RULED.map(r=>{const b=cpBest(r,cs);if(!b.none&&!b.allEq)b.vals.forEach((v,i)=>{if(v===b.m)wins[i]++});return b});
@@ -1826,9 +1826,8 @@ function cpRender(){const pool=cpPrep(),three=pool.length>=3;if(!three)cpN=2;
   if(cpDemo)h+=`<p class="cpdemo">${esc(cpL("Trenutno nema dovoljno oglasa, pa su prikazani izmišljeni primjeri.","There aren't enough listings right now, so made-up examples are shown."))}</p>`;
   h+=`<div class="cpctl">${three?`<div class="cpseg" role="group"><button type="button" data-n="2" aria-pressed="${cpN===2}">${esc(cpL("2 auta","2 cars"))}</button><button type="button" data-n="3" aria-pressed="${cpN===3}">${esc(cpL("3 auta","3 cars"))}</button></div>`:""}<button type="button" class="cptg" aria-pressed="${cpDiff}"><span class="cpsw"></span>${esc(cpL("Samo razlike","Differences only"))}</button></div>`;
   h+=`<div class="cpc" style="--n:${N}">`;
-  cs.forEach((c,i)=>{const op=pool.map(o=>{const tk=cpSel.slice(0,cpN).some((id,k)=>k!==i&&id===o.id);return `<option value="${esc(o.id)}"${o.id===c.id?" selected":""}${tk?" disabled":""}>${esc(cpOpt(o))}</option>`}).join("");
-   const top=maxW>0&&leaders===1&&wins[i]===maxW,img=c.imgs&&c.imgs[0];
-   h+=`<div class="cpk" ${col(i)}><div class="cpslot"><i></i>${esc(cpL("Vozilo","Car"))} ${i+1}</div><select data-slot="${i}" aria-label="${esc(cpL("Vozilo","Car"))} ${i+1}">${op}</select>
+  cs.forEach((c,i)=>{const top=maxW>0&&leaders===1&&wins[i]===maxW,img=c.imgs&&c.imgs[0];
+   h+=`<div class="cpk" ${col(i)}><div class="cpslot"><i></i>${esc(cpL("Vozilo","Car"))} ${i+1}</div>
     <div class="cpv${top?" lead":""}${cpDemo?"":" go"}"><div class="cpt${img?" ph2":""}" data-ci="${i}">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:cpSvg(c.body)}</div>
     <div class="cpb2" ${cpDemo?"":`data-open="${esc(c.id)}" role="button" tabindex="0"`}><div class="cpn">${esc(cpShort(c))}</div><div class="cps">${esc([c.ver,c.year].filter(Boolean).join(" · "))}</div><div class="cpp">${eur(c.price)}</div>
     <span class="cpwin${top?" top":""}">${top?CPCHKf():""}${top?`<span class="cpwh">${esc(cpL("Najviše prednosti","Most advantages"))} · </span>`:""}${cpWins(wins[i])}</span>${cpDemo?"":`<span class="cpo">${esc(cpL("Otvori oglas","Open listing"))} →</span>`}</div></div></div>`});
@@ -1850,7 +1849,7 @@ function cpRender(){const pool=cpPrep(),three=pool.length>=3;if(!three)cpN=2;
   h+=`<p class="cpnote">${esc(cpL("Prije kupovine vozilo i dokumenta uvijek pregledaj uživo.","Always inspect the car and its documents in person before buying."))}</p></div>`;
   $("cpx").innerHTML=h;
   cs.forEach((c,i)=>{const el=$("cpx").querySelector('.cpt[data-ci="'+i+'"]'),im=(c.imgs||[]).filter(Boolean);if(!el||!im.length)return;el.innerHTML="";
-   carousel(el,im,{onTap:cpDemo?null:()=>{cmpClose();open(c.id)}})})}
+   carousel(el,im,{onTap:cpDemo?null:()=>{open(c.id)}})})}
 function cmpTray(){let el=$("cptray");if(!el){el=document.createElement("div");el.id="cptray";el.className="cptray";document.body.appendChild(el)}
   const ok=new Set((cars||[]).filter(c=>c&&c.st!=="sold").map(c=>c.id)),s=cmpIds();
   if(carsLoaded&&s.some(id=>!ok.has(id))){cmpS=s.filter(id=>ok.has(id));cmpSave()}
@@ -1878,6 +1877,7 @@ function cmpTray(){let el=$("cptray");if(!el){el=document.createElement("div");e
 .cptc{flex:none;background:none;border:0;padding:6px;color:var(--mu)}.cptc .ic{color:var(--mu)}
 .cptgo{flex:none}.cptgo[disabled]{background:var(--bd);color:var(--mu);cursor:default}
 @media(max-width:400px){.cpti{width:38px;height:30px}.cptt small{display:none}}
+body.cpup #m1.on{z-index:21}
 #m11 .sheet{max-width:980px;height:94%;max-height:94%;padding:0;overflow:auto;overscroll-behavior:contain}
 .cph{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;height:56px;padding:0 10px 0 16px;background:var(--card);border-bottom:1px solid var(--bd)}
 .cph h2{flex:1;margin:0;font-size:19px}.cpx-x{background:none;border:0;padding:6px;display:flex}.cpx-x .ic{color:var(--ic)}
@@ -1931,7 +1931,7 @@ function cmpTray(){let el=$("cptray");if(!el){el=document.createElement("div");e
   if(e.target.closest(".cpx-x")){cmpClose();return}
   const sg=e.target.closest(".cpseg button");if(sg){cpN=+sg.dataset.n;cpRender();return}
   if(e.target.closest(".cptg")){cpDiff=!cpDiff;cpRender();return}
-  const go=e.target.closest("[data-open]");if(go&&!e.target.closest("select")){const id=go.dataset.open;cmpClose();open(id)}};
+  const go=e.target.closest("[data-open]");if(go&&!e.target.closest("select")){const id=go.dataset.open;open(id)}};
  m.addEventListener("keydown",e=>{const go=e.target.closest&&e.target.closest("[data-open]");if(go&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go.click()}});
  m.addEventListener("change",e=>{const s=e.target.closest("select[data-slot]");if(!s)return;cpSel[+s.dataset.slot]=s.value;if(!cpDemo){cmpS=cpSel.slice(0,cpN);cmpSave();cmpSync()}cpRender()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&m.classList.contains("on"))cmpClose()});
