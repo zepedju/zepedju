@@ -981,7 +981,26 @@ function refreshAd(){if(!$("m1").classList.contains("on"))return;try{clearAd(cur
 /* Firefox na Androidu: sistemski meni za dijeljenje (navigator.share) ostavlja zaostali intent koji se vraća pri sljedećem dodiru.
    Zato ovdje koristimo vlastiti meni, bez navigator.share. */
 /* true = sistemski meni i na Firefoxu (test); false = vlastiti meni (WhatsApp/Viber/Kopiraj) na Firefoxu za Android */
-var FF_SYSTEM_SHARE=true;
+/* Firefox na Androidu: "frame" = sistemski meni kroz skriveni iframe (svaki put svjež navigator), "sheet" = vlastiti meni, "system" = običan navigator.share */
+var FF_SHARE_MODE="frame";
+var isFFA=/Android.*Firefox/i.test(navigator.userAgent),shFrame=null,shRenewOn=false;
+function shMake(){try{if(shFrame){shFrame.remove();shFrame=null}const f=document.createElement("iframe");f.setAttribute("aria-hidden","true");f.tabIndex=-1;f.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none";document.body.appendChild(f);shFrame=f}catch(e){}}
+/* Firefox/Fenix nikad ne završi odbačeni share pa ostaje "visi" i vraća se pri sljedećem dodiru.
+   Nakon dijeljenja uništimo iframe u kojem je share pokrenut i napravimo novi. */
+function shArmRenew(){if(shRenewOn)return;shRenewOn=true;
+  const go=()=>{if(document.hidden)return;shRenewOn=false;document.removeEventListener("visibilitychange",go);window.removeEventListener("focus",go);document.removeEventListener("pointerdown",go,true);shMake()};
+  document.addEventListener("visibilitychange",go);window.addEventListener("focus",go);document.addEventListener("pointerdown",go,true)}
+function ffFrameShare(x,url,title){
+  const w=shFrame&&shFrame.contentWindow,n=w&&w.navigator;
+  if(!n||!n.share)return false;
+  const t0=Date.now();let pr;
+  try{pr=n.share({title,url})}catch(e){shMake();return false}
+  shArmRenew();
+  pr.then(()=>{trackShare(x);shMake()},e=>{
+    if(e&&e.name==="AbortError"){shMake();return}
+    const quick=Date.now()-t0<1500;shMake();if(quick)shareSheet(x,url,title)});
+  return true}
+if(isFFA&&FF_SHARE_MODE==="frame"){if(document.body)shMake();else document.addEventListener("DOMContentLoaded",shMake)}
 function shareSheet(x,url,title){
   let o=$("shsheet");if(o)o.remove();
   o=document.createElement("div");o.id="shsheet";
@@ -992,13 +1011,16 @@ function shareSheet(x,url,title){
   box.appendChild(b("WhatsApp",()=>{trackShare(x);window.open("https://wa.me/?text="+enc(msg),"_blank")}));
   box.appendChild(b("Viber",()=>{trackShare(x);location.href="viber://forward?text="+enc(msg)}));
   box.appendChild(b("Kopiraj link",async()=>{let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){try{const a=document.createElement("textarea");a.value=url;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove()}catch(e2){}}if(ok)trackShare(x);toast(ok?t("Link copied"):url)}));
+  if(navigator.share)box.appendChild(b("Više opcija…",()=>{try{navigator.share({title,url}).then(()=>trackShare(x),()=>{})}catch(e){}}));
   box.appendChild(b("Zatvori",()=>{}));
   o.appendChild(box);o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o)}
 var shareBusy=false;
 async function shareAd(x){
   if(shareBusy)return;
   const url=adUrl(x.id),title=(x.make+" "+x.model+" "+x.year).trim();
-  if(!FF_SYSTEM_SHARE&&/Android.*Firefox/i.test(navigator.userAgent)){shareSheet(x,url,title);return}
+  if(isFFA&&FF_SHARE_MODE!=="system"){
+    if(FF_SHARE_MODE==="frame"&&ffFrameShare(x,url,title))return;
+    shareSheet(x,url,title);return}
   if(navigator.share){
     shareBusy=true;const t0=Date.now();
     const guard=setTimeout(()=>{shareBusy=false},1500);
