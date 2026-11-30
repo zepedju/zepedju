@@ -1787,14 +1787,14 @@ function cpNum(v){const n=Number(v);return v!==null&&v!==undefined&&v!==""&&isFi
 function cpReg(x){if(typeof x.reg!=="boolean")return"—";if(!x.reg)return t("Unregistered");const d=fmtM(x.regd),exp=!!d&&x.regd<new Date().toISOString().slice(0,7);return exp?t("Expired")+" "+d:d?d:t("Registered")}
 function cpRows(){const km=n=>Number(n).toLocaleString("en-US")+" km";return[
  {g:cpL("Osnovno","Basics"),rows:[
-  {l:cpL("Cijena","Price"),w:cpL("Najjeftinije","Cheapest"),v:c=>eur(c.price),n:c=>cpNum(c.price),r:"min",d:d=>"+"+eur(d)},
-  {l:cpL("Godište","Year"),w:cpL("Najnovije","Newest"),v:c=>c.year||"—",n:c=>cpNum(c.year),r:"max",d:d=>"−"+d+" "+cpL(d===1?"godina":"god.",d===1?"year":"yrs")},
-  {l:cpL("Kilometraža","Mileage"),w:cpL("Najmanja kilometraža","Lowest mileage"),v:c=>c.km!==undefined&&c.km!==null&&c.km!==""?km(c.km):"—",n:c=>{const v=Number(c.km);return c.km!==undefined&&c.km!==null&&c.km!==""&&isFinite(v)?v:null},r:"min",d:d=>"+"+km(d)},
+  {l:cpL("Cijena","Price"),w:cpL("Najjeftinije","Cheapest"),w2:cpL("Jeftiniji","Cheaper"),v:c=>eur(c.price),n:c=>cpNum(c.price),r:"min",d:d=>"+"+eur(d)},
+  {l:cpL("Godište","Year"),w:cpL("Najnovije","Newest"),w2:cpL("Noviji","Newer"),v:c=>c.year||"—",n:c=>cpNum(c.year),r:"max",d:d=>"−"+d+" "+cpL(d===1?"godina":"god.",d===1?"year":"yrs")},
+  {l:cpL("Kilometraža","Mileage"),w:cpL("Najmanja kilometraža","Lowest mileage"),w2:cpL("Manja kilometraža","Lower mileage"),v:c=>c.km!==undefined&&c.km!==null&&c.km!==""?km(c.km):"—",n:c=>{const v=Number(c.km);return c.km!==undefined&&c.km!==null&&c.km!==""&&isFinite(v)?v:null},r:"min",d:d=>"+"+km(d)},
   {l:cpL("Registracija","Registration"),v:cpReg}]},
  {g:cpL("Motor i pogon","Engine & drive"),rows:[
   {l:cpL("Gorivo","Fuel"),v:c=>c.fuel?t(c.fuel):"—"},
   {l:cpL("Zapremina motora","Engine size"),v:c=>cpNum(c.cc)?(+c.cc).toFixed(1)+" l":"—"},
-  {l:cpL("Snaga","Power"),w:cpL("Najjači motor","Most powerful"),v:c=>cpNum(c.pw)?c.pw+" kW ("+Math.round(c.pw*1.35962)+" "+t("hp")+")":"—",n:c=>cpNum(c.pw),r:"max",d:d=>"−"+d+" kW"},
+  {l:cpL("Snaga","Power"),w:cpL("Najjači motor","Most powerful"),w2:cpL("Jači motor","More powerful"),v:c=>cpNum(c.pw)?c.pw+" kW ("+Math.round(c.pw*1.35962)+" "+t("hp")+")":"—",n:c=>cpNum(c.pw),r:"max",d:d=>"−"+d+" kW"},
   {l:cpL("Mjenjač","Transmission"),v:c=>c.gear?t(c.gear)+(c.gn?" ("+c.gn+")":""):"—"},
   {l:cpL("Pogon","Drive"),v:c=>c.dr?t(DRN[c.dr]||c.dr):"—"}]},
  {g:cpL("Ostalo","Other"),rows:[
@@ -1829,15 +1829,15 @@ function cpRender(){const pool=cpPrep(),three=pool.length>=3;if(!three)cpN=2;
   cs.forEach((c,i)=>{const op=pool.map(o=>{const tk=cpSel.slice(0,cpN).some((id,k)=>k!==i&&id===o.id);return `<option value="${esc(o.id)}"${o.id===c.id?" selected":""}${tk?" disabled":""}>${esc(cpOpt(o))}</option>`}).join("");
    const top=maxW>0&&leaders===1&&wins[i]===maxW,img=c.imgs&&c.imgs[0];
    h+=`<div class="cpk" ${col(i)}><div class="cpslot"><i></i>${esc(cpL("Vozilo","Car"))} ${i+1}</div><select data-slot="${i}" aria-label="${esc(cpL("Vozilo","Car"))} ${i+1}">${op}</select>
-    <div class="cpv${top?" lead":""}${cpDemo?"":" go"}" ${cpDemo?"":`data-open="${esc(c.id)}" role="button" tabindex="0"`}><div class="cpt${img?" ph2":""}">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:cpSvg(c.body)}</div>
-    <div class="cpb2"><div class="cpn">${esc(cpShort(c))}</div><div class="cps">${esc([c.ver,c.year].filter(Boolean).join(" · "))}</div><div class="cpp">${eur(c.price)}</div>
+    <div class="cpv${top?" lead":""}${cpDemo?"":" go"}"><div class="cpt${img?" ph2":""}" data-ci="${i}">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:cpSvg(c.body)}</div>
+    <div class="cpb2" ${cpDemo?"":`data-open="${esc(c.id)}" role="button" tabindex="0"`}><div class="cpn">${esc(cpShort(c))}</div><div class="cps">${esc([c.ver,c.year].filter(Boolean).join(" · "))}</div><div class="cpp">${eur(c.price)}</div>
     <span class="cpwin${top?" top":""}">${top?CPCHKf():""}${top?`<span class="cpwh">${esc(cpL("Najviše prednosti","Most advantages"))} · </span>`:""}${cpWins(wins[i])}</span>${cpDemo?"":`<span class="cpo">${esc(cpL("Otvori oglas","Open listing"))} →</span>`}</div></div></div>`});
   h+=`</div><h3 class="cpsec">${esc(cpL("Pobjednik po kategorijama","Category winners"))}</h3><div class="cpvd">`;
   RULED.forEach((r,k)=>{const b=info[k];let body;
    if(b.none)body=`<b class="eq">${esc(cpL("Nema dovoljno podataka","Not enough data"))}</b>`;
-   else if(b.allEq)body=`<b class="eq">${esc(cpL("Sva vozila su ista","All the same"))}</b>`;
+   else if(b.allEq)body=`<b class="eq">${esc(N===2?cpL("Oba vozila su ista","Both cars are the same"):cpL("Sva vozila su ista","All the same"))}</b>`;
    else{const idx=b.vals.map((v,i)=>v===b.m?i:-1).filter(i=>i>=0);body=`<b ${col(idx[0])}><i></i>${idx.map(i=>esc(cpShort(cs[i]))).join(" · ")}</b><span>${esc(r.v(cs[idx[0]]))}</span>`}
-   h+=`<div><small>${esc(r.w)}</small>${body}</div>`});
+   h+=`<div><small>${esc(N===2?r.w2:r.w)}</small>${body}</div>`});
   h+=`</div><div class="cpnames"><div class="cpc" style="--n:${N}">${cs.map((c,i)=>`<div ${col(i)}><span>${esc(cpShort(c))}</span></div>`).join("")}</div></div>`;
   let shown=0,gh="";
   RS.forEach(g=>{let rows="";g.rows.forEach(r=>{const strs=cs.map(c=>String(r.v(c))),same=strs.every(s=>s===strs[0]);if(cpDiff&&same)return;shown++;
@@ -1848,7 +1848,9 @@ function cpRender(){const pool=cpPrep(),three=pool.length>=3;if(!three)cpN=2;
    if(rows)gh+=`<section class="cpgrp"><h4>${esc(g.g)}</h4><div class="cpcard">${rows}</div></section>`});
   h+=shown?gh:`<div class="cpcard" style="margin-top:18px"><div class="cpnone">${esc(cpL("Izabrana vozila imaju iste podatke. Isključi „Samo razlike“ da vidiš sve redove.","The selected cars have the same data. Turn off “Differences only” to see all rows."))}</div></div>`;
   h+=`<p class="cpnote">${esc(cpL("Prije kupovine vozilo i dokumenta uvijek pregledaj uživo.","Always inspect the car and its documents in person before buying."))}</p></div>`;
-  $("cpx").innerHTML=h}
+  $("cpx").innerHTML=h;
+  cs.forEach((c,i)=>{const el=$("cpx").querySelector('.cpt[data-ci="'+i+'"]'),im=(c.imgs||[]).filter(Boolean);if(!el||!im.length)return;el.innerHTML="";
+   carousel(el,im,{onTap:cpDemo?null:()=>{cmpClose();open(c.id)}})})}
 function cmpTray(){let el=$("cptray");if(!el){el=document.createElement("div");el.id="cptray";el.className="cptray";document.body.appendChild(el)}
   const ok=new Set((cars||[]).filter(c=>c&&c.st!=="sold").map(c=>c.id)),s=cmpIds();
   if(carsLoaded&&s.some(id=>!ok.has(id))){cmpS=s.filter(id=>ok.has(id));cmpSave()}
@@ -1895,16 +1897,16 @@ function cmpTray(){let el=$("cptray");if(!el){el=document.createElement("div");e
 .cpslot{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mu)}
 .cpslot i,.cpvd b i{width:10px;height:10px;border-radius:50%;background:var(--cc);flex:none}
 #cpx select{padding:9px 8px;font-size:16px;min-width:0;text-overflow:ellipsis}
-.cpv{background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--cc);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;flex:1;min-width:0}
-.cpv.go{cursor:pointer}.cpv.lead{box-shadow:0 0 0 2px var(--cc)}
+.cpv{position:relative;background:var(--card);border:1px solid color-mix(in srgb,var(--cc) 35%,var(--bd));border-radius:16px;overflow:hidden;display:flex;flex-direction:column;flex:1;min-width:0;box-shadow:0 2px 10px rgba(0,0,0,.06);transition:box-shadow .2s,border-color .2s}.cpv::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--cc);z-index:2;pointer-events:none}
+.cpb2[data-open]{cursor:pointer}.cpv.lead{border-color:var(--cc);box-shadow:0 0 0 1px var(--cc),0 8px 24px color-mix(in srgb,var(--cc) 28%,transparent)}
 .cpt{aspect-ratio:4/3;max-height:230px;width:100%;background:color-mix(in srgb,var(--cc) 12%,var(--card));display:flex;align-items:center;justify-content:center;padding:10px}
-.cpt.ph2{padding:0;background:var(--bd)}.cpt img{width:100%;height:100%;object-fit:cover;display:block}.cpt svg{width:100%;height:100%;max-width:150px}
+.cpt.ph2{padding:0;background:var(--bd)}.cpt.car{margin:0;border-radius:0;aspect-ratio:4/3;max-height:230px;cursor:pointer}.cpt.car .dots i{width:6px;height:6px}.cpt img{width:100%;height:100%;object-fit:cover;display:block}.cpt svg{width:100%;height:100%;max-width:150px}
 .cpb2{padding:10px;display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .cpn{font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:anywhere}.cps{color:var(--mu);font-size:12.5px;overflow-wrap:anywhere}
 .cpp{font-weight:800;font-size:clamp(18px,4.4vw,24px);color:var(--ac);margin-top:5px;font-variant-numeric:tabular-nums}
 .cpwin{margin-top:8px;align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:10px;line-height:1.25;background:var(--cpin);font-size:12px;font-weight:700}
 .cpwin.top{background:var(--cpokb);color:var(--cpok)}
-.cpo{margin-top:8px;font-size:12.5px;font-weight:600;color:var(--mu)}.cpv.go:hover .cpo{color:var(--tx)}
+.cpo{margin-top:8px;font-size:12.5px;font-weight:600;color:var(--mu)}.cpb2[data-open]:hover .cpo{color:var(--tx)}
 .cpsec{margin:24px 0 10px;font-size:17px}
 .cpvd{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(min-width:720px){.cpvd{grid-template-columns:repeat(4,1fr);gap:12px}}
 .cpvd>div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:11px 12px;min-width:0}
