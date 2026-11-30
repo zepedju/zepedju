@@ -192,6 +192,7 @@ body.mc .ssbar{display:none}
   <button class="lang" id="lang2" aria-label="Language"></button>
   <button class="btn ghost" id="vm" aria-label="View" title="View"></button>
   <button class="btn ghost" id="mine" aria-label="My profile" title="My profile"><span data-ic="user"></span><span id="minet" class="vh">My profile</span></button>
+  <button class="btn ghost" id="adm" hidden aria-label="Admin" title="Admin"></button>
   <button class="btn" id="post" aria-label="Post" title="Post"><span data-ic="plus"></span></button>
   <button class="btn ghost" id="login" aria-label="Log in" title="Log in"><span data-ic="user"></span></button>
   <button class="btn ghost" id="out" hidden aria-label="Log out" title="Log out"><span data-ic="out"></span></button>
@@ -275,6 +276,7 @@ body.mc .ssbar{display:none}
 
 <div class="modal" id="m6"><div class="sheet" id="pk"></div></div>
 <div class="modal" id="m8"><div class="sheet" id="nt"></div></div>
+<div class="modal" id="m9"><div class="sheet" id="admp"></div></div>
 <div class="modal" id="m4"><div class="sheet">
   <div class="grab"></div>
   <div class="mi" id="ph-vbadge" style="margin:0 0 10px"></div>
@@ -944,7 +946,7 @@ $("a-go").onclick=async()=>{
     }
   }catch(e){msg.textContent="Error: "+(e.code||"")+" "+String(e.message||"try again").slice(0,160)}
   $("a-go").disabled=false};
-function acct(){$("out").hidden=!profile;document.body.classList.toggle("lo",!profile);if(!profile&&view!=="all")setView("all")}
+function acct(){$("out").hidden=!profile;try{$("adm").hidden=!adminOn()}catch(e){}document.body.classList.toggle("lo",!profile);if(!profile&&view!=="all")setView("all")}
 $("out").onclick=()=>{profile=null;uid=null;try{localStorage.removeItem("sess")}catch(e){}closeAd();$("m2").classList.remove("on");$("m5").classList.remove("on");$("a-pass").value="";setMode("in");acct()};
 function pick(){const fs=[...$("f-img").files].slice(0,15);$("pickt").textContent=fs.length?fs.length+" "+t("photos"):t("Add photos");$("prev").innerHTML="";fs.forEach(f=>{const i=document.createElement("img");i.src=URL.createObjectURL(f);$("prev").appendChild(i)})}
 $("f-img").onchange=pick;
@@ -1073,6 +1075,80 @@ async function shareAd(x){
   let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){try{const a=document.createElement("textarea");a.value=url;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove()}catch(e2){}}
   if(ok)trackShare(x);
   toast(ok?t("Link copied"):url)}
+
+/* === Admin meni (dugme pored profila) ===
+   Vidljiv samo adminu: korisnička imena iz ADMIN_USERS (ili vlasnik stranice).
+   VAŽNO: ovo je samo prikaz. Stvarnu zaštitu brisanja/izmjena mora da radi baza (pravila pristupa). */
+var ADMIN_USERS=["admin"]; /* korisnička imena koja vide admin meni */
+P.admin='<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 21.5h14"/>';
+function adminOn(){const n=profile&&profile.name?String(profile.name).toLowerCase():"";return !!(isAdmin||(n&&(ADMIN_USERS||[]).some(a=>String(a).toLowerCase()===n)))}
+(function(){const st=document.createElement("style");st.textContent=
+ "#adm[hidden]{display:none!important}#admp h2{margin:0 0 10px}#admt{grid-template-columns:repeat(3,1fr);margin-bottom:10px}#admt button{padding:8px 4px;font-size:13px}"+
+ "#admq{width:100%;margin-bottom:10px}.adc{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--in)}.adc b{display:block;word-break:break-word}"+
+ ".adc .mu{color:var(--mu);font-size:12.5px;margin-top:2px}.adc .rs{font-size:13px;margin-top:6px}.ada{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}"+
+ ".ada button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:7px 10px;font:600 13px system-ui,sans-serif}"+
+ ".ada button.dg{border-color:#dc2626;color:#dc2626}.ada button.dg.arm{background:#dc2626;color:#fff}.ada button.ok{border-color:#16a34a;color:#16a34a}.ada button.on{background:#16a34a;border-color:#16a34a;color:#fff}"+
+ ".admem{color:var(--mu);text-align:center;padding:18px 6px}.admer{color:#dc2626;font-size:13px;margin-bottom:8px}";
+ document.head.appendChild(st);$("adm").innerHTML=ic("admin",18)})();
+var repDocs=[],repSub=false,repErr="",admTab="rep",admQ="";
+var REP_L={fake:"Lažan oglas",dup:"Duplikat",scam:"Prevara",other:"Ostalo"};
+function admRefresh(){const m=$("m9");if(m&&m.classList.contains("on"))renderAdm()}
+function admWhen(ts){try{return new Date(ts).toLocaleString("bs-BA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}catch(e){return""}}
+function admTitle(x){return[x.make,x.model,x.year].filter(Boolean).join(" ")||x.id}
+function openAdm(){
+  if(!adminOn()||!db)return;
+  if(!repSub){repSub=true;db.collection("reports").onSnapshot(s=>{repErr="";repDocs=s.docs.map(d=>({id:d.id,...d.data()}));admRefresh()},e=>{repErr=(e&&(e.code||e.message))||"error";admRefresh()})}
+  const el=$("admp");
+  el.innerHTML='<h2>Admin</h2><div class="seg" id="admt"><button type="button" data-k="rep">Prijave</button><button type="button" data-k="ads">Oglasi</button><button type="button" data-k="sel">Prodavci</button></div><input id="admq" placeholder="Pretraga…" autocomplete="off"><div id="admb"></div><button class="btn ghost" id="admx" style="width:100%;justify-content:center;margin-top:10px"><span>Zatvori</span></button>';
+  admTab="rep";admQ="";
+  $("admt").onclick=e=>{const b=e.target.closest("button");if(!b)return;admTab=b.dataset.k;admQ="";$("admq").value="";renderAdm()};
+  $("admq").oninput=e=>{admQ=e.target.value.trim().toLowerCase();renderAdm()};
+  $("admx").onclick=()=>$("m9").classList.remove("on");
+  $("admb").onclick=admClick;
+  $("m9").classList.add("on");renderAdm()}
+function renderAdm(){
+  const b=$("admb");if(!b)return;
+  const reps={};repDocs.forEach(r=>{(reps[r.car]=reps[r.car]||[]).push(r)});
+  const tabs=$("admt").querySelectorAll("button"),rc=Object.keys(reps).length;
+  tabs.forEach(t=>{t.classList.toggle("on",t.dataset.k===admTab);if(t.dataset.k==="rep")t.textContent="Prijave"+(rc?" ("+rc+")":"")});
+  $("admq").style.display=admTab==="rep"?"none":"";
+  let h="";
+  if(admTab==="rep"){
+    if(repErr)h+='<div class="admer">Prijave se ne mogu učitati: '+esc(repErr)+'</div>';
+    const ids=Object.keys(reps).sort((a,c)=>reps[c].length-reps[a].length||Math.max(...reps[c].map(r=>r.ts||0))-Math.max(...reps[a].map(r=>r.ts||0)));
+    h+=ids.map(id=>{const x=cars.find(c=>c.id===id),l=reps[id],cnt={};l.forEach(r=>{cnt[r.reason]=(cnt[r.reason]||0)+1});
+      const rs=Object.keys(cnt).map(k=>(REP_L[k]||k)+" ×"+cnt[k]).join(", "),last=Math.max(...l.map(r=>r.ts||0));
+      return '<div class="adc" data-car="'+esc(id)+'"><b>'+esc(x?admTitle(x):"Oglas obrisan ("+id+")")+'</b><div class="mu">'+(x?esc(eur(x.price))+" · "+esc(x.owner||"—"):"")+'</div><div class="rs">'+l.length+(l.length===1?" prijava":" prijava")+': '+esc(rs)+'</div><div class="mu">Zadnja: '+esc(admWhen(last))+'</div><div class="ada">'+(x?'<button data-a="open">Otvori</button><button class="dg" data-a="del">Obriši oglas</button>':'')+'<button class="ok" data-a="dis">Odbaci prijave</button></div></div>'}).join("")||(repErr?"":'<div class="admem">Nema prijava.</div>')}
+  else if(admTab==="ads"){
+    const l=cars.filter(x=>!admQ||(admTitle(x)+" "+(x.owner||"")+" "+(x.city||"")).toLowerCase().includes(admQ)).sort((a,c)=>bumpT(c)-bumpT(a));
+    h+=l.slice(0,60).map(x=>'<div class="adc" data-car="'+esc(x.id)+'"><b>'+esc(admTitle(x))+'</b><div class="mu">'+esc(eur(x.price))+" · "+esc(x.owner||"—")+" · "+esc(x.city||"")+(x.st&&x.st!=="active"?" · "+esc(x.st):"")+'</div><div class="ada"><button data-a="open">Otvori</button><button class="dg" data-a="del">Obriši</button></div></div>').join("")||'<div class="admem">Nema oglasa.</div>';
+    if(l.length>60)h+='<div class="admem">Prikazano 60 od '+l.length+'. Suzi pretragom.</div>'}
+  else{
+    const cnt={};cars.forEach(x=>{if(x.owner)cnt[x.owner]=(cnt[x.owner]||0)+(x.st!=="sold"?1:0)});Object.keys(vset).forEach(k=>{if(!(k in cnt))cnt[k]=0});
+    const names=Object.keys(cnt).filter(n=>!admQ||n.toLowerCase().includes(admQ)).sort((a,c)=>(vset[c]?1:0)-(vset[a]?1:0)||cnt[c]-cnt[a]||a.localeCompare(c));
+    h+=names.slice(0,80).map(n=>'<div class="adc" data-own="'+esc(n)+'"><b>'+esc(n)+(vset[n]?" ✓":"")+'</b><div class="mu">'+cnt[n]+' aktivnih oglasa</div><div class="ada"><button class="'+(vset[n]?"on":"ok")+'" data-a="ver">'+(vset[n]?"Provjeren – ukloni":"Označi kao provjerenog")+'</button></div></div>').join("")||'<div class="admem">Nema prodavaca.</div>'}
+  const sc=b.scrollTop;b.innerHTML=h;b.scrollTop=sc}
+var admPw="";
+/* Admin radnje idu preko Supabase Edge Function "admin-action" koja provjerava lozinku na serveru. */
+async function admCall(action,payload){
+  if(!admPw){admPw=prompt("Admin lozinka")||"";if(!admPw)throw{message:"Otkazano"}}
+  const r=await fetch(SB_URL.replace(/\/$/,"")+"/functions/v1/admin-action",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({user:profile&&profile.name,password:admPw,action,...payload})});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===403){admPw="";throw{message:"Pogrešna lozinka ili nemaš dozvolu"}}
+  if(!r.ok)throw{message:j.error||("HTTP "+r.status)};
+  return j}
+async function admClick(e){
+  const btn=e.target.closest("button[data-a]");if(!btn||!adminOn())return;
+  const card=btn.closest(".adc"),car=card&&card.dataset.car,own=card&&card.dataset.own,a=btn.dataset.a;
+  const fail=er=>{btn.disabled=false;btn.classList.remove("arm");btn.textContent="Greška: "+((er&&(er.message||er.code))||"error")};
+  if(a==="open"){$("m9").classList.remove("on");open(car);return}
+  if(a==="del"){
+    if(!btn.classList.contains("arm")){btn.classList.add("arm");btn.textContent="Dodirni opet za brisanje";return}
+    btn.disabled=true;try{await admCall("delete_ad",{id:car});cars=cars.filter(c=>c.id!==car);repDocs=repDocs.filter(r=>r.car!==car);render();renderAdm();toast("Oglas obrisan")}catch(er){fail(er)}return}
+  if(a==="dis"){btn.disabled=true;try{await admCall("dismiss",{car});repDocs=repDocs.filter(r=>r.car!==car);renderAdm();toast("Prijave odbačene")}catch(er){fail(er)}return}
+  if(a==="ver"){btn.disabled=true;const v=!vset[own];try{await admCall("verify",{owner:own,value:v});if(v)vset[own]=1;else delete vset[own];renderAdm();try{if($("m1").classList.contains("on"))refreshAd()}catch(e2){}toast(v?"Označeno kao provjeren":"Uklonjeno")}catch(er){fail(er)}}}
+$("adm").onclick=openAdm;
+$("m9").onclick=e=>{if(e.target===$("m9"))$("m9").classList.remove("on")};
 
 /* === Filteri i oznake Rezervisano / Prodato === */
 P.sliders='<path d="M3 6h7M18 6h3M3 12h3M14 12h7M3 18h9M20 18h1"/><circle cx="14" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="16" cy="18" r="2.5"/>';
@@ -1381,8 +1457,8 @@ if(pushSupported()&&Notification.permission==="granted")swReg();
     try{const su=localStorage.getItem("sess");if(su){const ps=await db.collection("accounts").doc(su).get();if(ps.exists)setUser(su,ps.data())}}catch(e){}
     $("imgnote").textContent=assets?"Up to 15 photos.":"Photo upload is not enabled for this account, so up to 2 small photos are saved in compact form.";acct();applyLang();
     if(!db)return;
-    db.collection("cars").onSnapshot(s=>{cars=s.docs.map(d=>({id:d.id,...d.data()}));carsLoaded=true;render();deepOpen();ntCheck()},()=>{});
-    db.collection("verified").onSnapshot(s=>{vset={};s.docs.forEach(d=>{if((d.data()||{}).v!==false)vset[d.id]=1});try{if($("m1").classList.contains("on"))refreshAd()}catch(e){}},()=>{});
+    db.collection("cars").onSnapshot(s=>{cars=s.docs.map(d=>({id:d.id,...d.data()}));carsLoaded=true;render();deepOpen();ntCheck();try{admRefresh()}catch(e){}},()=>{});
+    db.collection("verified").onSnapshot(s=>{vset={};s.docs.forEach(d=>{if((d.data()||{}).v!==false)vset[d.id]=1});try{if($("m1").classList.contains("on"))refreshAd()}catch(e){}try{admRefresh()}catch(e){}},()=>{});
     db.collection("searches").onSnapshot(s=>{ssDocs=s.docs.map(d=>({id:d.id,...d.data()}));ssLoaded=true;render();ntCheck()},()=>{});
     db.collection("saves").onSnapshot(s=>{saveDocs=s.docs.map(d=>d.data());savesLoaded=true;render();ntCheck();if($("m1").classList.contains("on")){document.querySelectorAll("#detail .sb").forEach(b=>{const x=cars.find(c=>c.id===b.dataset.sv);if(x)b.outerHTML=sb(x,22)})}},()=>{});
   }catch(e){}
