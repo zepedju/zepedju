@@ -978,10 +978,25 @@ function adUrl(id){return SHARE_BASE?SHARE_BASE.replace(/\/$/,"")+"/o/"+encodeUR
    Firefox na Androidu kasni s rješavanjem/odbijanjem promisea kad se meni zatvori; svaki ponovni pokušaj
    ili reload otvara meni iznova (npr. pri sljedećem dodiru). */
 function refreshAd(){if(!$("m1").classList.contains("on"))return;try{clearAd(curIdx);fillAd(curIdx)}catch(e){}}
+/* Firefox na Androidu: sistemski meni za dijeljenje (navigator.share) ostavlja zaostali intent koji se vraća pri sljedećem dodiru.
+   Zato ovdje koristimo vlastiti meni, bez navigator.share. */
+function shareSheet(x,url,title){
+  let o=$("shsheet");if(o)o.remove();
+  o=document.createElement("div");o.id="shsheet";
+  o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end";
+  const enc=encodeURIComponent,msg=title+" "+url;
+  const b=(l,fn)=>{const e=document.createElement("button");e.type="button";e.textContent=l;e.style.cssText="display:block;width:100%;padding:16px;border:0;border-bottom:1px solid #eee;background:#fff;color:#111;font:600 16px system-ui,sans-serif;text-align:left";e.onclick=()=>{o.remove();fn()};return e};
+  const box=document.createElement("div");box.style.cssText="width:100%;background:#fff;border-radius:16px 16px 0 0;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0)";
+  box.appendChild(b("WhatsApp",()=>{trackShare(x);window.open("https://wa.me/?text="+enc(msg),"_blank")}));
+  box.appendChild(b("Viber",()=>{trackShare(x);location.href="viber://forward?text="+enc(msg)}));
+  box.appendChild(b("Kopiraj link",async()=>{let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){try{const a=document.createElement("textarea");a.value=url;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove()}catch(e2){}}if(ok)trackShare(x);toast(ok?t("Link copied"):url)}));
+  box.appendChild(b("Zatvori",()=>{}));
+  o.appendChild(box);o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o)}
 var shareBusy=false;
 async function shareAd(x){
   if(shareBusy)return;
   const url=adUrl(x.id),title=(x.make+" "+x.model+" "+x.year).trim();
+  if(/Android.*Firefox/i.test(navigator.userAgent)){shareSheet(x,url,title);return}
   if(navigator.share){
     shareBusy=true;const t0=Date.now();
     const guard=setTimeout(()=>{shareBusy=false},1500);
