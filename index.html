@@ -980,6 +980,8 @@ function adUrl(id){return SHARE_BASE?SHARE_BASE.replace(/\/$/,"")+"/o/"+encodeUR
 function refreshAd(){if(!$("m1").classList.contains("on"))return;try{clearAd(curIdx);fillAd(curIdx)}catch(e){}}
 /* Firefox na Androidu: sistemski meni za dijeljenje (navigator.share) ostavlja zaostali intent koji se vraća pri sljedećem dodiru.
    Zato ovdje koristimo vlastiti meni, bez navigator.share. */
+/* true = sistemski meni i na Firefoxu (test); false = vlastiti meni (WhatsApp/Viber/Kopiraj) na Firefoxu za Android */
+var FF_SYSTEM_SHARE=true;
 function shareSheet(x,url,title){
   let o=$("shsheet");if(o)o.remove();
   o=document.createElement("div");o.id="shsheet";
@@ -996,7 +998,7 @@ var shareBusy=false;
 async function shareAd(x){
   if(shareBusy)return;
   const url=adUrl(x.id),title=(x.make+" "+x.model+" "+x.year).trim();
-  if(/Android.*Firefox/i.test(navigator.userAgent)){shareSheet(x,url,title);return}
+  if(!FF_SYSTEM_SHARE&&/Android.*Firefox/i.test(navigator.userAgent)){shareSheet(x,url,title);return}
   if(navigator.share){
     shareBusy=true;const t0=Date.now();
     const guard=setTimeout(()=>{shareBusy=false},1500);
