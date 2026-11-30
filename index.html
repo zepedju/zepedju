@@ -317,7 +317,7 @@ window.claude={use:async n=>{
    doc:id=>({get:async()=>{if(!PUB.includes(c))throw{code:403,message:"Not allowed"};const r=await rq(B+"?col=eq."+q(c)+"&id=eq."+q(id)+"&select=data");return{exists:!!(r&&r[0]),data:()=>r&&r[0]&&r[0].data}},
     set:async d=>{await api({action:"write",col:c,id,op:"set",data:d});fire(c)},
     delete:async()=>{await api({action:"write",col:c,id,op:"delete"});fire(c)}}),
-   onSnapshot:(cb,er)=>{let last="",stop=false;const f=async()=>{if(stop||document.hidden)return;try{const r=await list(c),k=JSON.stringify(r);if(k!==last){last=k;cb({docs:r.map(x=>({id:x.id,data:()=>x.data}))})}}catch(e){er&&er(e)}};
+   onSnapshot:(cb,er)=>{let last="",stop=false,seq=0;const f=async()=>{if(stop||document.hidden)return;const my=++seq;try{const r=await list(c);if(my!==seq)return;const k=JSON.stringify(r);if(k!==last){last=k;cb({docs:r.map(x=>({id:x.id,data:()=>x.data}))})}}catch(e){er&&er(e)}};
     (subs[c]=subs[c]||[]).push(f);f();const t=setInterval(f,6000);return()=>{stop=true;clearInterval(t)}}})}}
  const K="ap_",ld=c=>{try{return JSON.parse(localStorage.getItem(K+c)||"{}")}catch(e){return{}}},sv=(c,o)=>localStorage.setItem(K+c,JSON.stringify(o)),snap=c=>({docs:Object.entries(ld(c)).map(([id,v])=>({id,data:()=>v}))});
  return{collection:c=>({
@@ -1351,10 +1351,10 @@ function ntRender(){const g=$("grid");g.classList.remove("fb");g.classList.add("
 $("grid").addEventListener("click",e=>{if(view!=="notifs")return;
   if(e.target.closest(".ntclr")){inPut([]);ntRender();return}
   const r=e.target.closest(".ntr");if(!r)return;const id=r.dataset.ntc;if(cars.find(c=>c.id===id))open(id)});
-async function setStatus(x,v){if((x.st||"")===v||!db)return;const d={...x};delete d.id;d.st=v;
-  try{await db.collection("cars").doc(x.id).set(d);x.st=v;const p=curPanel(),sc=p?p.scrollTop:0;refreshAd();if(p)setTimeout(()=>{p.scrollTop=sc},0);render();
+async function setStatus(x,v){const cu=cars.find(c=>c.id===x.id)||x;if((cu.st||"")===v||!db)return;const prev=cu.st||"",p0=curPanel(),sg=p0&&p0.querySelector(".stsg"),setOn=k=>{if(sg)sg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===k))};setOn(v);const d={...cu};delete d.id;d.st=v;
+  try{await db.collection("cars").doc(x.id).set(d);x.st=v;const c2=cars.find(c=>c.id===x.id);if(c2)c2.st=v;const p=curPanel(),sc=p?p.scrollTop:0;refreshAd();if(p)setTimeout(()=>{p.scrollTop=sc},0);render();
     toast(t(v==="sold"?"Marked as sold":v==="res"?"Marked as reserved":"Listing is active"))}
-  catch(e){toast("Error: "+(e.code||e.message||""))}}
+  catch(e){setOn(prev);toast("Error: "+(e.code||e.message||""))}}
 /* === Obavještenja (push): sačuvana vozila (pad cijene / status) i sačuvane pretrage (novi oglasi) === */
 /* Javni VAPID ključ -> prave push notifikacije i kad je aplikacija zatvorena (vidi NOTIFIKACIJE-SETUP.md).
    Prazno = push obavještenja stižu samo dok je stranica otvorena u pregledaču. */
