@@ -1012,34 +1012,36 @@ function shareSheet(x,url,title){
    "#shsheet .sht{font-weight:700;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#shsheet .shs{color:var(--mu,#777);font-size:13px;margin-top:2px}"+
    "#shsheet .shgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}"+
    "#shsheet .sha{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:inherit;font:600 12px system-ui,sans-serif;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}"+
-   "#shsheet .shc{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}#shsheet .shc svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}"+
+   "#shsheet .shc{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}#shsheet .shc svg{width:30px;height:30px;display:block}"+
    "#shsheet .sha:active .shc{transform:scale(.93)}"+
    "#shsheet .shx{display:block;width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:var(--in,#f1f1f1);color:inherit;font:600 15px system-ui,sans-serif}";
    document.head.appendChild(st)}
   o=document.createElement("div");o.id="shsheet";
   const enc=encodeURIComponent,msg=title+" "+url,close=()=>{o.classList.remove("on");setTimeout(()=>o.remove(),180)};
   const copy=async()=>{let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){try{const a=document.createElement("textarea");a.value=url;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove()}catch(e2){}}if(ok)trackShare(x);toast(ok?t("Link copied"):url)};
-  const go=h=>{trackShare(x);location.href=h};
+  const openApp=(scheme,web,noTrack)=>{if(!noTrack)trackShare(x);let gone=false;const f=()=>{if(document.hidden)gone=true};document.addEventListener("visibilitychange",f);
+    if(scheme)location.href=scheme;else{location.href=web;return}
+    setTimeout(()=>{document.removeEventListener("visibilitychange",f);if(!gone&&!document.hidden&&web)location.href=web},1500)};
+  const W='fill="#fff"',S='fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
   const IC={
-   wa:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12z"/><path d="M9 8.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a3.5 3.5 0 0 1-1.6-1.6l.8-1-1-2z"/></svg>',
-   vb:'<svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M9 8c0 3 2 5 5 5l1-1-1.5-1.5-.8.6a3 3 0 0 1-1.4-1.4l.6-.8L10.5 7z"/></svg>',
-   tg:'<svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 3z"/><path d="M9 13l8-6"/></svg>',
-   ms:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
-   sms:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21l3-4"/><path d="M8 10h8M8 13h5"/></svg>',
-   ml:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
-   ig:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="16.8" cy="7.2" r=".6"/></svg>',
-   fb:'<svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v5h4v-5h3l1-4h-4V8.5A.5.5 0 0 1 14 8z"/></svg>',
-   cp:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
-   mo:'<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>'};
+   wa:`<svg viewBox="0 0 24 24"><path ${W} d="M12.04 2.5A9.45 9.45 0 0 0 3.9 16.7L2.6 21.5l4.9-1.3a9.45 9.45 0 1 0 4.54-17.7zm0 17.3c-1.4 0-2.8-.4-4-1.1l-.3-.2-2.9.8.8-2.8-.2-.3a7.8 7.8 0 1 1 6.6 3.6z"/><path ${W} d="M16.6 14.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-1.4-.7-2.4-1.3-3.3-2.9-.2-.3.2-.3.7-1.1.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.7.7-1 1.5-1 2.4.1 1.1.5 2.1 1.2 3 1.3 1.8 2.9 3.3 5.1 4 .7.2 1.2.3 1.7.2.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.3-.2-.5-.3z"/></svg>`,
+   vb:`<svg viewBox="0 0 24 24"><path ${W} d="M12.2 2.5c-3.2 0-5.1.2-6.6 1.1C4 4.6 3.4 6.8 3.4 10.2c0 2.9.5 5 2.2 6.1.5.3 1 .5 1.5.6v3.2c0 .5.6.7.9.4l2.8-3c.4 0 .9.1 1.4.1 3.2 0 5.1-.2 6.6-1.1 1.6-1 2.2-3.2 2.2-6.6s-.6-5.6-2.2-6.6c-1.5-.9-3.4-1.1-6.6-1.1z"/><path fill="BG" d="M9.4 6.6c-.3-.1-.7 0-1 .2-.6.5-.9 1.1-.7 1.9.5 2.7 2.7 5.2 5.4 6.4.8.3 1.4 0 2-.5.3-.3.4-.7.2-1l-1-1.3c-.2-.3-.6-.3-.9-.1l-.6.4c-.1.1-.3.1-.4 0-.9-.5-1.8-1.4-2.3-2.3-.1-.1 0-.3.1-.4l.4-.4c.2-.2.3-.6.1-.9L9.9 7c-.1-.2-.3-.4-.5-.4z"/></svg>`,
+   tg:`<svg viewBox="0 0 24 24"><path ${W} d="M21.4 3.7 2.9 10.9c-.9.4-.9 1.1-.2 1.3l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.2-2.1 4.5 3.3c.8.5 1.4.2 1.6-.8l3-14.3c.3-1.2-.4-1.7-1.3-1.3z"/><path fill="BG" d="m8.5 13.4 9.2-5.8c.4-.3.8-.1.5.2l-7.6 7-.3 3.2z"/></svg>`,
+   ms:`<svg viewBox="0 0 24 24"><path ${W} d="M12 2.2C6.5 2.2 2.2 6.3 2.2 11.5c0 2.8 1.2 5.2 3.2 6.9v3.4l3.1-1.7c1 .3 2.2.4 3.5.4 5.5 0 9.8-4.1 9.8-9.2S17.5 2.2 12 2.2z"/><path fill="BG" d="m5.9 14.4 3.6-5.7 2.9 3 3.1-3-3.6 5.7-2.9-3z"/></svg>`,
+   ig:`<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" ${S} stroke-width="1.9"/><circle cx="12" cy="12" r="4" ${S} stroke-width="1.9"/><circle cx="17.1" cy="6.9" r="1.15" ${W}/></svg>`,
+   fb:`<svg viewBox="0 0 24 24"><path ${W} d="M13.6 21.5v-8.1h2.7l.5-3.3h-3.2V8c0-.9.4-1.7 1.8-1.7h1.5V3.4c-.3 0-1.3-.2-2.5-.2-2.6 0-4.2 1.5-4.2 4.3v2.6H7.5v3.3h2.7v8.1z"/></svg>`,
+   sms:`<svg viewBox="0 0 24 24"><path ${W} d="M5 3.5h14a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5h-6.3l-4.2 3.6c-.5.4-1.2.1-1.2-.6v-3H5A2.5 2.5 0 0 1 2.5 15V6A2.5 2.5 0 0 1 5 3.5z"/><path d="M7.5 8.5h9M7.5 12h6" stroke="BG" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>`,
+   ml:`<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.6" ${S}/><path d="m4 7.5 8 5.8 8-5.8" ${S}/></svg>`,
+   cp:`<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11.5" height="11.5" rx="2.6" ${S}/><path d="M5.5 15.5H5A2.5 2.5 0 0 1 2.5 13V5A2.5 2.5 0 0 1 5 2.5h8A2.5 2.5 0 0 1 15.5 5v.5" ${S}/></svg>`};
   const items=[
-   ["WhatsApp","#25D366",IC.wa,()=>{trackShare(x);window.open("https://wa.me/?text="+enc(msg),"_blank")}],
-   ["Viber","#7360F2",IC.vb,()=>go("viber://forward?text="+enc(msg))],
-   ["Telegram","#2AABEE",IC.tg,()=>{trackShare(x);window.open("https://t.me/share/url?url="+enc(url)+"&text="+enc(title),"_blank")}],
-   ["Messenger","#0A7CFF",IC.ms,()=>go("fb-messenger://share?link="+enc(url))],
-   ["Instagram","#E1306C",IC.ig,async()=>{await copy();setTimeout(()=>{window.open("https://www.instagram.com/direct/inbox/","_blank")},400)}],
-   ["Facebook","#1877F2",IC.fb,()=>{trackShare(x);window.open("https://www.facebook.com/sharer/sharer.php?u="+enc(url),"_blank")}],
-   ["SMS","#34A853",IC.sms,()=>go("sms:?body="+enc(msg))],
-   ["E-pošta","#8E8E93",IC.ml,()=>go("mailto:?subject="+enc(title)+"&body="+enc(msg))],
+   ["WhatsApp","#25D366",IC.wa,()=>openApp("whatsapp://send?text="+enc(msg),"https://wa.me/?text="+enc(msg))],
+   ["Viber","#7360F2",IC.vb,()=>openApp("viber://forward?text="+enc(msg),"")],
+   ["Telegram","#2AABEE",IC.tg,()=>openApp("tg://msg_url?url="+enc(url)+"&text="+enc(title),"https://t.me/share/url?url="+enc(url)+"&text="+enc(title))],
+   ["Messenger","#0A7CFF",IC.ms,()=>openApp("fb-messenger://share?link="+enc(url),"")],
+   ["Instagram","#D6249F",IC.ig,()=>{copy();setTimeout(()=>openApp("instagram://","https://www.instagram.com/direct/inbox/",true),350)}],
+   ["Facebook","#1877F2",IC.fb,()=>openApp(null,"https://www.facebook.com/sharer/sharer.php?u="+enc(url))],
+   ["SMS","#34A853",IC.sms,()=>openApp("sms:?body="+enc(msg),"")],
+   ["E-pošta","#6B7280",IC.ml,()=>openApp("mailto:?subject="+enc(title)+"&body="+enc(msg),"")],
    ["Kopiraj link","#FF5A67",IC.cp,copy]];
   const box=document.createElement("div");box.className="shb";
   const img=x.imgs&&x.imgs[0]?x.imgs[0]:"";
@@ -1048,7 +1050,7 @@ function shareSheet(x,url,title){
   if(img)box.querySelector(".shi").style.backgroundImage="url('"+String(img).replace(/'/g,"%27")+"')";
   box.querySelector(".shx").textContent="Zatvori";box.querySelector(".shx").onclick=close;
   const grid=box.querySelector(".shgrid");
-  items.forEach(([l,c,ic,fn])=>{const b=document.createElement("button");b.type="button";b.className="sha";b.innerHTML='<span class="shc" style="background:'+c+'">'+ic+'</span><span></span>';b.lastChild.textContent=l;b.onclick=()=>{close();fn()};grid.appendChild(b)});
+  items.forEach(([l,c,ic,fn])=>{const b=document.createElement("button");b.type="button";b.className="sha";b.innerHTML='<span class="shc" style="background:'+(l==="Instagram"?"linear-gradient(45deg,#FEDA75 0%,#FA7E1E 25%,#D62976 50%,#962FBF 75%,#4F5BD5 100%)":c)+'">'+ic.replace(/BG/g,c)+'</span><span></span>';b.lastChild.textContent=l;b.onclick=()=>{close();fn()};grid.appendChild(b)});
   o.appendChild(box);o.onclick=e=>{if(e.target===o)close()};document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add("on"))}
 var shareBusy=false;
 async function shareAd(x){
