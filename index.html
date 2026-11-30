@@ -299,11 +299,14 @@ window.claude={use:async n=>{
  if(SB_URL&&SB_KEY){
   const H={apikey:SB_KEY,"Content-Type":"application/json"};if(!SB_KEY.startsWith("sb_"))H.Authorization="Bearer "+SB_KEY;const B=SB_URL.replace(/\/$/,"").replace(/\/rest\/v1$/,"")+"/rest/v1/docs",q=encodeURIComponent;
   const rq=async(u,o)=>{const r=await fetch(u,{headers:H,...o});if(!r.ok)throw{code:r.status,message:await r.text()};return r.status===204?null:r.json().catch(()=>null)};
-  const list=async c=>(await rq(B+"?col=eq."+q(c)+"&select=id,data"))||[];
+  const API=SB_URL.replace(/\/$/,"").replace(/\/rest\/v1$/,"")+"/functions/v1/api",PUB=["cars","verified","stats"],tok=()=>{try{return localStorage.getItem("tok")||""}catch(e){return""}};
+  const api=async o=>{const r=await fetch(API,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({token:tok(),...o})});let j={};try{j=await r.json()}catch(e){}if(!r.ok){if(r.status===401){try{localStorage.removeItem("tok")}catch(x){}}throw{code:r.status,message:j.error||("HTTP "+r.status)}}return j};
+  window.apiCall=api;window.dbRefresh=()=>Object.keys(subs).forEach(fire);
+  const list=async c=>PUB.includes(c)?((await rq(B+"?col=eq."+q(c)+"&select=id,data"))||[]):((c==="saves"||c==="searches")&&tok()?((await api({action:"read",col:c})).rows||[]):[]);
   return{collection:c=>({
-   doc:id=>({get:async()=>{const r=await rq(B+"?col=eq."+q(c)+"&id=eq."+q(id)+"&select=data");return{exists:!!(r&&r[0]),data:()=>r&&r[0]&&r[0].data}},
-    set:async d=>{await rq(B+"?on_conflict=col,id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({col:c,id,data:d})});fire(c)},
-    delete:async()=>{await rq(B+"?col=eq."+q(c)+"&id=eq."+q(id),{method:"DELETE"});fire(c)}}),
+   doc:id=>({get:async()=>{if(!PUB.includes(c))throw{code:403,message:"Not allowed"};const r=await rq(B+"?col=eq."+q(c)+"&id=eq."+q(id)+"&select=data");return{exists:!!(r&&r[0]),data:()=>r&&r[0]&&r[0].data}},
+    set:async d=>{await api({action:"write",col:c,id,op:"set",data:d});fire(c)},
+    delete:async()=>{await api({action:"write",col:c,id,op:"delete"});fire(c)}}),
    onSnapshot:(cb,er)=>{let last="",stop=false;const f=async()=>{if(stop||document.hidden)return;try{const r=await list(c),k=JSON.stringify(r);if(k!==last){last=k;cb({docs:r.map(x=>({id:x.id,data:()=>x.data}))})}}catch(e){er&&er(e)}};
     (subs[c]=subs[c]||[]).push(f);f();const t=setInterval(f,6000);return()=>{stop=true;clearInterval(t)}}})}}
  const K="ap_",ld=c=>{try{return JSON.parse(localStorage.getItem(K+c)||"{}")}catch(e){return{}}},sv=(c,o)=>localStorage.setItem(K+c,JSON.stringify(o)),snap=c=>({docs:Object.entries(ld(c)).map(([id,v])=>({id,data:()=>v}))});
@@ -923,7 +926,7 @@ $("m3").onclick=e=>{if(e.target===$("m3"))$("m3").classList.remove("on")};
 function setMode(m){if(m)mode=m;$("a-tin").className="btn"+(mode==="in"?"":" ghost");$("a-tup").className="btn"+(mode==="up"?"":" ghost");$("a-phone").hidden=mode!=="up";$("a-city").hidden=!(mode==="up"||needCity);const l=t(mode==="up"?"Sign up":"Log in");$("a-go").textContent=l;$("a-title").textContent=l;$("a-msg").textContent=""}
 $("a-tin").onclick=()=>setMode("in");$("a-tup").onclick=()=>setMode("up");
 async function hashPw(p,salt){const e=new TextEncoder(),k=await crypto.subtle.importKey("raw",e.encode(p),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:e.encode(salt),iterations:100000,hash:"SHA-256"},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function setUser(name,d){uid=name;profile={name,phone:d.phone||"",city:d.city||"",email:d.email||""};try{localStorage.setItem("sess",name)}catch(e){}$("m3").classList.remove("on");acct();render();ntCheck();if(VAPID_PUBLIC&&db&&pushSupported()&&Notification.permission==="granted")setTimeout(()=>pushSetup(true).catch(()=>{}),500)}
+function setUser(name,d){uid=name;profile={name,phone:d.phone||"",city:d.city||"",email:d.email||""};try{localStorage.setItem("sess",name)}catch(e){}$("m3").classList.remove("on");try{window.dbRefresh&&window.dbRefresh()}catch(e){}acct();render();ntCheck();if(VAPID_PUBLIC&&db&&pushSupported()&&Notification.permission==="granted")setTimeout(()=>pushSetup(true).catch(()=>{}),500)}
 $("a-go").onclick=async()=>{
   const u=$("a-user").value.trim().toLowerCase(),p=$("a-pass").value,msg=$("a-msg");
   if(!/^[a-z0-9_.]{3,20}$/.test(u)){msg.textContent="Username: 3-20 letters, numbers, _ or .";return}
@@ -931,23 +934,27 @@ $("a-go").onclick=async()=>{
   if(!db){msg.textContent="Service unavailable. Open this page while signed in to claude.ai.";return}
   $("a-go").disabled=true;msg.textContent="";
   try{
-    const ref=db.collection("accounts").doc(u),s=await ref.get();
     if(mode==="up"){
       const ph=$("a-phone").value.trim();
-      if(s.exists)msg.textContent="That username is taken.";
-      else if(ph.length<6)msg.textContent="Enter a valid phone number.";
+      if(ph.length<6)msg.textContent="Enter a valid phone number.";
       else if(!$("a-city").value)msg.textContent="Choose your city.";
-      else{const salt=crypto.randomUUID(),hash=await hashPw(p,salt),d={salt,hash,phone:ph,city:$("a-city").value,created:Date.now()};await ref.set(d);needCity=false;setUser(u,d);$("a-pass").value=""}
+      else{
+        let r=null;
+        try{r=await window.apiCall({action:"register",u,p,phone:ph,city:$("a-city").value})}catch(er){if(er.code===409)msg.textContent="That username is taken.";else throw er}
+        if(r){try{localStorage.setItem("tok",r.token)}catch(x){}needCity=false;setUser(u,r.profile);$("a-pass").value=""}
+      }
     }else{
-      const d=s.exists&&s.data();
-      if(!d||(await hashPw(p,d.salt))!==d.hash)msg.textContent="Wrong username or password.";
-      else if(!d.city&&!$("a-city").value){needCity=true;setMode();msg.textContent="Choose your city to continue."}
-      else{if(!d.city){const nd={...d,city:$("a-city").value};await ref.set(nd);needCity=false;setUser(u,nd)}else{needCity=false;setUser(u,d)}$("a-pass").value=""}
+      let r=null;
+      try{r=await window.apiCall({action:"login",u,p,city:$("a-city").value||""})}catch(er){if(er.code===403)msg.textContent="Wrong username or password.";else throw er}
+      if(r){
+        if(r.needCity){needCity=true;setMode();msg.textContent="Choose your city to continue."}
+        else{try{localStorage.setItem("tok",r.token)}catch(x){}needCity=false;setUser(u,r.profile);$("a-pass").value=""}
+      }
     }
   }catch(e){msg.textContent="Error: "+(e.code||"")+" "+String(e.message||"try again").slice(0,160)}
   $("a-go").disabled=false};
 function acct(){$("out").hidden=!profile;try{$("adm").hidden=!adminOn()}catch(e){}document.body.classList.toggle("lo",!profile);if(!profile&&view!=="all")setView("all")}
-$("out").onclick=()=>{profile=null;uid=null;try{localStorage.removeItem("sess")}catch(e){}closeAd();$("m2").classList.remove("on");$("m5").classList.remove("on");$("a-pass").value="";setMode("in");acct()};
+$("out").onclick=()=>{profile=null;uid=null;try{localStorage.removeItem("sess");localStorage.removeItem("tok")}catch(e){}try{window.dbRefresh&&window.dbRefresh()}catch(e){}closeAd();$("m2").classList.remove("on");$("m5").classList.remove("on");$("a-pass").value="";setMode("in");acct()};
 function pick(){const fs=[...$("f-img").files].slice(0,15);$("pickt").textContent=fs.length?fs.length+" "+t("photos"):t("Add photos");$("prev").innerHTML="";fs.forEach(f=>{const i=document.createElement("img");i.src=URL.createObjectURL(f);$("prev").appendChild(i)})}
 $("f-img").onchange=pick;
 function shrink(file,max,q){return new Promise((res,rej)=>{
@@ -1095,9 +1102,10 @@ var REP_L={fake:"Lažan oglas",dup:"Duplikat",scam:"Prevara",other:"Ostalo"};
 function admRefresh(){const m=$("m9");if(m&&m.classList.contains("on"))renderAdm()}
 function admWhen(ts){try{return new Date(ts).toLocaleString("bs-BA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}catch(e){return""}}
 function admTitle(x){return[x.make,x.model,x.year].filter(Boolean).join(" ")||x.id}
+async function repLoad(){if(!adminOn())return;try{const j=await admCall("reports",{},"api");repErr="";repDocs=(j.rows||[]).map(d=>({id:d.id,...d.data}))}catch(e){repErr=(e&&(e.message||e.code))||"error"}admRefresh()}
 function openAdm(){
   if(!adminOn()||!db)return;
-  if(!repSub){repSub=true;db.collection("reports").onSnapshot(s=>{repErr="";repDocs=s.docs.map(d=>({id:d.id,...d.data()}));admRefresh()},e=>{repErr=(e&&(e.code||e.message))||"error";admRefresh()})}
+  if(!repSub){repSub=true;setInterval(()=>{const m=$("m9");if(m&&m.classList.contains("on"))repLoad()},15000)}setTimeout(repLoad,50);
   const el=$("admp");
   el.innerHTML='<h2>Admin</h2><div class="seg" id="admt"><button type="button" data-k="rep">Prijave</button><button type="button" data-k="ads">Oglasi</button><button type="button" data-k="sel">Prodavci</button></div><input id="admq" placeholder="Pretraga…" autocomplete="off"><div id="admb"></div><button class="btn ghost" id="admx" style="width:100%;justify-content:center;margin-top:10px"><span>Zatvori</span></button>';
   admTab="rep";admQ="";
@@ -1130,9 +1138,9 @@ function renderAdm(){
   const sc=b.scrollTop;b.innerHTML=h;b.scrollTop=sc}
 var admPw="";
 /* Admin radnje idu preko Supabase Edge Function "admin-action" koja provjerava lozinku na serveru. */
-async function admCall(action,payload){
+async function admCall(action,payload,fn){
   if(!admPw){admPw=prompt("Admin lozinka")||"";if(!admPw)throw{message:"Otkazano"}}
-  const r=await fetch(SB_URL.replace(/\/$/,"")+"/functions/v1/admin-action",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({user:profile&&profile.name,password:admPw,action,...payload})});
+  const r=await fetch(SB_URL.replace(/\/$/,"")+"/functions/v1/"+(fn||"admin-action"),{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({user:profile&&profile.name,password:admPw,action,...payload})});
   let j={};try{j=await r.json()}catch(e){}
   if(r.status===403){admPw="";throw{message:"Pogrešna lozinka ili nemaš dozvolu"}}
   if(!r.ok)throw{message:j.error||("HTTP "+r.status)};
@@ -1233,9 +1241,7 @@ P.eye='<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" c
 Object.assign(D,{"Views":["Pregledi"],"Shares":["Dijeljenja"]});
 var seenV={};
 function dayKey(ms){const d=new Date(ms||Date.now());return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-async function bumpStat(id,k){if(!db)return;try{const r=db.collection("stats").doc(id),g=await r.get(),d=(g.exists&&g.data())||{};d[k]=(Number(d[k])||0)+1;
-  const dy=(d.days&&typeof d.days==="object")?d.days:{},dk=dayKey();dy[dk]=dy[dk]||{};dy[dk][k]=(Number(dy[dk][k])||0)+1;
-  const ks=Object.keys(dy).sort();while(ks.length>90)delete dy[ks.shift()];d.days=dy;await r.set(d)}catch(e){}}
+async function bumpStat(id,k){if(!db||!window.apiCall)return;try{await window.apiCall({action:"stat",id,k,day:dayKey()})}catch(e){}}
 var phCar=null,phHit=false;
 function trackContact(){if(!phCar||phHit)return;phHit=true;const x=phCar;if(!db||(uid&&x.owner===uid))return;bumpStat(x.id,"c")}
 function statChart(days,k){const W=320,H=120,pb=18,pt=12,n=14,arr=[];for(let i=n-1;i>=0;i--){const ms=Date.now()-i*864e5,dk=dayKey(ms);arr.push({ms,v:Number(((days||{})[dk]||{})[k])||0})}
@@ -1454,7 +1460,7 @@ if(pushSupported()&&Notification.permission==="granted")swReg();
     const user=await claude.use("user");
     db=await claude.use("db");assets=await claude.use("assets");
     try{isAdmin=user?!!(await user.isOwner()):false}catch(e){}
-    try{const su=localStorage.getItem("sess");if(su){const ps=await db.collection("accounts").doc(su).get();if(ps.exists)setUser(su,ps.data())}}catch(e){}
+    try{if(localStorage.getItem("tok")){const j=await window.apiCall({action:"me"});setUser(j.user,j.profile)}}catch(e){}
     $("imgnote").textContent=assets?"Up to 15 photos.":"Photo upload is not enabled for this account, so up to 2 small photos are saved in compact form.";acct();applyLang();
     if(!db)return;
     db.collection("cars").onSnapshot(s=>{cars=s.docs.map(d=>({id:d.id,...d.data()}));carsLoaded=true;render();deepOpen();ntCheck();try{admRefresh()}catch(e){}},()=>{});
