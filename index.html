@@ -775,7 +775,7 @@ function setSel(id,v){const s=$(id);if(v===""||v==null)return;v=String(v);if(![.
 function formMode(e){const h=document.querySelector("#m2 .sheet h2");if(h)h.textContent=t(e?"Edit ad":"Post your car");$("save").textContent=t(e?"Save changes":"Publish")}
 function exRender(){const c=$("f-exist");c.innerHTML="";(editing?editing.imgs:[]).forEach((u,i)=>{const d=document.createElement("div");d.className="xi";d.innerHTML='<img src="'+esc(u)+'" alt=""><b data-i="'+i+'">\u00d7</b>';c.appendChild(d)})}
 $("f-exist").onclick=e=>{const b=e.target.closest("b");if(b&&editing){editing.imgs.splice(+b.dataset.i,1);exRender()}};
-function editAd(x){const w=editWait(x);if(w>0){const dm=curPanel()&&curPanel().querySelector(".dmsg");if(dm)dm.textContent=t("You can edit this ad again in")+" "+fmtWait(w);return}
+function editAd(x){
  closeAd();$("m2").classList.add("on");$("reset").onclick();
  editing={id:x.id,imgs:(x.imgs||[]).slice()};formMode(true);exRender();
  $("f-make").value=mkShort(x.make);gateM();$("f-model").value=x.model;gateM();$("f-gen").value=x.gen||"";$("f-ver").value=x.ver||"";gateM();
@@ -828,9 +828,9 @@ $("save").onclick=async()=>{
       }
     }
     if(files.length&&!imgs.length){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent=(warn||"Photo upload failed.")+" Photos were cleared. Please pick different photos.";$("f-img").value="";pick();$("save").disabled=false;$("msg").scrollIntoView({block:"nearest"});return}
-    let id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),edited=0,stv="",opv=0,pdv=0,phv=[{t:Date.now(),p:+$("f-price").value.trim()}];
-    if(editing){id=editing.id;const cur=await db.collection("cars").doc(id).get(),cd=cur&&cur.exists?cur.data():null;if(!cd)throw{message:"This ad no longer exists."};if(cd.owner!==uid)throw{message:"You can only edit your own ads."};const w=editWait(cd);if(w>0)throw{message:t("You can edit this ad again in")+" "+fmtWait(w)};edited=Date.now();stv=cd.st||"";{const np=+v("f-price");opv=np<cd.price?Math.max(cd.op||0,cd.price):((cd.op&&cd.op>np)?cd.op:0);pdv=np<cd.price?Date.now():(cd.pd||cd.edited||0);phv=phList(cd).map(o=>({t:o.t,p:o.p}));if(np!==Number(cd.price))phv.push({t:Date.now(),p:np});phv=phv.slice(-30)}}
-    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value.split("|")[0],gn:$("f-gear").value.split("|")[1]||"",city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,nm:(regv==="1"||ownv==="dom")?nmv==="1":"",nb:(regv==="0"&&ownv==="for")?nbv==="1":"",ng:!((regv==="0"&&ownv==="for")||((regv==="1"||ownv==="dom")&&nmv==="0"))&&ngv==="1",desc:v("f-desc"),imgs:editing?editing.imgs.concat(imgs).slice(0,15):imgs,seller:profile?cap(profile.name):"",owner:uid,created:Date.now(),edited,st:stv,op:opv,pd:pdv,ph:phv});
+    let id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),edited=0,cr=Date.now(),bp=0,stv="",opv=0,pdv=0,phv=[{t:Date.now(),p:+$("f-price").value.trim()}];
+    if(editing){id=editing.id;const cur=await db.collection("cars").doc(id).get(),cd=cur&&cur.exists?cur.data():null;if(!cd)throw{message:"This ad no longer exists."};if(cd.owner!==uid)throw{message:"You can only edit your own ads."};edited=Date.now();cr=cd.created||Date.now();bp=cd.bumped||0;stv=cd.st||"";{const np=+v("f-price");opv=np<cd.price?Math.max(cd.op||0,cd.price):((cd.op&&cd.op>np)?cd.op:0);pdv=np<cd.price?Date.now():(cd.pd||cd.edited||0);phv=phList(cd).map(o=>({t:o.t,p:o.p}));if(np!==Number(cd.price))phv.push({t:Date.now(),p:np});phv=phv.slice(-30);if(np!==Number(cd.price)&&!bumpLeft(cd))bp=Date.now()}}
+    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value.split("|")[0],gn:$("f-gear").value.split("|")[1]||"",city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,nm:(regv==="1"||ownv==="dom")?nmv==="1":"",nb:(regv==="0"&&ownv==="for")?nbv==="1":"",ng:!((regv==="0"&&ownv==="for")||((regv==="1"||ownv==="dom")&&nmv==="0"))&&ngv==="1",desc:v("f-desc"),imgs:editing?editing.imgs.concat(imgs).slice(0,15):imgs,seller:profile?cap(profile.name):"",owner:uid,created:cr,bumped:bp,edited,st:stv,op:opv,pd:pdv,ph:phv});
     $("m2").classList.remove("on");editing=null;formMode(false);exRender();
     ["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();$("f-body").selectedIndex=0;regv="1";ownv="dom";nmv="1";nbv="";ngv="0";$("f-regd").value="";segUpd();
   }catch(e){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent="Could not publish: "+(e.code||"")+" "+(e.message||"error");$("msg").scrollIntoView({block:"nearest"})}
@@ -1258,7 +1258,7 @@ $("afl").onclick=e=>{const b=e.target.closest(".ac");if(!b)return;const r=b.data
 /* === Podigni oglas (jednom u BUMP_DAYS dana) === */
 P.up='<path d="M12 19V5M5 12l7-7 7 7"/>';
 Object.assign(D,{"Refresh listing":["Osvježi oglas"],"Refresh available in":["Osvježavanje dostupno za"],"d":["d."],"h":["h"],"Listing refreshed":["Oglas je osvježen i vraćen na vrh liste"]});
-var BUMP_DAYS=3;
+var BUMP_DAYS=2;
 function bumpT(x){return Math.max(x.created||0,x.bumped||0)}
 function bumpLeft(x){return Math.max(0,bumpT(x)+BUMP_DAYS*864e5-Date.now())}
 function bumpBtn(x){const l=bumpLeft(x),d=Math.floor(l/864e5),h=Math.ceil((l%864e5)/36e5);
