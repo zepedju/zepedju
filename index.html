@@ -137,6 +137,8 @@ body.mc .afl{display:none}
 .stb{display:inline-flex;align-items:center;gap:3px;padding:2px 6px 2px 5px;border-radius:999px;font-weight:800;font-size:8px;letter-spacing:.3px;text-transform:uppercase;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);opacity:.5;pointer-events:none}
 .stb::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.9}
 .stb.sold{background:#d62839}.stb.res{background:#f59e0b;color:#1f1300}
+.stb.urgent{background:#9333ea}
+.stsg button{padding:8px 2px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 8px}.vsel{display:inline-flex;align-items:center;gap:4px;color:#16a34a;font-weight:700}.phc{margin:16px 0 4px;padding:12px;border:1px solid var(--bd);border-radius:12px}
 .phc h3,.stx h3{margin:0 0 8px;font-size:16px}
 .phc svg,.stx svg{display:block;width:100%;height:auto;overflow:visible}
@@ -725,7 +727,7 @@ function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelect
   const simTop=false;p.innerHTML=`${x.imgs&&x.imgs.length?`<div class="gal"></div>`:""}${simTop?simHtml(x,1):""}
   <div class="dh"><h2>${esc(dTitle(x))}<span class="dsub">${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2><button class="ib shr" aria-label="${esc(t("Share"))}" title="${esc(t("Share"))}">${ic("share",22)}</button>${sb(x,22)}</div><div class="pr"><div class="p">${prc(x)}</div>${mine?`<button class="ib ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
   <div class="note agod">${ago(bumpT(x))}</div>${mine?`<div class="note stt"></div>`:""}
-  ${stbadge(x,"stb-d")}${dropbadge(x,"stb-d")}${mine?`<div class="fs"><div class="fl">${esc(t("Listing status"))}</div><div class="seg stsg" style="grid-template-columns:repeat(3,1fr)">${[["",t("Active")],["res",t("Reserved")],["sold",t("Sold")]].map(([v,l])=>`<button type="button" data-v="${v}" class="${(x.st||"")===v?"on":""}">${esc(l)}</button>`).join("")}</div></div>${x.st!=="sold"?bumpBtn(x):""}`:""}
+  ${stbadge(x,"stb-d")}${dropbadge(x,"stb-d")}${mine?`<div class="fs"><div class="fl">${esc(t("Listing status"))}</div><div class="seg stsg" style="grid-template-columns:repeat(4,1fr)">${[["",t("Active")],["urgent",t("Urgent")],["res",t("Reserved")],["sold",t("Sold")]].map(([v,l])=>`<button type="button" data-v="${v}" class="${(x.st||"")===v?"on":""}">${esc(l)}</button>`).join("")}</div></div>${x.st!=="sold"?bumpBtn(x):""}`:""}
   <div class="sg">${sc("engine",t("Power"),x.pw?x.pw+" kW ("+Math.round(x.pw*1.35962)+" "+t("hp")+")":"")}${sc("shift",t("Transmission"),t(x.gear)+(x.gn?" \u00b7 "+x.gn:""))}${sc("car",t("Body type"),x.body?t(x.body):"")}${sc("drive",t("Drive"),x.dr?t(DRN[x.dr]||x.dr):"")}${typeof x.cmp==="boolean"?sc("swap",t("Trade-in"),t(x.cmp?"Trade-in OK":"No trade-in")):""}${sc("pin",t("City"),x.city)}${infoB(x)}</div>
   ${phHtml(x)}${sellerRow(x)}${x.desc?`<p class="desc">${esc(x.desc)}</p><button class="more" hidden>${t("Show more")}</button>`:""}
   ${x.phone?`<button class="btn call">${ic("phone",18)}${esc(x.phone)}</button>`:""}
@@ -1204,7 +1206,7 @@ $("m9").onclick=e=>{if(e.target===$("m9"))$("m9").classList.remove("on")};
 
 /* === Filteri i oznake Rezervisano / Prodato === */
 P.sliders='<path d="M3 6h7M18 6h3M3 12h3M14 12h7M3 18h9M20 18h1"/><circle cx="14" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="16" cy="18" r="2.5"/>';
-Object.assign(D,{"Filters":["Filteri"],"Mileage":["Kilometraža"],"Up to":["do"],"From":["Od"],"To":["Do"],"Any":["Svejedno"],"Registered only":["Samo registrovana"],"Show sold vehicles":["Prikaži i prodata vozila"],"Show results":["Prikaži rezultate"],"Reset":["Resetuj"],"Sold":["Prodato"],"Reserved":["Rezervisano"],"Active":["Aktivan"],"Listing status":["Status oglasa"],"Marked as sold":["Oglas je označen kao prodat"],"Marked as reserved":["Oglas je označen kao rezervisan"],"Listing is active":["Oglas je ponovo aktivan"]});
+Object.assign(D,{"Filters":["Filteri"],"Mileage":["Kilometraža"],"Up to":["do"],"From":["Od"],"To":["Do"],"Any":["Svejedno"],"Registered only":["Samo registrovana"],"Show sold vehicles":["Prikaži i prodata vozila"],"Show results":["Prikaži rezultate"],"Reset":["Resetuj"],"Sold":["Prodato"],"Reserved":["Rezervisano"],"Active":["Aktivan"],"Listing status":["Status oglasa"],"Marked as sold":["Oglas je označen kao prodat"],"Marked as reserved":["Oglas je označen kao rezervisan"],"Listing is active":["Oglas je ponovo aktivan"],"Urgent":["Hitno"],"Marked as urgent":["Oglas je označen kao hitan"]});
 Object.assign(D,{"Price dropped":["Cijena snižena"]});
 function isDrop(x){const ts=Number(x.pd||x.edited||0);return Number(x.op)>Number(x.price)&&ts>0&&Date.now()-ts<864e5}
 
@@ -1225,7 +1227,7 @@ function passF(x){if(view!=="all")return true;
   if(F.reg&&!(x.reg===true&&!(x.regd&&x.regd<new Date().toISOString().slice(0,7))))return false;if(F.nb&&!(x.reg===false&&x.nb===true))return false;if(F.ng&&x.ng!==true)return false;
   return true}
 function fCount(){return(F.y1||F.y2?1:0)+(F.km?1:0)+(F.gear?1:0)+(F.body.length?1:0)+(F.dr.length?1:0)+(F.reg?1:0)+(F.nb?1:0)+(F.ng?1:0)}
-function stbadge(x,c){return x.st==="sold"||x.st==="res"?`<span class="stb ${x.st}${c?" "+c:""}">${esc(t(x.st==="sold"?"Sold":"Reserved"))}</span>`:""}
+function stbadge(x,c){return x.st==="sold"||x.st==="res"||x.st==="urgent"?`<span class="stb ${x.st}${c?" "+c:""}">${esc(t(x.st==="sold"?"Sold":x.st==="urgent"?"Urgent":"Reserved"))}</span>`:""}
 function fBody(){
   const yrs=[];for(let y=new Date().getFullYear();y>=1980;y--)yrs.push(y);
   const ys=(k,ph)=>`<select data-k="${k}"><option value="">${esc(t(ph))}</option>${yrs.map(y=>`<option value="${y}"${String(F[k])===String(y)?" selected":""}>${y}</option>`).join("")}</select>`;
@@ -1350,7 +1352,7 @@ function inSeenGet(){try{return Number(localStorage.getItem("ap_ntseen_"+uid))||
 function inSeenPut(v){try{localStorage.setItem("ap_ntseen_"+uid,String(v))}catch(e){}}
 function ntUnread(){if(!uid)return 0;const t0=inSeenGet();return inGet().filter(e=>e.ts>t0).length}
 function ntAdd(ev){if(!uid||!ev||!ev.length)return;const a=inGet(),ks=new Set(a.map(e=>e.key));let n=0;
-  ev.forEach(e=>{const x=e.x,key=e.k+":"+x.id+":"+(e.k==="price"?x.price:e.k==="st"?x.st:(e.s&&e.s.id)||"");if(ks.has(key))return;ks.add(key);a.unshift({key,k:e.k,id:x.id,ts:Date.now(),title:ntTitle(e),text:ntText(e)});n++});
+  ev.forEach(e=>{const x=e.x,key=e.k+":"+x.id+":"+(e.k==="price"?x.price:e.k==="st"?(x.st||"")+"@"+Math.floor(Date.now()/6e4):(e.s&&e.s.id)||"");if(ks.has(key))return;ks.add(key);a.unshift({key,k:e.k,id:x.id,ts:Date.now(),title:ntTitle(e),text:ntText(e)});n++});
   if(n){inPut(a);mineUi()}}
 function mineIcon(){return"user"}
 function mineLabel(){return"My profile"}
@@ -1367,7 +1369,7 @@ $("grid").addEventListener("click",e=>{if(view!=="notifs")return;
   const r=e.target.closest(".ntr");if(!r)return;const id=r.dataset.ntc;if(cars.find(c=>c.id===id))open(id)});
 async function setStatus(x,v){const cu=cars.find(c=>c.id===x.id)||x;if((cu.st||"")===v||!db)return;const prev=cu.st||"",p0=curPanel(),sg=p0&&p0.querySelector(".stsg"),setOn=k=>{if(sg)sg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===k))};setOn(v);const d={...cu};delete d.id;d.st=v;
   try{await db.collection("cars").doc(x.id).set(d);x.st=v;const c2=cars.find(c=>c.id===x.id);if(c2)c2.st=v;const p=curPanel(),sc=p?p.scrollTop:0;refreshAd();if(p)setTimeout(()=>{p.scrollTop=sc},0);render();
-    toast(t(v==="sold"?"Marked as sold":v==="res"?"Marked as reserved":"Listing is active"))}
+    toast(t(v==="sold"?"Marked as sold":v==="res"?"Marked as reserved":v==="urgent"?"Marked as urgent":"Listing is active"))}
   catch(e){setOn(prev);toast("Error: "+(e.code||e.message||""))}}
 /* === Obavještenja (push): sačuvana vozila (pad cijene / status) i sačuvane pretrage (novi oglasi) === */
 /* Javni VAPID ključ -> prave push notifikacije i kad je aplikacija zatvorena (vidi NOTIFIKACIJE-SETUP.md).
@@ -1482,14 +1484,14 @@ function ntSeed(x){if(!x||!uid)return;const S=seenGet();S.c[x.id]=[Number(x.pric
 function ntSeedSS(id,c){if(!uid)return;const S=seenGet();S.s[id]=cars.filter(x=>mS(c,x)).map(x=>x.id);seenPut(S)}
 function ntCheck(){if(!uid||!carsLoaded)return;const S=seenGet(),ev=[];
   if(savesLoaded)saveDocs.filter(v=>v.user===uid).forEach(v=>{const x=cars.find(c=>c.id===v.car);if(!x)return;const o=S.c[x.id],n=v.nt||{};
-    if(o&&n.on){if(n.price!==false&&Number(x.price)<o[0])ev.push({k:"price",x,old:o[0]});if(n.st!==false&&(x.st||"")!==o[1]&&(x.st==="res"||x.st==="sold"))ev.push({k:"st",x})}
+    if(o&&n.on){if(n.price!==false&&Number(x.price)<o[0])ev.push({k:"price",x,old:o[0]});if(n.st!==false&&(x.st||"")!==o[1])ev.push({k:"st",x})}
     S.c[x.id]=[Number(x.price),x.st||""]});
   if(ssLoaded)mySS().forEach(s=>{const ids=cars.filter(x=>mS(s.c,x)).map(x=>x.id),o=S.s[s.id];
     if(o&&s.nt&&s.nt.on)ids.filter(i=>!o.includes(i)).forEach(i=>{const x=cars.find(c=>c.id===i);if(x&&x.owner!==uid)ev.push({k:"new",x,s})});
     S.s[s.id]=ids});
   seenPut(S);ntFire(ev)}
 function ntText(e){const x=e.x,nm=(x.make+" "+x.model+gv(x)).trim();
-  return e.k==="price"?nm+" — "+eurL(x.price)+" ("+t("was")+" "+eurL(e.old)+")":e.k==="st"?nm+" — "+t(x.st==="sold"?"Sold":"Reserved"):"„"+critLabel(e.s.c)+"“: "+nm+" "+x.year+" — "+eurL(x.price)}
+  return e.k==="price"?nm+" — "+eurL(x.price)+" ("+t("was")+" "+eurL(e.old)+")":e.k==="st"?nm+" — "+t(x.st==="sold"?"Sold":x.st==="res"?"Reserved":x.st==="urgent"?"Urgent":"Active"):"„"+critLabel(e.s.c)+"“: "+nm+" "+x.year+" — "+eurL(x.price)}
 function ntTitle(e){return e.k==="price"?t("Price dropped"):e.k==="st"?t("Status changed"):t("New listing")}
 function ntFire(ev){if(!ev.length)return;ntAdd(ev);toast(ntTitle(ev[0])+": "+ntText(ev[0])+(ev.length>1?" (+"+(ev.length-1)+")":""));
   if(VAPID_PUBLIC||!pushSupported()||Notification.permission!=="granted")return; /* sa VAPID ključem push šalje server */
