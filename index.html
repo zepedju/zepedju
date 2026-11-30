@@ -974,24 +974,28 @@ window.addEventListener("popstate",()=>{const id=hashId();
 /* Upiši adresu Workera (npr. "https://autoplac.tvoje-ime.workers.dev") da link ima sliku i cijenu u pregledu. Prazno = direktan link. */
 var SHARE_BASE="https://autoplac.zepedju.workers.dev";
 function adUrl(id){return SHARE_BASE?SHARE_BASE.replace(/\/$/,"")+"/o/"+encodeURIComponent(id)+"?s="+encodeURIComponent(location.origin+location.pathname):location.origin+location.pathname+location.search+"#oglas="+encodeURIComponent(id)}
-/* Nakon dijeljenja oglas se iznova iscrta. Ako preglednik (Firefox na telefonu) ne završi dijeljenje, stranica se
-   ponovo učita (adresa ima #oglas=ID pa se isti oglas odmah otvori), da meni za dijeljenje opet radi. */
-var shareWait=false,shareT=0,shareAway=false;
+/* Dijeljenje: jedan jedini poziv navigator.share. Bez ponovnih pokušaja i bez reload-a stranice.
+   Firefox na Androidu kasni s rješavanjem/odbijanjem promisea kad se meni zatvori; svaki ponovni pokušaj
+   ili reload otvara meni iznova (npr. pri sljedećem dodiru). */
 function refreshAd(){if(!$("m1").classList.contains("on"))return;try{clearAd(curIdx);fillAd(curIdx)}catch(e){}}
-function afterShare(){if(!shareWait)return;shareWait=false;setTimeout(()=>{try{location.reload()}catch(e){refreshAd()}},150)}
-function hardRefresh(){if(!shareWait)return;shareWait=false;try{location.reload()}catch(e){}}
-function onReturn(){if(!shareWait||!shareAway)return;setTimeout(hardRefresh,500)}
-document.addEventListener("visibilitychange",()=>{if(!shareWait)return;if(document.hidden)shareAway=true;else onReturn()});
-window.addEventListener("blur",()=>{if(shareWait)shareAway=true});
-window.addEventListener("focus",onReturn);
-window.addEventListener("pageshow",()=>{if(shareWait){shareAway=true;onReturn()}});
-document.addEventListener("pointerdown",()=>{if(shareWait&&Date.now()-shareT>1200)hardRefresh()},true);
-async function shareAd(x){const url=adUrl(x.id),title=(x.make+" "+x.model+" "+x.year).trim(),text=title+" – "+eur(x.price);
-  let why="";
-  if(navigator.share){shareWait=true;shareAway=false;shareT=Date.now();for(const d of [{title,text,url},{text:title+" "+url},{url}]){try{await navigator.share(d);trackShare(x);afterShare();return}catch(e){if(e&&e.name==="AbortError"){afterShare();return}why=(e&&e.name)||"error";console.warn("share failed:",e)}}}
+var shareBusy=false;
+async function shareAd(x){
+  if(shareBusy)return;
+  const url=adUrl(x.id),title=(x.make+" "+x.model+" "+x.year).trim();
+  if(navigator.share){
+    shareBusy=true;const t0=Date.now();
+    const guard=setTimeout(()=>{shareBusy=false},1500);
+    try{await navigator.share({title,url});trackShare(x);clearTimeout(guard);shareBusy=false;return}
+    catch(e){
+      clearTimeout(guard);shareBusy=false;
+      /* korisnik je zatvorio meni (ili je odbijanje stiglo naknadno) -> ništa ne radi */
+      if((e&&e.name==="AbortError")||Date.now()-t0>1500)return;
+      console.warn("share failed:",e);
+    }
+  }
   let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){try{const a=document.createElement("textarea");a.value=url;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove()}catch(e2){}}
   if(ok)trackShare(x);
-  toast(ok?t("Link copied")+(why?" ("+why+")":""):url)}
+  toast(ok?t("Link copied"):url)}
 
 /* === Filteri i oznake Rezervisano / Prodato === */
 P.sliders='<path d="M3 6h7M18 6h3M3 12h3M14 12h7M3 18h9M20 18h1"/><circle cx="14" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="16" cy="18" r="2.5"/>';
