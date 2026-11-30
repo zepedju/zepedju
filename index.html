@@ -263,6 +263,7 @@ body.mc .ssbar{display:none}
   <button class="btn" id="v-mine"><span data-ic="car"></span><span>My cars</span></button>
   <button class="btn ghost" id="v-saved"><span data-ic="bookmark"></span><span>Saved vehicles</span></button>
   <button class="btn ghost" id="v-ss"><span data-ic="ssrch"></span><span>Saved searches</span></button>
+  <button class="btn ghost" id="v-pw"><span data-ic="key"></span><span>Change password</span></button>
   <div class="seg" id="theme"><button type="button" data-v="dark">Dark theme</button><button type="button" data-v="light">Light theme</button></div>
   <button class="btn ghost" id="lang" aria-label="Language"></button>
   <button class="btn ghost" id="v-x" style="justify-content:center"><span>Close</span></button>
@@ -274,6 +275,15 @@ body.mc .ssbar{display:none}
   <div class="ffoot"><button class="btn ghost" id="freset">Reset</button><button class="btn" id="fshow">Show results</button></div>
 </div></div>
 
+<div class="modal" id="m10"><div class="sheet">
+  <h2>Change password</h2>
+  <input id="pw-old" type="password" placeholder="Current password" autocomplete="current-password" style="margin-bottom:8px">
+  <input id="pw-new" type="password" placeholder="New password" autocomplete="new-password" style="margin-bottom:8px">
+  <input id="pw-new2" type="password" placeholder="Repeat new password" autocomplete="new-password" style="margin-bottom:8px">
+  <button class="btn" id="pw-go" style="width:100%">Save new password</button>
+  <button class="btn ghost" id="pw-x" style="width:100%;margin-top:8px">Close</button>
+  <div class="note" id="pw-msg" style="color:var(--ac);font-weight:600;margin-top:8px"></div>
+</div></div>
 <div class="modal" id="m6"><div class="sheet" id="pk"></div></div>
 <div class="modal" id="m8"><div class="sheet" id="nt"></div></div>
 <div class="modal" id="m9"><div class="sheet" id="admp"></div></div>
@@ -371,6 +381,8 @@ P.engine='<path d="M5 10h2l2-2h6l2 2h2v3h2v-2h1v6h-1v-2h-2v3h-2l-2 2H9l-2-2H5z"/
 P.swap='<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>';
 if(!P.search)P.search='<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>';
 P.globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/>';
+P.key='<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M17 6l3 3M14.5 8.5l2.5 2.5"/>';
+Object.assign(D,{"Change password":["Promijeni lozinku"],"Current password":["Trenutna lozinka"],"New password":["Nova lozinka"],"Repeat new password":["Ponovi novu lozinku"],"Save new password":["Sačuvaj novu lozinku"],"Password changed":["Lozinka je promijenjena"],"Enter your current password.":["Unesi trenutnu lozinku."],"New password must be at least 6 characters.":["Nova lozinka mora imati bar 6 znakova."],"New passwords do not match.":["Nove lozinke se ne poklapaju."],"New password must be different from the current one.":["Nova lozinka mora biti drugačija od trenutne."],"Current password is wrong.":["Trenutna lozinka nije tačna."],"Session expired. Log in again.":["Sesija je istekla. Prijavi se ponovo."],"Could not change password":["Lozinka nije promijenjena"]});
 const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=ic(e.dataset.ic,+e.dataset.s||18));
 let db=null,assets=null,uid=null,profile=null,savedProfile=null,isAdmin=false,cars=[],saveDocs=[],view="all";
@@ -725,6 +737,24 @@ function menuState(){[["v-nt","notifs"],["v-mine","mine"],["v-saved","saved"],["
 $("mine").onclick=()=>{menuState();rcvRender();$("m5").classList.add("on")};
 [["v-nt","notifs"],["v-mine","mine"],["v-saved","saved"],["v-ss","searches"]].forEach(([i,k])=>$(i).onclick=()=>{$("m5").classList.remove("on");setView(k)});
 $("v-x").onclick=()=>$("m5").classList.remove("on");
+/* === Promjena lozinke (server: akcija "chpw" u Edge Function "api") === */
+$("v-pw").onclick=()=>{$("m5").classList.remove("on");["pw-old","pw-new","pw-new2"].forEach(i=>$(i).value="");$("pw-msg").style.color="var(--ac)";$("pw-msg").textContent="";$("m10").classList.add("on");setTimeout(()=>$("pw-old").focus(),50)};
+$("pw-x").onclick=()=>$("m10").classList.remove("on");
+$("m10").onclick=e=>{if(e.target===$("m10"))$("m10").classList.remove("on")};
+$("pw-go").onclick=async()=>{
+  const o=$("pw-old").value,n=$("pw-new").value,n2=$("pw-new2").value,msg=$("pw-msg");msg.style.color="var(--ac)";
+  if(!o){msg.textContent=t("Enter your current password.");return}
+  if(n.length<6){msg.textContent=t("New password must be at least 6 characters.");return}
+  if(n!==n2){msg.textContent=t("New passwords do not match.");return}
+  if(n===o){msg.textContent=t("New password must be different from the current one.");return}
+  if(!window.apiCall||!uid){msg.textContent=t("Session expired. Log in again.");return}
+  $("pw-go").disabled=true;msg.textContent="";
+  try{const r=await window.apiCall({action:"chpw",u:uid,old:o,p:n});
+    if(r&&r.token){try{localStorage.setItem("tok",r.token)}catch(x){}}
+    ["pw-old","pw-new","pw-new2"].forEach(i=>$(i).value="");$("m10").classList.remove("on");toast(t("Password changed"))}
+  catch(e){msg.textContent=e.code===403?t("Current password is wrong."):e.code===401?t("Session expired. Log in again."):t("Could not change password")+": "+String(e.message||"").slice(0,120)}
+  $("pw-go").disabled=false};
+$("pw-new2").onkeydown=e=>{if(e.key==="Enter")$("pw-go").onclick()};
 $("m5").onclick=e=>{if(e.target===$("m5"))$("m5").classList.remove("on")};
 function goHome(){["m1","m2","m3","m5","m8"].forEach(i=>$(i).classList.remove("on"));["q","maxp"].forEach(i=>$(i).value="");["fuel","city"].forEach(i=>$(i).value="");$("sort").value="new";Object.assign(F,F0());setMine(false)}
 $("home").onclick=goHome;$("home").onkeydown=e=>{if(e.key==="Enter")goHome()};
