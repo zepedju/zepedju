@@ -1985,7 +1985,7 @@ function vdbSpec(rows){const Y=new Date().getFullYear(),V=id=>$(id).value,u=a=>a
   ch|=spSet("f-pw",u(R("p").map(r=>String(r[2]))).sort((a,b)=>a-b),x=>x+" kW ("+Math.round(x*1.35962)+" "+t("hp")+")","Engine power (kW)");
   if(!ch)break}
  spSet("f-body",BODYALL,x=>t(x),"Body type")}
-function genVW(){const g=$("f-gw"),v=mk()==="Volkswagen";g.hidden=!v;if(!v)$("f-gen").value=""}
+function genVW(){const g=$("f-gw"),m=mk(),v=m==="Volkswagen";if(m==="BMW")return;g.hidden=!v;if(!v)$("f-gen").value=""}
 function gateM(){$("f-model").disabled=!mk();genUpd();genVW();pwUpd();drUpd();yrUpd();specUpd();gateUpd();regHint()}
 function regYM(m){const n=new Date(),y=n.getFullYear(),c=n.getMonth()+1;return(+m<c?y+1:y)+"-"+m}
 function regHint(){const m=$("f-regd").value;$("f-regh").textContent=m?"\u2192 "+fmtM(regYM(m)):""}
