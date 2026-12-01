@@ -283,7 +283,6 @@ header #mine.dot::after{top:7px;right:7px;border-color:var(--card)}
   <button class="btn ghost" id="v-pw"><span data-ic="key"></span><span>Change password</span></button>
   <div class="seg" id="theme"><button type="button" data-v="dark">Dark theme</button><button type="button" data-v="light">Light theme</button></div>
   <button class="btn ghost" id="lang" aria-label="Language"></button>
-  <button class="btn ghost" id="v-x" style="justify-content:center"><span>Close</span></button>
 </div></div>
 
 <div class="modal" id="m7"><div class="sheet fsheet">
@@ -753,7 +752,6 @@ function setMine(v){setView(v?"mine":"all")}
 function menuState(){[["v-nt","notifs"],["v-mine","mine"],["v-saved","saved"],["v-ss","searches"]].forEach(([i,k])=>$(i).className="btn"+(view===k?"":" ghost"))}
 $("mine").onclick=()=>{menuState();rcvRender();$("m5").classList.add("on")};
 [["v-nt","notifs"],["v-mine","mine"],["v-saved","saved"],["v-ss","searches"]].forEach(([i,k])=>$(i).onclick=()=>{$("m5").classList.remove("on");setView(k)});
-$("v-x").onclick=()=>$("m5").classList.remove("on");
 /* === Promjena lozinke (server: akcija "chpw" u Edge Function "api") === */
 $("v-pw").onclick=()=>{$("m5").classList.remove("on");["pw-old","pw-new","pw-new2"].forEach(i=>$(i).value="");$("pw-msg").style.color="var(--ac)";$("pw-msg").textContent="";$("m10").classList.add("on");setTimeout(()=>$("pw-old").focus(),50)};
 $("pw-x").onclick=()=>$("m10").classList.remove("on");
