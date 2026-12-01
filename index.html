@@ -279,6 +279,7 @@ header #mine.dot::after{top:7px;right:7px;border-color:var(--card)}
   <button class="btn" id="v-mine"><span data-ic="car"></span><span>My cars</span></button>
   <button class="btn ghost" id="v-saved"><span data-ic="bookmark"></span><span>Saved vehicles</span></button>
   <button class="btn ghost" id="v-ss"><span data-ic="ssrch"></span><span>Saved searches</span></button>
+  <button class="btn ghost" id="v-cp" type="button" role="switch" aria-checked="false"><span data-ic="swap"></span><span class="cpsl">Vehicle comparison</span><span class="cpsw2" aria-hidden="true"></span></button>
   <button class="btn ghost" id="v-pw"><span data-ic="key"></span><span>Change password</span></button>
   <div class="seg" id="theme"><button type="button" data-v="dark">Dark theme</button><button type="button" data-v="light">Light theme</button></div>
   <button class="btn ghost" id="lang" aria-label="Language"></button>
@@ -1376,7 +1377,7 @@ async function setStatus(x,v){const cu=cars.find(c=>c.id===x.id)||x;if((cu.st||"
    Prazno = push obavještenja stižu samo dok je stranica otvorena u pregledaču. */
 var VAPID_PUBLIC="BHJHAV_5-geoy6XD_LegQR2Wmk54vSzioCHd4dWYv0ztquq9GGpz4R6Li-bniDwEzAl2rn_FSNOJLjipjh3pGE8";
 var ssDocs=[],ssLoaded=false,savesLoaded=false,ntS=null;
-Object.assign(D,{"Saved searches":["Sačuvane pretrage"],"Save search":["Sačuvaj pretragu"],"Save search & notify me":["Sačuvaj pretragu i obavijesti me"],"Search is saved":["Pretraga je sačuvana"],"Search saved":["Pretraga sačuvana"],"Vehicle saved":["Vozilo sačuvano"],
+Object.assign(D,{"Vehicle comparison":["Poređenje vozila"],"Saved searches":["Sačuvane pretrage"],"Save search":["Sačuvaj pretragu"],"Save search & notify me":["Sačuvaj pretragu i obavijesti me"],"Search is saved":["Pretraga je sačuvana"],"Search saved":["Pretraga sačuvana"],"Vehicle saved":["Vozilo sačuvano"],
 "Do you want to receive notifications about a price drop or a change in vehicle status (reserved, sold)?":["Želite li da primate obavještenja o padu cijene ili promjeni statusa vozila (rezervisano, prodato)?"],
 "Do you want to be notified when a new listing appears for":["Želite li da vas obavijestimo kad se pojavi novi oglas za"],
 "Notify me about":["Obavijesti me o"],"Price drop":["Padu cijene"],"Status change":["Promjeni statusa"],"Push notifications":["Push notifikacije"],"Sent to this device":["Stižu na ovaj uređaj"],
@@ -1749,7 +1750,7 @@ mdl.addEventListener("click",e=>{const i=e.target.closest(".mki");if(!i)return;$
 gateM();
 
 /* ===== POREĐENJE VOZILA: dugme „Uporedi" na karticama i u oglasu, traka na dnu, ekran poređenja (#m11) ===== */
-var cmpS,cpN=3,cpSel=[],cpDiff=false,cpDemo=false;
+var cmpS,cpN=3,cpSel=[],cpDiff=false,cpDemo=false,cpOn=(function(){try{return localStorage.getItem("ap_cmpon")==="1"}catch(e){return false}})();
 function cpL(me,en){return lang==="me"?me:en}
 function cmpIds(){if(!cmpS){try{cmpS=JSON.parse(localStorage.getItem("ap_cmp")||"[]")}catch(e){cmpS=[]}if(!Array.isArray(cmpS))cmpS=[]}return cmpS}
 function cmpSave(){try{localStorage.setItem("ap_cmp",JSON.stringify(cmpS||[]))}catch(e){}}
@@ -1815,7 +1816,7 @@ function cpPrep(){const pool=cpPool(),ids=pool.map(c=>c.id);
   let sel=(cpDemo?cpSel:cmpIds()).filter((id,i,a)=>ids.includes(id)&&a.indexOf(id)===i);
   const used=new Set(sel);for(const c of pool){if(sel.length>=3)break;if(!used.has(c.id)){sel.push(c.id);used.add(c.id)}}
   cpSel=sel;return pool}
-function cmpOpen(){const s=cmpIds();cpN=s.length>=3?3:2;cpPrep();cpRender();$("m11").classList.add("on");document.body.classList.add("cpup");$("cpx").scrollTop=0}
+function cmpOpen(){if(!cpOn)return;const s=cmpIds();cpN=s.length>=3?3:2;cpPrep();cpRender();$("m11").classList.add("on");document.body.classList.add("cpup");$("cpx").scrollTop=0}
 function cmpClose(){$("m11").classList.remove("on");document.body.classList.remove("cpup")}
 function cpRender(){const pool=cpPrep(),three=pool.length>=3;if(!three)cpN=2;
   const byId=id=>pool.find(c=>c.id===id),cs=cpSel.slice(0,cpN).map(byId),N=cs.length,RS=cpRows(),RULED=RS.flatMap(g=>g.rows).filter(r=>r.r);
@@ -1853,7 +1854,7 @@ function cpRender(){const pool=cpPrep(),three=pool.length>=3;if(!three)cpN=2;
 function cmpTray(){let el=$("cptray");if(!el){el=document.createElement("div");el.id="cptray";el.className="cptray";document.body.appendChild(el)}
   const ok=new Set((cars||[]).filter(c=>c&&c.st!=="sold").map(c=>c.id)),s=cmpIds();
   if(carsLoaded&&s.some(id=>!ok.has(id))){cmpS=s.filter(id=>ok.has(id));cmpSave()}
-  const l=cmpIds().map(id=>cars.find(c=>c.id===id)).filter(Boolean);
+  const l=(cpOn?cmpIds():[]).map(id=>cars.find(c=>c.id===id)).filter(Boolean);
   document.body.classList.toggle("cpon",l.length>0);el.hidden=!l.length;
   if(l.length)el.innerHTML=`<div class="cpth">${l.map(c=>`<span class="cpti" style="${c.imgs&&c.imgs[0]?`background-image:url('${esc(c.imgs[0])}')`:""}" title="${esc(cpShort(c))}">${c.imgs&&c.imgs[0]?"":ic("car",18)}<b data-cprm="${esc(c.id)}" aria-label="${esc(t("Delete"))}">×</b></span>`).join("")}${l.length<3?`<span class="cpti em">+</span>`:""}</div>
    <div class="cptt"><b>${esc(cpL("Poređenje","Compare"))} ${l.length}/3</b><small>${esc(l.length<2?cpL("Izaberi još jedan auto","Pick one more car"):cpL("Spremno za poređenje","Ready to compare"))}</small></div>
@@ -1878,6 +1879,10 @@ function cmpTray(){let el=$("cptray");if(!el){el=document.createElement("div");e
 .cptgo{flex:none}.cptgo[disabled]{background:var(--bd);color:var(--mu);cursor:default}
 @media(max-width:400px){.cpti{width:38px;height:30px}.cptt small{display:none}}
 body.cpup #m1.on{z-index:21}
+body.cpoff .cpb,body.cpoff .cpd,body.cpoff #cptray,body.cpoff #m11{display:none!important}
+#v-cp .cpsl{flex:1;text-align:left}.cpsw2{position:relative;width:42px;height:24px;border-radius:12px;background:var(--bd);flex:none;transition:background .2s}
+.cpsw2::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+#v-cp[aria-checked="true"] .cpsw2{background:var(--ac)}#v-cp[aria-checked="true"] .cpsw2::after{transform:translateX(18px)}
 #m11 .sheet{max-width:980px;height:94%;max-height:94%;padding:0;overflow:auto;overscroll-behavior:contain}
 .cph{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;height:56px;padding:0 10px 0 16px;background:var(--card);border-bottom:1px solid var(--bd)}
 .cph h2{flex:1;margin:0;font-size:19px}.cpx-x{background:none;border:0;padding:6px;display:flex}.cpx-x .ic{color:var(--ic)}
@@ -1941,6 +1946,10 @@ body.cpup #m1.on{z-index:21}
   if(e.target.closest(".cptgo")&&cmpIds().length>=2)cmpOpen()});
  cmpTray();
  let tries=0;const hs=()=>{if(!/^#uporedi\b/.test(location.hash))return;if(carsLoaded||++tries>12)cmpOpen();else setTimeout(hs,400)};setTimeout(hs,300);window.addEventListener("hashchange",hs)})();
+/* Prekidač poređenja u profilu (pamti se u localStorage) */
+(function(){const b=$("v-cp");function apply(){document.body.classList.toggle("cpoff",!cpOn);if(b)b.setAttribute("aria-checked",String(cpOn));if(!cpOn)cmpClose();cmpTray()}
+ if(b)b.onclick=()=>{cpOn=!cpOn;try{localStorage.setItem("ap_cmpon",cpOn?"1":"0")}catch(e){}apply()};
+ apply()})();
 /* Povlačenje prema dolje zatvara poređenje (#m11) i admin meni (#m9), isto kao ostale prozore */
 (function(){function swipeClose(mid,sid,close,skip){const m=$(mid),sh=$(sid);if(!m||!sh)return;let y0=null,dy=0,drag=false;
   sh.addEventListener("touchstart",e=>{if(e.touches.length!==1||(skip&&e.target.closest&&e.target.closest(skip))){y0=null;return}y0=e.touches[0].clientY;dy=0;drag=false;sh.style.transition="none"},{passive:true});
