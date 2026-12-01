@@ -731,7 +731,7 @@ function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelect
   <div class="note agod">${ago(bumpT(x))}</div>${mine?`<div class="note stt"></div>`:""}
   ${stbadge(x,"stb-d")}${dropbadge(x,"stb-d")}${mine?`<div class="fs"><div class="fl">${esc(t("Listing status"))}</div><div class="seg stsg" style="grid-template-columns:repeat(3,1fr)">${[["",t("Active")],["urgent",t("Urgent")],["sold",t("Sold")]].map(([v,l])=>`<button type="button" data-v="${v}" class="${((x.st==="res"?"":x.st)||"")===v?"on":""}">${esc(l)}</button>`).join("")}</div></div>${x.st!=="sold"?bumpBtn(x):""}`:""}
   <div class="sg">${sc("engine",t("Power"),x.pw?x.pw+" kW ("+Math.round(x.pw*1.35962)+" "+t("hp")+")":"")}${sc("shift",t("Transmission"),t(x.gear)+(x.gn?" \u00b7 "+x.gn:""))}${sc("car",t("Body type"),x.body?t(x.body):"")}${sc("drive",t("Drive"),x.dr?t(DRN[x.dr]||x.dr):"")}${typeof x.cmp==="boolean"?sc("swap",t("Trade-in"),t(x.cmp?"Trade-in OK":"No trade-in")):""}${sc("pin",t("City"),x.city)}${infoB(x)}</div>
-  ${phHtml(x)}${sellerRow(x)}${x.desc?`<p class="desc">${esc(x.desc)}</p><button class="more" hidden>${t("Show more")}</button>`:""}
+  ${regCalc(x)}${phHtml(x)}${sellerRow(x)}${x.desc?`<p class="desc">${esc(x.desc)}</p><button class="more" hidden>${t("Show more")}</button>`:""}
   ${x.phone?`<button class="btn call">${ic("phone",18)}${esc(x.phone)}</button>`:""}
   ${mine?"":`<div class="scam">${ic("warn",18)}<span>${esc(t("Beware: never send money in advance. Inspect the car and documents in person before paying."))}</span></div><div class="rpt"><button type="button" class="rpb">${ic("rflag",16)}${esc(t("Report"))}</button><div class="rpo" hidden></div></div>`}
   <div class="note dmsg" style="color:var(--ac);font-weight:600"></div>${simTop?"":simHtml(x)}`;
@@ -1769,6 +1769,30 @@ gateM();
 /* ===== POREĐENJE VOZILA: dugme „Uporedi" na karticama i u oglasu, traka na dnu, ekran poređenja (#m11) ===== */
 var cmpS,cpN=3,cpSel=[],cpDiff=false,cpDemo=false,cpOn=(function(){try{return localStorage.getItem("ap_cmpon")==="1"}catch(e){return false}})();
 function cpL(me,en){return lang==="me"?me:en}
+/* Procjena registracije za Crnu Goru (EUR). Tarife ažuriraj ovdje.
+   Izvori: NBO tarifa AO (premijski razredi), Zakon o porezu na upotrebu putničkih motornih vozila, Odluka o naknadi za korištenje puteva,
+   Uredba o visini troškova za tehnički pregled, Odluka o SPI naknadi, tarifa administrativnih taksi. */
+var REGT={
+ ao1:[[22,56.71],[33,67.75],[44,78.88],[55,90.00],[66,101.04],[84,115.87],[110,138.04],[150,163.90],[200,181.42],[1e9,197.20]], /* PR1 = 70% */
+ ao7:[[22,81.02],[33,96.79],[44,112.68],[55,128.57],[66,144.35],[84,165.53],[110,197.19],[150,234.15],[200,259.17],[1e9,281.71]], /* PR7 = 100% */
+ aoTax:0.0811, /* porez na premiju, iz NBO primjera: 163,90 -> 177,20 */
+ tax:[[1300,25],[1600,40],[2000,75],[2500,220],[3000,500],[4000,750],[5000,1000],[1e9,1500]], /* porez na upotrebu, -5% po navršenoj godini, max -50% */
+ road:[[900,2.5],[1350,4.1],[1800,6.1],[2500,9],[3000,22],[1e9,30]], /* naknada za korištenje puteva po cm3 */
+ tp:[[1500,10],[2000,12],[1e9,15]], /* tehnički pregled po cm3 */
+ spi:4.5,obrazac:5,admin:5,nalj:2,tablice:10,kom:[5,25]}; /* kom = komunalna taksa, zavisi od opštine */
+function regCalc(x){const kw=Number(x.pw),cc=Math.round(Number(x.cc)*1000),yr=Number(x.year);if(!(kw>0)||!(yr>1900))return"";
+ const pick=(t,v)=>t.find(r=>v<=r[0])[1],age=Math.max(0,new Date().getFullYear()-yr),red=Math.min(50,age*5);
+ const ao1=Math.round(pick(REGT.ao1,kw)*(1+REGT.aoTax)*100)/100,ao7=Math.round(pick(REGT.ao7,kw)*(1+REGT.aoTax)*100)/100;
+ const tax=cc>0?Math.round(pick(REGT.tax,cc)*(100-red))/100:0,road=cc>0?pick(REGT.road,cc):0;
+ const tp=age<=2?0:cc>0?pick(REGT.tp,cc):REGT.tp[0][1];
+ const unreg=x.reg===false,foreign=x.own==="for"||x.own==="tr",pl=unreg?REGT.tablice:0;
+ const docs=REGT.obrazac+REGT.admin+REGT.nalj,fix=tax+road+tp+REGT.spi+docs+pl,lo=ao1+fix+REGT.kom[0],hi=ao7+fix+REGT.kom[1];
+ const m=n=>n.toFixed(2).replace(".",",")+" €",r=Math.round;
+ const row=(a,b)=>`<div class="rr"><em>${a}</em><span>${b}</span></div>`;
+ const title=unreg?cpL("Registracija vozila (neregistrovano)","Registering the vehicle (unregistered)"):cpL("Produženje registracije","Registration renewal");
+ return `<details class="regc"><summary><span>${esc(title)}</span><b>${r(lo)}–${r(hi)} €</b></summary>
+ ${row(esc(cpL("Obavezno osiguranje (PR1 70% – PR7 100%)","Compulsory insurance (PR1 70% – PR7 100%)")),m(ao1)+" – "+m(ao7))}${row(esc(cpL("Porez na upotrebu","Usage tax"))+(red&&cc>0?` <small>(−${red}%)</small>`:""),cc>0?m(tax):esc(cpL("oslobođeno","exempt")))}${row(esc(cpL("Naknada za korištenje puteva","Road usage fee")),cc>0?m(road):"—")}${row(esc(cpL("Tehnički pregled","Technical inspection")),tp?m(tp):esc(cpL("ne plaća se","not required")))}${row(esc(cpL("Pomoć na putu (SPI)","Roadside assistance (SPI)")),m(REGT.spi))}${row(esc(cpL("Saobraćajna dozvola, taksa, naljepnica","Registration document, fee, sticker")),m(docs))}${pl?row(esc(cpL("Registarske tablice","Number plates")),m(pl)):""}${row(esc(cpL("Komunalna taksa (zavisi od opštine)","Local tax (depends on municipality)")),REGT.kom[0]+"–"+REGT.kom[1]+" €")}
+ <div class="rn">${esc(cpL("Premijski razred (bonus/malus) zavisi od vlasnika, ne od vozila: ko nema prethodno osiguranje plaća PR7, a bez šteta se spušta do PR1. Osiguranje je po NBO tarifi (minimalna premija) uvećano za porez na premiju, a pojedini osiguravači daju popuste. Ne uključuje zelenu kartu (20 €), uslugu agencije (oko 20–25 €), uvoz, carinu ni PDV"+(foreign?" (strane tablice: prva registracija u Crnoj Gori)":"")+". Okvirno, bez provizije agencije.","The insurance premium class (bonus/malus) depends on the owner, not the vehicle: no previous insurance means PR7, claim-free years go down to PR1. Insurance uses the NBO minimum tariff plus premium tax; insurers may offer discounts. Excludes the green card (€20), agency service (about €20–25), import, customs and VAT"+(foreign?" (foreign plates: first registration in Montenegro)":"")+". Approximate, agency fees not included."))}</div></details>`}
 function cmpIds(){if(!cmpS){try{cmpS=JSON.parse(localStorage.getItem("ap_cmp")||"[]")}catch(e){cmpS=[]}if(!Array.isArray(cmpS))cmpS=[]}return cmpS}
 function cmpSave(){try{localStorage.setItem("ap_cmp",JSON.stringify(cmpS||[]))}catch(e){}}
 function CPIf(){return '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M12 2v20"/></svg>'}
@@ -1896,6 +1920,13 @@ function cmpTray(){let el=$("cptray");if(!el){el=document.createElement("div");e
 .cptgo{flex:none}.cptgo[disabled]{background:var(--bd);color:var(--mu);cursor:default}
 @media(max-width:400px){.cpti{width:38px;height:30px}.cptt small{display:none}}
 body.cpup #m1.on{z-index:21}
+.regc{margin:12px 0;border:1px solid var(--bd);border-radius:14px;background:var(--card);overflow:hidden}
+.regc summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font-weight:700}
+.regc summary::-webkit-details-marker{display:none}.regc summary span{flex:1}.regc summary b{color:var(--ac);white-space:nowrap}
+.regc summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);margin:-4px 2px 0 4px;transition:transform .2s}
+.regc[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.regc .rr{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid var(--bd);font-size:14px}.regc .rr em{font-style:normal;color:var(--mu)}
+.regc .rn{padding:8px 14px 12px;border-top:1px solid var(--bd);font-size:12px;color:var(--mu)}
 body.cpoff .cpb,body.cpoff .cpd,body.cpoff #cptray,body.cpoff #m11{display:none!important}
 #v-cp .cpsl{flex:1;text-align:left}.cpsw2{position:relative;width:42px;height:24px;border-radius:12px;background:var(--bd);flex:none;transition:background .2s}
 .cpsw2::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
