@@ -1941,6 +1941,18 @@ body.cpup #m1.on{z-index:21}
   if(e.target.closest(".cptgo")&&cmpIds().length>=2)cmpOpen()});
  cmpTray();
  let tries=0;const hs=()=>{if(!/^#uporedi\b/.test(location.hash))return;if(carsLoaded||++tries>12)cmpOpen();else setTimeout(hs,400)};setTimeout(hs,300);window.addEventListener("hashchange",hs)})();
+/* Povlačenje prema dolje zatvara poređenje (#m11) i admin meni (#m9), isto kao ostale prozore */
+(function(){function swipeClose(mid,sid,close){const m=$(mid),sh=$(sid);if(!m||!sh)return;let y0=null,dy=0,drag=false;
+  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1){y0=null;return}y0=e.touches[0].clientY;dy=0;drag=false;sh.style.transition="none"},{passive:true});
+  sh.addEventListener("touchmove",e=>{if(y0===null)return;if(!drag&&sh.scrollTop>0){y0=e.touches[0].clientY;return}const d=e.touches[0].clientY-y0;
+    if(!drag){if(d>8)drag=true;else return}
+    dy=Math.max(0,d);sh.style.transform="translateY("+dy+"px)";e.preventDefault()},{passive:false});
+  const end=()=>{if(y0===null)return;y0=null;if(!drag)return;drag=false;sh.style.transition="transform .2s";
+    if(dy>80){sh.style.transform="translateY(100%)";setTimeout(()=>{close();sh.style.transition="none";sh.style.transform=""},200)}else sh.style.transform=""};
+  sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end);
+  sh.addEventListener("click",e=>{if(dy>8){e.stopPropagation();e.preventDefault();dy=0}},true)}
+ swipeClose("m11","cpx",cmpClose);
+ swipeClose("m9","admp",()=>$("m9").classList.remove("on"))})();
 </script>
 
 </body></html>
