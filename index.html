@@ -1279,23 +1279,19 @@ var EQG=[
 ["saltanje","Šaltanje na volanu","Paddle shifters","saltanj|mijenjanje stepena|mjenjanje stepena|mijenjanje brzina na volanu|leptir"],
 ["kmjenj","Kožna ručica mjenjača","Leather gear knob","kozna rucica"],
 ["naslon","Naslon za ruku","Armrest","naslon za ruku"],
-["patos","Patosnice","Floor mats","patosnic"],
 ["pedale","Pedale od nerđajućeg čelika","Stainless steel pedals","pedale"],
 ["lajsne","Ukrasne lajsne na pragovima","Sill trim","lajsne na pragov|ukrasne lajsne"],
 ["osvpr","Osvijetljen natpis na pragovima","Illuminated door sills","osvijetljen\\w* (natpis|prag)|svijetle\\w* prag"],
-["okviri","Svijetli okviri prozora","Illuminated window frames","svijetl\\w* okvir"],
 ["ekrzad","Ekrani za zadnja sjedišta","Rear-seat screens","ekrani? za zadnja|multimedijaln\\w* ekran"]]},
 {k:"mm",me:"Multimedija",en:"Multimedia",it:[
 ["navi","Navigacija","Navigation","navigacij"],
 ["carplay","Apple CarPlay / Android Auto","Apple CarPlay / Android Auto","car ?play|android auto"],
 ["bt","Bluetooth","Bluetooth","bluetooth"],
 ["touch","Touchscreen ekran","Touchscreen","touch ?screen|ekran u boji|monitor u boji|uredjaj sa ekranom"],
-["digkok","Digitalni instrumenti","Digital cockpit","digitaln\\w* (instrument|kokpit)"],
 ["hud","Head-up displej","Head-up display","head.?up|\\bhud\\b"],
 ["ozvuc","Premium ozvučenje","Premium sound system","premium ozvuc|sound sis|sonos|burmester|\\bbose\\b|harman|kardon|bang|b&o|olufsen|meridian|focal"],
 ["bezpun","Bežični punjač","Wireless charger","bezicn\\w* punjen|wireless"],
 ["wifi","WiFi","WiFi","wi.?fi"],
-["mlink","Mirror Link","Mirror Link","mirror ?(link|screen)"],
 ["audiovol","Audio komande na volanu","Steering wheel audio controls","audio komande"]]},
 {k:"ass",me:"Pomoć vozaču",en:"Driver assistance",it:[
 ["psnap","Parking senzori naprijed","Front parking sensors","parking senzor\\w*.*(prednj|naprijed)"],
@@ -1307,7 +1303,6 @@ var EQG=[
 ["blind","Blind spot","Blind spot monitor","mrtvog ugla|blind spot|side assist"],
 ["znakovi","Prepoznavanje saobraćajnih znakova","Traffic sign recognition","prepoznavanj\\w* saob\\.? ?znak"],
 ["kolizija","Automatsko kočenje / sprečavanje sudara","Automatic emergency braking","pre sense|sprecavanj\\w* sudar|front assist|automatsko kocenje|kocenje u slucaju opasnosti|collision"],
-["multisud","Izbjegavanje višestrukih sudara","Multi-collision avoidance","visestruk\\w* sudar"],
 ["pospan","Upozorenje na pospanost","Drowsiness alert","pospanost|umor|attention assist"],
 ["razmak","Upozorenje na razmak","Distance warning","razmak"],
 ["pjesaci","Prepoznavanje pješaka i biciklista","Pedestrian & cyclist detection","pjesak|biciklist"],
@@ -1322,11 +1317,9 @@ var EQG=[
 ["bixenon","Bi-Xenon","Bi-Xenon","bi\\s*-?\\s*xenon"],
 ["ledzad","LED zadnja svjetla","LED tail lights","\\bled\\b.*zadnj|zadnja svijetla led"],
 ["dugasv","Automatska duga svjetla","Auto high beams","duga svjetla|duga svijetla"],
-["maglen","Magleniki","Fog lights","maglen|fog"],
 ["senssv","Senzor za svjetla","Light sensor","senzor za svjetl|senzor za svijetl"],
 ["senskis","Senzor za kišu","Rain sensor","senzor za kisu"],
-["praf","Pranje farova","Headlight washers","pranje farova"],
-["osvokol","Osvjetljenje okoline","Surround lighting","osvjetljenj\\w* okoline|osvijetljenj\\w* okoline"]]},
+["praf","Pranje farova","Headlight washers","pranje farova"]]},
 {k:"ext",me:"Spoljašnjost",en:"Exterior",it:[
 ["alu","Alu felne","Alloy wheels","alu felne|aluminij\\w* felne|alu felge|alu\\w* felg"],
 ["panorama","Panorama krov","Panoramic roof","panorama|panoramsk"],
@@ -1361,18 +1354,36 @@ var EQG=[
 ["rezkljuc","Rezervni ključ","Spare key","rezervni kljuc"]]},
 {k:"pk",me:"Paketi",en:"Packages",it:[
 ["sline","S line","S line","\\bs ?line"],
-["mpaket","M paket","M package","\\bm[ -]?paket|\\bm[ -]?sport (paket|package)"],
-["amgline","AMG line","AMG line","amg ?line|amg paket"],
 ["rspaket","RS paket","RS package","\\brs ?paket"],
-["sportpk","Sport paket","Sport package","sport paket|sport package"],
+["mpaket","M paket","M package","\\bm[ -]?paket|\\bm[ -]?sport (paket|package)"],
+["shadow","Shadow Line","Shadow Line","shadow ?line"],
+["amgline","AMG line","AMG line","amg ?line|amg paket"],
+["nightpk","Night paket","Night package","night (paket|package)"],
+["blackpk","Black paket","Black package","black (paket|package|edition)"],
 ["rline","R-Line","R-Line","\\br[ -]?line"],
-["stline","ST-Line","ST-Line","\\bst[ -]?line"]]}
+["sportline","Sportline","Sportline","sport ?line"],
+["montecarlo","Monte Carlo","Monte Carlo","monte ?carlo"],
+["vrs","vRS","vRS","\\bvrs\\b"],
+["stline","ST-Line","ST-Line","\\bst[ -]?line"],
+["vignale","Vignale","Vignale","vignale"],
+["gsline","GS Line","GS Line","\\bgs ?line"],
+["opcline","OPC Line","OPC Line","opc ?line"],
+["frpk","FR","FR","\\bfr\\b"],
+["gtline","GT Line","GT Line","\\bgt ?line"],
+["nline","N Line","N Line","\\bn ?line"],
+["rdesign","R-Design","R-Design","r-? ?design"],
+["inscription","Inscription","Inscription","inscription"],
+["grsport","GR Sport","GR Sport","\\bgr ?sport"],
+["jcw","John Cooper Works","John Cooper Works","john cooper|\\bjcw\\b"],
+["sportpk","Sport paket","Sport package","sport paket|sport package"]]}
 ];
 var EQI={},EQRX={};EQG.forEach(g=>g.it.forEach(i=>{EQI[i[0]]={g:g.k,me:i[1],en:i[2]};EQRX[i[0]]=new RegExp(i[3])}));
 var KLL={man:["Manuelna klima","Manual A/C"],auto:["Automatska klima","Automatic A/C"],z2:["Dvozonska klima","Dual-zone A/C"],z3:["Trozonska klima","Three-zone A/C"],z4:["Četvorozonska klima","Four-zone A/C"]},KLR={man:1,auto:2,z2:3,z4:5,z3:4};
 var EQSB=["Sonos","Burmester","Bose","Harman Kardon","B&O","Meridian","Focal"];
 Object.assign(D,{"Extra equipment":["Dodatna oprema"],"Must have":["Mora imati"],"Done":["Gotovo"],"Clear":["Očisti"]});
 P.chev='<path d="m6 9 6 6 6-6"/>';
+var EQPK={audi:["sline","rspaket","blackpk"],bmw:["mpaket","shadow"],mercedes:["amgline","nightpk"],volkswagen:["rline","blackpk"],skoda:["sportline","montecarlo","vrs"],ford:["stline","vignale"],opel:["gsline","opcline"],seat:["frpk"],cupra:["frpk"],peugeot:["gtline"],kia:["gtline"],hyundai:["nline"],volvo:["rdesign","inscription"],toyota:["grsport"],mini:["jcw"]};
+function eqPkIds(){let m="";try{m=nrm(mk())}catch(e){}if(!m)return null;for(const k in EQPK)if(m.includes(k))return EQPK[k].concat("sportpk");return null}
 var eqSel=[],eqFo=new Set(),eqKl="",eqSb="",eqRim="",eqUn=[];
 function eqT(me,en){return lang==="me"?me:en}
 function klR(v){return KLR[v]||0}
@@ -1391,7 +1402,7 @@ function eqDetUi(){const ch=(a,v,l,on)=>`<button type="button" class="chip${on?"
 <div class="fs"><div class="fl">${esc(eqT("Klima","Air conditioning"))}</div><div class="chips">${Object.keys(KLL).map(k=>ch("kl",k,klL(k),eqKl===k)).join("")}</div></div>
 <div class="fs"><div class="fl">${esc(eqT("Marka ozvučenja","Sound system brand"))}</div><div class="chips">${EQSB.map(b=>ch("sb",b,b,eqSb===b)).join("")}</div></div>
 <div class="fs"><div class="fl">${esc(eqT("Veličina felni","Wheel size"))}</div><div class="chips">${[15,16,17,18,19,20,21,22].map(n=>ch("rim",String(n),n+'"',String(eqRim)===String(n))).join("")}</div></div>`}
-function eqListUi(){$("eq-list").innerHTML=EQG.map(g=>`<section class="eqg"><h3>${esc(eqGL(g))}</h3>${g.it.map(i=>`<label class="eqrow"><input type="checkbox" value="${i[0]}"${eqSel.includes(i[0])?" checked":""}><span class="eqbx"></span><span>${esc(lang==="me"?i[1]:i[2])}</span></label>`).join("")}</section>`).join("")}
+function eqListUi(){const pk=eqPkIds();$("eq-list").innerHTML=EQG.map(g=>`<section class="eqg"><h3>${esc(eqGL(g))}</h3>${g.it.filter(i=>g.k!=="pk"||!pk||pk.includes(i[0])||eqSel.includes(i[0])).map(i=`<label class="eqrow"><input type="checkbox" value="${i[0]}"${eqSel.includes(i[0])?" checked":""}><span class="eqbx"></span><span>${esc(lang==="me"?i[1]:i[2])}</span></label>`).join("")}</section>`).join("")}
 function eqPickUi(){$("eq-n").textContent=eqCount()?"("+eqCount()+")":"";$("eq-clr").disabled=!eqCount()}
 function eqRefresh(){const b=$("eq-body"),st=b.scrollTop;eqDetUi();eqListUi();eqPickUi();eqBtnUpd();b.scrollTop=st}
 function eqOpen(){$("eq-ta").placeholder=eqT("Nalijepi listu opreme iz oglasa…","Paste the equipment list from your ad…");$("eq-go").textContent=eqT("Prepoznaj i označi","Detect & tick");$("eq-ps").hidden=true;$("eq-res").innerHTML="";$("eq-ta").value="";eqUn=[];eqDetUi();eqListUi();eqPickUi();$("eq-body").scrollTop=0;$("m12").classList.add("on")}
@@ -1870,6 +1881,7 @@ VCD("Hyundai|i30|N","P2.0:184-202-206:MS:F");
 VCD("Kia|Ceed|GT","P1.6:150:MS:F");
 VCD("Toyota|Yaris|GR","P1.6:192-200:M:A");
 (function(){const a={"Seat|Leon":["Cupra","Cupra R","FR","ST"],"Seat|Ibiza":["Cupra","FR"],"Renault|Megane":["RS","GT"],"Renault|Clio":["RS","GT Line"],"Peugeot|208":["GTi"],"Peugeot|308":["GTi"],"Peugeot|207":["RC"],"Ford|Fiesta":["ST","Titanium"],"Mini|Cooper":["S","JCW"],"Honda|Civic":["Type R","Type S"],"Hyundai|i30":["N"],"Kia|Ceed":["GT"],"Toyota|Yaris":["GR"],"Opel|Corsa":["OPC"],"Mercedes-Benz|A-Class":["A 35 AMG","A 45 AMG"],"BMW|1 Series":["M135"]};for(const k in a)VER[k]=[...new Set([...(VER[k]||[]),...a[k]])]})();
+(function(){const B={"BMW|1 Series":[114,116,118,120,123,125,128,130,135],"BMW|2 Series":[214,216,218,220,225,228,230,235,240],"BMW|3 Series":[315,316,318,320,323,325,328,330,335,340],"BMW|4 Series":[418,420,425,428,430,435,440],"BMW|5 Series":[518,520,523,525,528,530,535,540,545,550],"BMW|6 Series":[630,635,640,645,650],"BMW|7 Series":[725,728,730,735,740,745,750,760],"BMW|8 Series":[840,850]};for(const k in B){const num=B[k].map(String),rest=(VER[k]||[]).filter(x=>!/^\d+$/.test(x));VER[k]=[...num,...rest];LK[k.toLowerCase()]=k}})();
 function varSp(sp){const mkey=(mk()+"|"+md()).toLowerCase(),vv=($("f-ver").value||"").trim().toLowerCase();if(!vv)return sp;
  const vt=Object.keys(VC).find(k=>k.startsWith(mkey+"|")&&(vv===k.slice(mkey.length+1)||vv.startsWith(k.slice(mkey.length+1)+" ")));
  if(vt){let e=VC[vt];const gn=($("f-gen").value||"").trim().split(" ")[0].toLowerCase(),pg=mkey==="volkswagen|golf"&&PWGEN[vt.slice(mkey.length+1)+"|"+gn];
