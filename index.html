@@ -650,7 +650,7 @@ function render(){
   let l=cars.filter(x=>(!q||srchMatch(q,x))&&(!f||x.fuel===f)&&(!c||x.city===c)&&(!mp||x.price<=mp)&&(view!=="mine"||x.owner===uid)&&(view!=="saved"||isSaved(x.id))&&passF(x));
   const s=$("sort").value;
   l.sort((a,b)=>((a.st==="sold")-(b.st==="sold"))||(s==="pa"?a.price-b.price:s==="pd"?b.price-a.price:s==="ya"?b.year-a.year:bumpT(b)-bumpT(a)));
-  curList=l.map(x=>x.id);$("grid").innerHTML=l.map(x=>`<div class="card${x.st==="sold"?" sold":""}" data-id="${esc(x.id)}">${cardBadges(x)}${cpCardBtn(x)}<div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb">${view==="saved"?bellBtn(x.id):""}<div class="t">${esc(x.make)} ${esc(x.model)}${esc(gv(x))}</div><div class="t2">${esc(cTitle(x))}</div><div class="t3">${esc(cEng(x))}</div><div class="p">${prc(x)}</div><div class="ago">${ago(bumpT(x))}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
+  curList=l.map(x=>x.id);$("grid").innerHTML=l.map(x=>`<div class="card${x.st==="sold"?" sold":""}" data-id="${esc(x.id)}">${cardBadges(x)}${cpCardBtn(x)}<div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div><div class="cb">${view==="saved"?bellBtn(x.id):""}<div class="t">${esc(nameL(x))}</div><div class="t2">${esc(bmwNum(x)?[mkShort(x.make),x.model,x.gen?String(x.gen).split(" ")[0].replace(/^Mk/i,""):""].filter(Boolean).join(" "):cTitle(x))}</div><div class="t3">${esc(cEng(x))}</div><div class="p">${prc(x)}</div><div class="ago">${ago(bumpT(x))}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="hrow">${sb(x,16)}</div></div></div>`).join("");
   l.forEach(x=>{if(x.imgs&&x.imgs.length>1){const el=document.querySelector('.card[data-id="'+CSS.escape(x.id)+'"] .ph');if(el){el.removeAttribute("style");el.className="";carousel(el,x.imgs,{fade:true,onTap:()=>open(x.id)})}}});
   $("empty").textContent=t(view==="mine"?"You haven't posted any cars yet.":view==="saved"?"You haven't saved any vehicles yet.":"No cars found yet. Be the first to post one!");$("mytitle").hidden=view==="all";$("mytitle").textContent=t(view==="saved"?"Saved vehicles":"My cars");$("empty").hidden=l.length>0;fUi();cmpTray();
 }
@@ -846,6 +846,7 @@ $("m2").onclick=e=>{if(e.target===$("m2")&&m2dn===$("m2"))$("m2").classList.remo
   sh.addEventListener("touchend",reset);sh.addEventListener("touchcancel",reset);
 })();
 $("save").onclick=async()=>{
+  try{bmwTag()}catch(e){}
   const v=i=>$(i).value.trim();
   const miss=[];if(!mk())miss.push("make");if(!md())miss.push("model");if(!+v("f-year"))miss.push("year");if(!+v("f-price"))miss.push("price");if(v("f-km")==="")miss.push("mileage");if(!$("f-fuel").value)miss.push("fuel");if(!$("f-gear").value)miss.push("transmission");if(regv==="1"&&!v("f-regd"))miss.push("registration date");if(regv==="0"&&ownv==="for"&&!nbv)miss.push("in buyer's name");if(!$("f-img").files.length&&!(editing&&editing.imgs.length))miss.push("at least one photo");
   if(miss.length){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent=t("Please add:")+" "+(miss.length>1?miss.slice(0,-1).map(k=>t(k)).join(", ")+" "+t("and")+" "+t(miss[miss.length-1]):t(miss[0]))+".";$("msg").scrollIntoView({block:"nearest"});return}
@@ -969,7 +970,7 @@ document.addEventListener("keydown",e=>{if(!$("lb").classList.contains("on"))ret
 function vnum(p){let n=String(p).replace(/[^+\d]/g,"");if(n.startsWith("00"))n="+"+n.slice(2);else if(n.startsWith("0"))n="+382"+n.slice(1);else if(!n.startsWith("+"))n="+"+n;return n}
 /* Viber: format koji radi - samo cifre, bez "+" */
 function vlink(p,txt){return "viber://chat?number=%2B"+vnum(p).replace(/\D/g,"")+(txt?"&draft="+encodeURIComponent(txt):"")}
-function vMsg(){const x=phCar;if(!x)return"";return(lang==="me"?"Zdravo, zanima me oglas: ":"Hi, I'm interested in this listing: ")+(x.make+" "+x.model+" "+x.year).trim()+" \u2013 "+eur(x.price)+"\n"+adUrl(x.id)}
+function vMsg(){const x=phCar;if(!x)return"";return(lang==="me"?"Zdravo, zanima me oglas: ":"Hi, I'm interested in this listing: ")+((bmwNum(x)?x.make+" "+verL(x):x.make+" "+x.model)+" "+x.year).trim()+" \u2013 "+eur(x.price)+"\n"+adUrl(x.id)}
 function openPhone(p,v){$("ph-num").textContent=p;$("ph-call").href="tel:"+p.replace(/[^+\d]/g,"");$("ph-vb").hidden=!v;$("ph-vbadge").innerHTML=v?vi({viber:true}):"";$("ph-vb").href=vlink(p,vMsg());$("ph-copy").textContent=t("Copy number");$("m4").classList.add("on")}
 $("m4").onclick=e=>{if(e.target===$("m4"))$("m4").classList.remove("on")};
 $("ph-call").onclick=()=>{try{trackContact()}catch(_){}setTimeout(()=>$("m4").classList.remove("on"),300)};
@@ -1139,7 +1140,7 @@ function shareSheet(x,url,title){
 var shareBusy=false;
 async function shareAd(x){
   if(shareBusy)return;
-  const url=adUrl(x.id),title=(x.make+" "+x.model+" "+x.year).trim();
+  const url=adUrl(x.id),title=((bmwNum(x)?x.make+" "+verL(x):x.make+" "+x.model)+" "+x.year).trim();
   if(isFFA&&FF_SHARE_MODE!=="system"){
     if(FF_SHARE_MODE==="frame"&&ffFrameShare(x,url,title))return;
     shareSheet(x,url,title);return}
@@ -1239,8 +1240,11 @@ Object.assign(D,{"Filters":["Filteri"],"Mileage":["Kilometraža"],"Up to":["do"]
 Object.assign(D,{"Price dropped":["Cijena snižena"]});
 function isDrop(x){const ts=Number(x.pd||x.edited||0);return Number(x.op)>Number(x.price)&&ts>0&&Date.now()-ts<864e5}
 
-function cTitle(x){const g=x.gen?String(x.gen).split(" ")[0].replace(/^Mk/i,""):"";return[mkShort(x.make),x.model,g,x.ver].filter(Boolean).join(" ")}
-function dTitle(x){return[mkShort(x.make),x.model,x.gen?String(x.gen).split(" ")[0].replace(/^Mk/i,""):"",x.cc,x.ver].filter(Boolean).join(" ")}
+function verL(x){const v=x.ver;if(!v)return"";if(x.make==="BMW"&&/^\d{3}$/.test(v)){const f=x.fuel;return f==="Diesel"?v+"d":(f==="Petrol"||f==="LPG")?v+"i":v}return v}
+function bmwNum(x){return x.make==="BMW"&&/^\d{3}$/.test(x.ver||"")}
+function nameL(x){return bmwNum(x)?x.make+" "+verL(x)+(x.gen?" "+String(x.gen).split(" ")[0]:""):x.make+" "+x.model+gv(x)}
+function cTitle(x){const g=x.gen?String(x.gen).split(" ")[0].replace(/^Mk/i,""):"";if(bmwNum(x))return[mkShort(x.make),verL(x),g].filter(Boolean).join(" ");return[mkShort(x.make),x.model,g,verL(x)].filter(Boolean).join(" ")}
+function dTitle(x){if(bmwNum(x))return[mkShort(x.make),verL(x),x.gen?String(x.gen).split(" ")[0]:"",x.cc].filter(Boolean).join(" ");return[mkShort(x.make),x.model,x.gen?String(x.gen).split(" ")[0].replace(/^Mk/i,""):"",x.cc,verL(x)].filter(Boolean).join(" ")}
 function cEng(x){return[[x.cc,x.fuel?t(x.fuel):""].filter(Boolean).join(" "),x.year].filter(Boolean).join(" · ")}
 function prc(x){return eur(x.price)+(isDrop(x)?'<s class="old">'+eur(x.op)+"</s>":"")+ptl(x)}
 function dropbadge(x,c){return isDrop(x)?`<span class="stb drop${c?" "+c:""}">${esc(t("Price dropped"))}</span>`:""}
@@ -1732,7 +1736,7 @@ function ntCheck(){if(!uid||!carsLoaded)return;const S=seenGet(),ev=[];
     if(o&&s.nt&&s.nt.on)ids.filter(i=>!o.includes(i)).forEach(i=>{const x=cars.find(c=>c.id===i);if(x&&x.owner!==uid)ev.push({k:"new",x,s})});
     S.s[s.id]=ids});
   seenPut(S);ntFire(ev)}
-function ntText(e){const x=e.x,nm=(x.make+" "+x.model+gv(x)).trim();
+function ntText(e){const x=e.x,nm=nameL(x).trim();
   return e.k==="price"?nm+" — "+eurL(x.price)+" ("+t("was")+" "+eurL(e.old)+")":e.k==="st"?nm+" — "+t(x.st==="sold"?"Sold":x.st==="urgent"?"Urgent":"Active"):"„"+critLabel(e.s.c)+"“: "+nm+" "+x.year+" — "+eurL(x.price)}
 function ntTitle(e){return e.k==="price"?t("Price dropped"):e.k==="st"?t("Status changed"):t("New listing")}
 function ntFire(ev){if(!ev.length)return;ntAdd(ev);toast(ntTitle(ev[0])+": "+ntText(ev[0])+(ev.length>1?" (+"+(ev.length-1)+")":""));
@@ -1765,7 +1769,7 @@ var VER={"Volkswagen|Golf":["GTI","GTD","R","R-Line","Variant","GTE","Alltrack",
 var LK={};[...Object.keys(GEN),...Object.keys(VER)].forEach(k=>LK[k.toLowerCase()]=k);
 var ENG={"Volkswagen":["TDI","TSI","GTI","GTD","TFSI","BlueMotion"],"Audi":["TDI","TFSI","quattro","S line","TSI","FSI"],"Seat":["TDI","TSI","FR","Cupra"],"Škoda":["TDI","TSI","RS","TFSI","Greenline"],"BMW":["d","xDrive","i","M Sport"],"Mercedes-Benz":["CDI","d","AMG","BlueTEC","4MATIC"],"Opel":["CDTI","Turbo","OPC","ecoFLEX"],"Ford":["TDCi","EcoBoost","ST","ST-Line"],"Renault":["dCi","TCe","RS","Energy"],"Peugeot":["HDi","BlueHDi","PureTech","THP","GTi"],"Citroën":["HDi","BlueHDi","PureTech","VTi"],"Fiat":["MultiJet","JTD","TwinAir","T-Jet"],"Toyota":["D-4D","Hybrid","VVT-i"],"Hyundai":["CRDi","GDi","T-GDi","N Line"],"Kia":["CRDi","GDi","T-GDi","GT Line"],"Honda":["i-DTEC","i-VTEC","Type R"],"Mazda":["SkyActiv-D","SkyActiv-G","MPS"],"Nissan":["dCi","DIG-T"],"Volvo":["D4","D5","D3","T5","T6","Recharge"],"Dacia":["dCi","TCe","ECO-G"],"Suzuki":["DDiS","Boosterjet"],"Mini":["Cooper","Cooper S","One","JCW"]};
 function vlist(){const mv=mk().toLowerCase(),k=LK[(mk()+"|"+md()).toLowerCase()]||"",c=Object.keys(ENG).find(x=>x.toLowerCase()===mv)||"",a=/^(BMW|Mercedes-Benz)\|/.test(k)?[...(VER[k]||[]),...(ENG[c]||[])]:[...(ENG[c]||[]),...(VER[k]||[])];return a.filter((x,i)=>a.indexOf(x)===i)}
-function gv(x){return(x.gen?" "+x.gen.split(" ")[0]:"")+(x.ver?" "+x.ver:"")}
+function gv(x){return(x.gen?" "+x.gen.split(" ")[0]:"")+(x.ver?" "+verL(x):"")}
 function genUpd(){if(!LK)return;const k=LK[(mk()+"|"+md()).toLowerCase()]||"",g=GEN[k]||[],v=vlist(),ck=(mk()+"|"+md()).toLowerCase();if(ck!==gk){gk=ck;$("f-gen").value="";$("f-ver").value=""}$("f-gw").hidden=!(g.length||v.length);$("f-gen").parentElement.style.display=g.length?"":"none";$("f-ver").parentElement.style.display=v.length?"":"none";$("f-gw").style.gridTemplateColumns=g.length&&v.length?"":"1fr";ccUpd()}
 function lstShow(inp,list,head,arr,none,lab){const q=inp.value.trim().toLowerCase(),a=arr.filter(x=>x.toLowerCase().includes(q)),nn=none?'<div class="mki" data-none="1" style="border-top:1px solid var(--bd)">'+esc(t("None of these"))+'</div>':"";list.innerHTML=(a.length?'<div class="mkh">'+esc(head)+'</div>'+a.map(x=>'<div class="mki" data-v="'+esc(x)+'">'+esc(lab?lab(x):x)+'</div>').join(""):"")+nn;list.hidden=!list.innerHTML}
 function lstAttach(id,lid,head,get){const inp=$(id),list=$(lid),show=()=>lstShow(inp,list,t(head),get(),false,id==="f-pw"?(x=>x+" kW \u00b7 "+Math.round(x*1.35962)+" "+t("hp")):null);inp.addEventListener("focus",show);inp.addEventListener("input",show);inp.addEventListener("blur",()=>setTimeout(()=>{list.hidden=true},200));list.addEventListener("mousedown",e=>e.preventDefault());list.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});list.addEventListener("click",e=>{const i=e.target.closest(".mki");if(!i)return;if(i.dataset.none){inp.value="";list.hidden=true;inp.blur();return}inp.value=i.dataset.v;list.hidden=true;if(id==="f-ver")fuelFromTag(i.dataset.v);if(id==="f-pw")pwHint();if(id==="f-gen"&&!$("f-ver").parentElement.style.display)$("f-ver").focus()})}
@@ -2005,6 +2009,9 @@ $("f-model").addEventListener("focus",mdShow);$("f-model").addEventListener("inp
 mdl.addEventListener("mousedown",e=>e.preventDefault());
 mdl.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});
 mdl.addEventListener("click",e=>{const i=e.target.closest(".mki");if(!i)return;$("f-model").value=i.dataset.v;mdl.hidden=true;gateM()});
+function bmwTag(){if(mk()!=="BMW")return;const el=$("f-ver"),m=/^(\d{3})([di])?$/i.exec(el.value.trim());if(!m)return;const f=$("f-fuel").value,x=f==="Diesel"?"d":(f==="Petrol"||f==="LPG")?"i":"";const nv=m[1]+x;if(el.value!==nv){el.value=nv;gateM()}}
+$("f-fuel").addEventListener("change",bmwTag);$("f-ver").addEventListener("change",bmwTag);$("f-ver").addEventListener("blur",()=>setTimeout(bmwTag,0));
+["mousedown","click","touchend"].forEach(ev=>$("vr-list").addEventListener(ev,()=>setTimeout(bmwTag,60)));
 fetch("vdb.json?v=1").then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==="object"){window.VDB=j;gateM()}}).catch(()=>{});
 gateM();
 
@@ -2065,8 +2072,8 @@ var CP_DEMO=[
  {id:"demo-megane",make:"Renault",model:"Megane",gen:"IV",ver:"1.5 dCi",year:2018,km:120000,price:11500,fuel:"Diesel",cc:"1.5",pw:81,gear:"Manual",dr:"fwd",body:"Hatchback",reg:true,regd:"2027-04",city:"Herceg Novi",cmp:false}];
 function cpPool(){const l=(cars||[]).filter(c=>c&&c.st!=="sold").slice().sort((a,b)=>bumpT(b)-bumpT(a));cpDemo=l.length<2;return cpDemo?CP_DEMO:l}
 
-function cpShort(c){const g=c.gen?String(c.gen).split(" ")[0].replace(/^Mk/i,""):"";return[mkShort(c.make),c.model,g].filter(Boolean).join(" ")}
-function cpOpt(c){return[mkShort(c.make),c.model,c.ver].filter(Boolean).join(" ")+" · "+(c.year||"—")+" · "+eur(c.price)}
+function cpShort(c){const g=c.gen?String(c.gen).split(" ")[0].replace(/^Mk/i,""):"";return[mkShort(c.make),bmwNum(c)?verL(c):c.model,g].filter(Boolean).join(" ")}
+function cpOpt(c){return(bmwNum(c)?[mkShort(c.make),verL(c)]:[mkShort(c.make),c.model,verL(c)]).filter(Boolean).join(" ")+" · "+(c.year||"—")+" · "+eur(c.price)}
 function cpNum(v){const n=Number(v);return v!==null&&v!==undefined&&v!==""&&isFinite(n)&&n>0?n:null}
 function cpReg(x){if(typeof x.reg!=="boolean")return"—";if(!x.reg)return t("Unregistered");const d=fmtM(x.regd),exp=!!d&&x.regd<new Date().toISOString().slice(0,7);return exp?t("Expired")+" "+d:d?d:t("Registered")}
 function cpRows(){const km=n=>Number(n).toLocaleString("en-US")+" km";return[
@@ -2113,7 +2120,7 @@ function cpRender(){const pool=cpPrep(),three=pool.length>=3;if(!three)cpN=2;
   cs.forEach((c,i)=>{const top=maxW>0&&leaders===1&&wins[i]===maxW,img=c.imgs&&c.imgs[0];
    h+=`<div class="cpk" ${col(i)}><div class="cpslot"><i></i>${esc(cpL("Vozilo","Car"))} ${i+1}</div>
     <div class="cpv${top?" lead":""}${cpDemo?"":" go"}"><div class="cpt${img?" ph2":""}" data-ci="${i}">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:cpSvg(c.body)}</div>
-    <div class="cpb2" ${cpDemo?"":`data-open="${esc(c.id)}" role="button" tabindex="0"`}><div class="cpn">${esc(cpShort(c))}</div><div class="cps">${esc([c.ver,c.year].filter(Boolean).join(" · "))}</div><div class="cpp">${eur(c.price)}</div>
+    <div class="cpb2" ${cpDemo?"":`data-open="${esc(c.id)}" role="button" tabindex="0"`}><div class="cpn">${esc(cpShort(c))}</div><div class="cps">${esc([verL(c),c.year].filter(Boolean).join(" · "))}</div><div class="cpp">${eur(c.price)}</div>
     <span class="cpwin${top?" top":""}">${top?CPCHKf():""}${top?`<span class="cpwh">${esc(cpL("Najviše prednosti","Most advantages"))} · </span>`:""}${cpWins(wins[i])}</span>${cpDemo?"":`<span class="cpo">${esc(cpL("Otvori oglas","Open listing"))} →</span>`}</div></div></div>`});
   h+=`</div><h3 class="cpsec">${esc(cpL("Pobjednik po kategorijama","Category winners"))}</h3><div class="cpvd">`;
   RULED.forEach((r,k)=>{const b=info[k];let body;
