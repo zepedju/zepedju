@@ -73,6 +73,15 @@ label.pick{cursor:pointer;width:100%}
 #f-vex{display:flex;flex-direction:column;gap:6px;margin:6px 0}#f-vex .xv,#f-vprev .xv{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:8px 10px;border:1px solid var(--bd);border-radius:10px}#f-vex .xv span,#f-vprev .xv span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#f-vex b{width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}#f-vprev{display:flex;flex-direction:column;gap:6px;margin:6px 0}
 .vidb{position:absolute;left:6px;bottom:6px;z-index:3;display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 9px 4px 6px;background:rgba(15,17,21,.68);color:#fff;font:700 11px/1 system-ui,-apple-system,sans-serif;pointer-events:none}.vidb .ic{color:#fff}
 .dvid{display:flex;flex-direction:column;gap:8px;margin:12px 0}.dvid video{width:100%;max-height:70vh;border-radius:12px;background:#000}
+#m4{z-index:22}.pfc{border-radius:16px;border:1px solid var(--bd);overflow:hidden;background:var(--card)}.pfc.v{border:2px solid #16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+.pfcv{aspect-ratio:3/1;background:linear-gradient(135deg,var(--ac),#1d4ed8) center/cover no-repeat}
+.pfb{padding:0 14px 14px;position:relative}.pfav{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--in) center/cover no-repeat;color:var(--mu);font-weight:800;border:3px solid var(--card);box-sizing:border-box;overflow:hidden}.pfav.v{border-color:#16a34a;box-shadow:0 0 0 2px #16a34a}
+.pfav.lg{width:88px;height:88px;font-size:34px;margin-top:-44px}.pfav.sm{width:44px;height:44px;font-size:18px;border-width:2px}.pfav.sm.v{box-shadow:0 0 0 1px #16a34a}
+.pfn{font-size:20px;font-weight:800;margin:8px 0 2px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}.pfs{color:var(--mu);font-size:14px;font-weight:600;margin:2px 0;display:flex;align-items:center;gap:6px}.pfn .vsel{font-size:14px}
+.pfph{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.pfph .btn{flex:1;min-width:140px}
+.pfh{margin:16px 0 8px;font-size:16px}.pfg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pfg .simc{flex:none;max-width:none}.pfg .simc.sold{opacity:.55}
+.slb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 10px;padding:8px 10px;border:1px solid var(--bd);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer}.slb.v{border:2px solid #16a34a}.slb .slt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.slb b{font-size:15px}.slb small{display:flex;flex-wrap:wrap;gap:2px 10px;color:var(--mu);font-size:12px;font-weight:600}.slb small .vsel{font-size:12px}
+.pef label.pl{display:block;font-size:13px;font-weight:700;color:var(--mu);margin:10px 0 4px}.pef input[type=text],.pef input[type=tel],.pef select{width:100%;margin:0}.pef .pr2{display:grid;grid-template-columns:2fr 1fr;gap:8px}.pef .pim{display:flex;align-items:center;gap:10px}.pef .pcv{aspect-ratio:3/1;border-radius:12px;background:var(--in) center/cover no-repeat;border:1px dashed var(--bd);margin-bottom:6px}
 .cvbd{position:absolute;right:6px;bottom:6px;z-index:3;width:26px;height:26px;border-radius:7px;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.35)}.cvh{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;font-weight:700}.cvh img{border-radius:6px}
 .cvl{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;text-decoration:none;color:inherit;background:var(--in)}.cvl .cvt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cvl b{font-size:14px}.cvl small{font-size:12px;color:var(--mu);overflow-wrap:anywhere}.cvl .cvb{line-height:1.5}.cvl .cvi{width:34px;height:34px;border-radius:8px;object-fit:cover;vertical-align:middle;margin:0 2px}.cvl .cvi .ic{color:#fff}.cvcp{border:1px solid var(--bd);background:transparent;color:inherit;border-radius:8px;padding:6px 10px;font:600 12px system-ui;cursor:pointer}
 #prev{display:flex;gap:6px;overflow-x:auto;margin:6px 0}#prev img{height:60px;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
@@ -255,6 +264,8 @@ header #mine.dot::after{top:7px;right:7px;border-color:var(--card)}
 
 <div class="modal" id="m1"><div class="sheet" id="detail"><div class="adt" id="adt"></div></div></div>
 
+<div class="modal" id="m14"><div class="sheet" id="pf"></div></div>
+<div class="modal" id="m15"><div class="sheet" id="pe"></div></div>
 <div class="modal" id="m2"><div class="sheet">
   <div class="grab"></div>
   <h2>Post your car</h2>
@@ -311,6 +322,7 @@ header #mine.dot::after{top:7px;right:7px;border-color:var(--card)}
 <div class="modal" id="m5"><div class="sheet">
   <h2>My profile</h2>
   <div id="rcv"></div>
+  <button class="btn ghost" id="v-ep"><span data-ic="user"></span><span>Edit profile</span></button>
   <button class="btn ghost" id="v-nt"><span data-ic="bell"></span><span>Notifications</span></button>
   <button class="btn" id="v-mine"><span data-ic="car"></span><span>My cars</span></button>
   <button class="btn ghost" id="v-saved"><span data-ic="bookmark"></span><span>Saved vehicles</span></button>
@@ -405,11 +417,58 @@ let lang;try{lang=localStorage.getItem("lang")}catch(e){}
 if(!LG.includes(lang))lang="me";
 const t=s=>{const d=D[s],i=LG.indexOf(lang)-1;return d&&i>=0&&d[i]||s};
 Object.assign(D,{"Video":["Video"],"Videos":["Videi"],"Add video":["Dodaj video"],"Up to 2 videos, max 45 MB each.":["Do 2 videa, najviše 45 MB po videu."],"Video is too large (max 45 MB).":["Video je prevelik (najviše 45 MB)."],"Invalid VIN: use 17 letters/digits, without I, O, Q.":["Neispravan broj šasije: 17 slova/cifara, bez slova I, O, Q."],"Optional. 17 characters, letters and digits (no I, O, Q). Enables the carVertical check link on your ad.":["Nije obavezno. 17 znakova, slova i cifre (bez I, O, Q). Na oglasu se prikazuje opcija provjere preko carVertical-a."],"Vehicle history check possible via carVertical":["Moguća provjera putem carVertical-a"],"report for only 22.39€ with 20% off!":["izvještaj za samo 22.39€ uz 20% popusta!"],"carVertical report":["carVertical izvještaj"],"carVertical report available":["Dostupan carVertical izvještaj"],"Copy VIN":["Kopiraj VIN"],"Copied":["Kopirano"],"Uploading video":["Otpremanje videa"]});
+
+/* === Profil prodavca === */
+function spOf(owner){if(!owner)return{};let b=null;for(const c of cars)if(c.owner===owner&&c.sp&&(!b||(c.sp.t||0)>(b.t||0)))b=c.sp;if(owner===uid){try{const l=JSON.parse(localStorage.getItem("sp_"+uid)||"null");if(l&&(!b||(l.t||0)>(b.t||0)))b=l}catch(e){}}return b||{}}
+function spUrl(u){return typeof u==="string"&&/^https?:/.test(u)?u:""}
+function spName(owner,x){const sp=spOf(owner);return sp.n||(x&&x.seller)||owner||""}
+function avHtml(owner,cls,x){const sp=spOf(owner),v=!!(owner&&vset[owner]),a=spUrl(sp.a),nm=spName(owner,x);return `<span class="pfav ${cls}${v?" v":""}" style="${a?`background-image:url('${esc(a)}')`:""}">${a?"":esc((nm[0]||"?").toUpperCase())}</span>`}
+function spLoc(sp){return [sp.st&&(sp.st+(sp.no?" "+sp.no:"")),sp.c].filter(Boolean).join(", ")}
+function openProfile(owner){if(!owner)return;const sp=spOf(owner),v=!!vset[owner],l=cars.filter(c=>c.owner===owner).sort((a,b)=>(a.st==="sold")-(b.st==="sold")||bumpT(b)-bumpT(a)),cov=spUrl(sp.cv),loc=spLoc(sp),first=l[0],nm=spName(owner,first),n=l.filter(c=>c.st!=="sold").length,mine=owner===uid;
+  const ph=[sp.p1||(first&&first.phone)||"",sp.p2||""].filter(Boolean).filter((p,i,a)=>a.indexOf(p)===i);
+  $("pf").innerHTML=`<div class="pfc${v?" v":""}"><div class="pfcv" style="${cov?`background-image:url('${esc(cov)}')`:""}"></div><div class="pfb">${avHtml(owner,"lg",first)}<div class="pfn"><span>${esc(nm)}</span>${v?`<span class="vsel">${ic("shield",14)}${esc(t("Verified seller"))}</span>`:""}</div>${loc?`<div class="pfs">${ic("pin",14)} ${esc(loc)}</div>`:""}<div class="pfs">${esc(plAL(n))}</div>${ph.length?`<div class="pfph">${ph.map((p,i)=>`<button type="button" class="btn ghost pfcall" data-p="${esc(p)}">${ic("phone",18)}${esc(p)}</button>`).join("")}</div>`:""}${mine?`<div class="pfph"><button type="button" class="btn ghost" id="pf-ed">${ic("edit",18)}${esc(t("Edit profile"))}</button></div>`:""}</div></div>
+  <h3 class="pfh">${esc(t("Ads"))} (${l.length})</h3>${l.length?`<div class="pfg">${l.map(c=>`<div class="simc${c.st==="sold"?" sold":""}" data-id="${esc(c.id)}"><div class="si" style="${c.imgs&&c.imgs[0]?`background-image:url('${esc(c.imgs[0])}')`:""}">${c.imgs&&c.imgs[0]?"":ic("car",28)}</div><b>${esc(dTitle(c))}</b><small>${esc(c.year)} · ${Number(c.km||0).toLocaleString("en-US")} km</small><em>${prc(c)}</em></div>`).join("")}</div>`:`<div class="note">${esc(t("No ads"))}</div>`}`;
+  $("pf").querySelectorAll(".simc").forEach(el=>el.onclick=()=>{$("m1").style.zIndex=21;open(el.dataset.id)});
+  $("pf").querySelectorAll(".pfcall").forEach(b=>b.onclick=()=>{phCar=first||null;phHit=false;openPhone(b.dataset.p,false)});
+  if($("pf-ed"))$("pf-ed").onclick=()=>{$("m14").classList.remove("on");openPE()};
+  $("pf").scrollTop=0;$("m14").classList.add("on")}
+new MutationObserver(()=>{if(!$("m1").classList.contains("on"))$("m1").style.zIndex=""}).observe($("m1"),{attributes:true,attributeFilter:["class"]});
+$("m14").onclick=e=>{if(e.target===$("m14"))$("m14").classList.remove("on")};
+let peAv=null,peCv=null,peRmA=false,peRmC=false;
+function cropImg(file,W,H,q){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const ar=W/H,sw=im.width/im.height>ar?im.height*ar:im.width,sh=sw/ar,sx=(im.width-sw)/2,sy=(im.height-sh)/2,c=document.createElement("canvas"),w=Math.min(W,Math.round(sw));c.width=w;c.height=Math.round(w/ar);c.getContext("2d").drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error("encode")),"image/jpeg",q)};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("decode"))};im.src=url})}
+function peImgUi(){const sp=spOf(uid),a=peRmA?"":(peAv?URL.createObjectURL(peAv):spUrl(sp.a)),c=peRmC?"":(peCv?URL.createObjectURL(peCv):spUrl(sp.cv));const A=$("pe-av"),C=$("pe-cv");if(!A||!C)return;A.style.backgroundImage=a?`url('${a}')`:"";A.textContent=a?"":(spName(uid)[0]||"?").toUpperCase();C.style.backgroundImage=c?`url('${c}')`:""}
+function openPE(){if(!uid)return;const sp=spOf(uid);peAv=peCv=null;peRmA=peRmC=false;const up=!!assets;
+  $("pe").innerHTML=`<div class="pef"><h2>${esc(t("Edit profile"))}</h2><div class="note">${esc(t("All fields are optional."))}</div>
+  ${up?`<label class="pl">${esc(t("Cover photo"))}</label><div class="pcv" id="pe-cv"></div><div class="pim"><label class="btn ghost pick" for="pe-cvf" style="margin:0">${esc(t("Change"))}</label><input id="pe-cvf" class="vh" type="file" accept="image/*"><button type="button" class="btn ghost" id="pe-cvx" style="margin:0">${esc(t("Remove"))}</button></div>
+  <label class="pl">${esc(t("Profile photo"))}</label><div class="pim"><span class="pfav lg" id="pe-av" style="margin:0"></span><label class="btn ghost pick" for="pe-avf" style="margin:0">${esc(t("Change"))}</label><input id="pe-avf" class="vh" type="file" accept="image/*"><button type="button" class="btn ghost" id="pe-avx" style="margin:0">${esc(t("Remove"))}</button></div>`:""}
+  <label class="pl">${esc(t("Name"))}</label><input id="pe-n" type="text" maxlength="40" value="${esc(sp.n||"")}">
+  <label class="pl">${esc(t("Location"))}</label><select id="pe-c"><option value="">—</option>${CITIES.map(c=>`<option value="${esc(c)}"${sp.c===c?" selected":""}>${esc(c)}</option>`).join("")}</select>
+  <div class="pr2"><div><label class="pl">${esc(t("Street"))}</label><input id="pe-s" type="text" maxlength="60" value="${esc(sp.st||"")}"></div><div><label class="pl">${esc(t("Number"))}</label><input id="pe-no" type="text" maxlength="10" value="${esc(sp.no||"")}"></div></div>
+  <label class="pl">${esc(t("Phone 1"))}</label><input id="pe-p1" type="tel" maxlength="25" value="${esc(sp.p1||"")}">
+  <label class="pl">${esc(t("Phone 2"))}</label><input id="pe-p2" type="tel" maxlength="25" value="${esc(sp.p2||"")}">
+  <div class="row" style="margin-top:14px"><button class="btn ghost" id="pe-x">${esc(t("Cancel"))}</button><button class="btn" id="pe-ok">${esc(t("Save"))}</button></div><div class="note" id="pe-msg"></div></div>`;
+  peImgUi();
+  if(up){$("pe-avf").onchange=e=>{peAv=e.target.files[0]||null;peRmA=false;e.target.value="";peImgUi()};$("pe-cvf").onchange=e=>{peCv=e.target.files[0]||null;peRmC=false;e.target.value="";peImgUi()};$("pe-avx").onclick=()=>{peAv=null;peRmA=true;peImgUi()};$("pe-cvx").onclick=()=>{peCv=null;peRmC=true;peImgUi()}}
+  $("pe-x").onclick=()=>$("m15").classList.remove("on");
+  $("pe-ok").onclick=peSave;$("pe").scrollTop=0;$("m15").classList.add("on")}
+$("m15").onclick=e=>{if(e.target===$("m15"))$("m15").classList.remove("on")};
+async function peSave(){const b=$("pe-ok"),m=$("pe-msg");b.disabled=true;m.style.cssText="";m.textContent="…";
+  try{const old=spOf(uid),sp={};const put=(k,v)=>{v=String(v||"").trim();if(v)sp[k]=v};put("n",$("pe-n").value);put("c",$("pe-c").value);put("st",$("pe-s").value);put("no",$("pe-no").value);
+    for(const k of["p1","p2"]){const v=$("pe-"+k).value.trim();if(v&&!/^[+\d][\d\s\-\/().]{5,24}$/.test(v)){throw{message:t("Invalid phone number.")}}put(k,v)}
+    if(assets){if(peAv){m.textContent=t("Uploading…");sp.a=(await assets.upload(await cropImg(peAv,480,480,.85))).url}else if(!peRmA&&old.a)sp.a=old.a;
+      if(peCv){m.textContent=t("Uploading…");sp.cv=(await assets.upload(await cropImg(peCv,1400,467,.82))).url}else if(!peRmC&&old.cv)sp.cv=old.cv}
+    sp.t=Date.now();try{localStorage.setItem("sp_"+uid,JSON.stringify(sp))}catch(e){}
+    m.textContent=t("Saving…");const mine=cars.filter(c=>c.owner===uid);
+    for(const c of mine){const d={...c};delete d.id;d.sp=sp;if(sp.p1)d.phone=sp.p1;await db.collection("cars").doc(c.id).set(d);c.sp=sp;if(sp.p1)c.phone=sp.p1}
+    $("m15").classList.remove("on");render();toast(t("Profile saved"));openProfile(uid)
+  }catch(e){m.style.cssText="color:var(--ac);font-size:14px;font-weight:600";m.textContent=(e&&(e.message||e.code))||"Error";b.disabled=false}}
+$("v-ep").onclick=()=>{if(!uid)return;$("m5").classList.remove("on");openPE()};
+Object.assign(D,{"Edit profile":["Uredi profil"],"All fields are optional.":["Sva polja su opciona."],"Cover photo":["Naslovna slika"],"Profile photo":["Slika profila"],"Change":["Promijeni"],"Remove":["Ukloni"],"Name":["Ime"],"Location":["Lokacija"],"Street":["Ulica"],"Number":["Broj"],"Phone 1":["Telefon 1"],"Phone 2":["Telefon 2"],"Invalid phone number.":["Neispravan broj telefona."],"Uploading…":["Otpremanje…"],"Saving…":["Čuvanje…"],"Profile saved":["Profil sačuvan"],"Ads":["Oglasi"],"No ads":["Nema oglasa"]});
 function applyLang(){
   document.documentElement.lang=lang==="me"?"cnr":"en";$("lang").innerHTML=ic("globe",18)+'<span>'+(lang==="me"?"Crnogorski":"English")+'</span><span style="margin-left:auto;color:var(--mu);font-size:13px;font-weight:700">'+FLAGS[lang]+'</span>';$("lang2").textContent=FLAGS[lang];$("lang").title=lang==="me"?"Crnogorski":"English";
   document.querySelectorAll("option").forEach(o=>{if(!o.hasAttribute("value"))o.setAttribute("value",o.textContent)});
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
-  while(n=w.nextNode()){if(n.parentElement.closest("#grid,#detail,#cpx,#cptray,#minet,#f-vb,#f-eqb,#f-make,#f-model,#a-go,#a-title,#ph-copy,script,style"))continue;const s=n.nodeValue.trim();if(!s)continue;if(n.__o===undefined)n.__o=s;if(D[n.__o])n.nodeValue=t(n.__o)}
+  while(n=w.nextNode()){if(n.parentElement.closest("#grid,#detail,#cpx,#cptray,#minet,#f-vb,#f-eqb,#f-make,#f-model,#a-go,#a-title,#ph-copy,#pf,#pe,script,style"))continue;const s=n.nodeValue.trim();if(!s)continue;if(n.__o===undefined)n.__o=s;if(D[n.__o])n.nodeValue=t(n.__o)}
   document.querySelectorAll("[placeholder]").forEach(e=>{if(e.__p===undefined)e.__p=e.getAttribute("placeholder");e.setAttribute("placeholder",t(e.__p))});
   mineUi();themeUi();
   setMode();ptUpd();vbUpd();cmUpd();segUpd();eqBtnUpd();fillMake();if(typeof pendingId==="undefined"||!pendingId)closeAd();render();
@@ -770,13 +829,14 @@ function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelect
   ${stbadge(x,"stb-d")}${dropbadge(x,"stb-d")}${mine?`<div class="fs"><div class="fl">${esc(t("Listing status"))}</div><div class="seg stsg" style="grid-template-columns:repeat(3,1fr)">${[["",t("Active")],["urgent",t("Urgent")],["sold",t("Sold")]].map(([v,l])=>`<button type="button" data-v="${v}" class="${((x.st==="res"?"":x.st)||"")===v?"on":""}">${esc(l)}</button>`).join("")}</div></div>${x.st!=="sold"?bumpBtn(x):""}`:""}
   <div class="sg">${sc("engine",t("Power"),x.pw?x.pw+" kW ("+Math.round(x.pw*1.35962)+" "+t("hp")+")":"")}${sc("shift",t("Transmission"),t(x.gear)+(x.gn?" \u00b7 "+x.gn:""))}${sc("car",t("Body type"),x.body?t(x.body):"")}${sc("drive",t("Drive"),x.dr?t(DRN[x.dr]||x.dr):"")}${typeof x.cmp==="boolean"?sc("swap",t("Trade-in"),t(x.cmp?"Trade-in OK":"No trade-in")):""}${sc("pin",t("City"),x.city)}${infoB(x)}</div>
   ${regCalc(x)}${phHtml(x)}${sellerRow(x)}${x.desc?`<p class="desc">${esc(x.desc)}</p><button class="more" hidden>${t("Show more")}</button>`:""}
-  ${vidHtml(x)}${x.cvr===true?`<div class="cvh"><img src="carvertical.png" alt="" width="24" height="24"><span>${esc(t("carVertical report available"))}</span></div>`:""}${cvHtml(x)}${eqHtml(x)}${x.phone?`<button class="btn call">${ic("phone",18)}${esc(x.phone)}</button>`:""}
+  ${vidHtml(x)}${x.cvr===true?`<div class="cvh"><img src="carvertical.png" alt="" width="24" height="24"><span>${esc(t("carVertical report available"))}</span></div>`:""}${cvHtml(x)}${eqHtml(x)}${x.phone?`<button class="btn call">${ic("phone",18)}${esc(x.phone)}</button>`:""}${(()=>{const p2=spOf(x.owner).p2;return p2&&p2!==x.phone?`<button class="btn ghost call2" data-p="${esc(p2)}" style="margin-top:8px">${ic("phone",18)}${esc(p2)}</button>`:""})()}
   ${mine?"":`<div class="scam">${ic("warn",18)}<span>${esc(t("Beware: never send money in advance. Inspect the car and documents in person before paying."))}</span></div><div class="rpt"><button type="button" class="rpb">${ic("rflag",16)}${esc(t("Report"))}</button><div class="rpo" hidden></div></div>`}
   <div class="note dmsg" style="color:var(--ac);font-weight:600"></div>${simTop?"":simHtml(x)}`;
   p.querySelectorAll(".simc").forEach(el=>el.onclick=()=>open(el.dataset.id));
   {const de=q(".desc"),mo=q(".more");if(de&&de.scrollHeight>de.clientHeight+2){mo.hidden=false;mo.onclick=()=>{const o=de.classList.toggle("open");mo.textContent=t(o?"Show less":"Show more")}}}
   {const ew=q(".eqw"),eb=q(".eqmore");if(ew&&eb)eb.onclick=()=>{const o=ew.classList.toggle("open");eb.textContent=o?t("Show less"):t("Show more")+" ("+eb.dataset.n+")"}}
   if(x.imgs&&x.imgs.length)carousel(q(".gal"),x.imgs,{onTap:k=>openLb(x.imgs,k)});
+  {const sb2=q(".slb");if(sb2&&sb2.dataset.owner)sb2.onclick=()=>openProfile(sb2.dataset.owner);const c2=q(".call2");if(c2)c2.onclick=()=>{phCar=x;phHit=false;openPhone(c2.dataset.p,false)}}
   if(q(".call"))q(".call").onclick=()=>{phCar=x;phHit=false;openPhone(x.phone,x.viber)};
   q(".shr").onclick=()=>shareAd(x);
   if(!mine)reportUi(x,q(".rpt"));
@@ -905,7 +965,7 @@ $("save").onclick=async()=>{
     for(let i=0;i<vidSel.length&&vids.length<2;i++){$("msg").textContent=t("Uploading video")+" "+(i+1)+" / "+vidSel.length+"…";try{if(!assets)throw new Error("no assets");const r=await assets.upload(vidSel[i],{type:vidSel[i].type||"video/mp4"});vids.push(r.url)}catch(e){throw{message:"Video "+(i+1)+": "+((e&&(e.code||e.message))||"upload error")}}}
     let id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),edited=0,cr=Date.now(),bp=0,stv="",opv=0,pdv=0,phv=[{t:Date.now(),p:+$("f-price").value.trim()}];
     if(editing){id=editing.id;const cur=await db.collection("cars").doc(id).get(),cd=cur&&cur.exists?cur.data():null;if(!cd)throw{message:"This ad no longer exists."};if(cd.owner!==uid)throw{message:"You can only edit your own ads."};edited=Date.now();cr=cd.created||Date.now();bp=cd.bumped||0;stv=cd.st||"";{const np=+v("f-price");opv=np<cd.price?Math.max(cd.op||0,cd.price):((cd.op&&cd.op>np)?cd.op:0);pdv=np<cd.price?Date.now():(cd.pd||cd.edited||0);phv=phList(cd).map(o=>({t:o.t,p:o.p}));if(np!==Number(cd.price))phv.push({t:Date.now(),p:np});phv=phv.slice(-30);if(np!==Number(cd.price)&&!bumpLeft(cd))bp=Date.now()}}
-    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value.split("|")[0],gn:$("f-gear").value.split("|")[1]||"",city:profile.city,phone:profile.phone||"",viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,nm:(regv==="1"||ownv==="dom")?nmv==="1":"",nb:(regv==="0"&&ownv==="for")?nbv==="1":"",ng:!((regv==="0"&&ownv==="for")||((regv==="1"||ownv==="dom")&&nmv==="0"))&&ngv==="1",desc:v("f-desc"),vids:vids.slice(0,2),vin:vinNorm($("f-vin").value),cvr:cvrv,eq:eqSel.filter(k=>EQI[k]),kl:eqKl,sb:eqSel.includes("ozvuc")?eqSb:"",rim:eqSel.includes("alu")?String(eqRim||""):"",imgs:editing?editing.imgs.concat(imgs).slice(0,15):imgs,seller:profile?cap(profile.name):"",owner:uid,created:cr,bumped:bp,edited,st:stv,op:opv,pd:pdv,ph:phv});
+    await db.collection("cars").doc(id).set({make:cap(mk()),model:cap(md()),gen:v("f-gen"),ver:v("f-ver"),year:+v("f-year"),price:+v("f-price"),pt:ptv,km:+v("f-km")||0,fuel:$("f-fuel").value,gear:$("f-gear").value.split("|")[0],gn:$("f-gear").value.split("|")[1]||"",city:profile.city,phone:spOf(uid).p1||profile.phone||"",sp:spOf(uid).t?spOf(uid):undefined,viber:vbv,cc:(+$("f-cc").value?(+$("f-cc").value).toFixed(1):""),body:$("f-body").value,pw:+v("f-pw")||"",dr:$("f-dr").value,cmp:cmv,reg:regv==="1",regd:regv==="1"?regYM(v("f-regd")):"",own:regv==="1"?"":ownv,nm:(regv==="1"||ownv==="dom")?nmv==="1":"",nb:(regv==="0"&&ownv==="for")?nbv==="1":"",ng:!((regv==="0"&&ownv==="for")||((regv==="1"||ownv==="dom")&&nmv==="0"))&&ngv==="1",desc:v("f-desc"),vids:vids.slice(0,2),vin:vinNorm($("f-vin").value),cvr:cvrv,eq:eqSel.filter(k=>EQI[k]),kl:eqKl,sb:eqSel.includes("ozvuc")?eqSb:"",rim:eqSel.includes("alu")?String(eqRim||""):"",imgs:editing?editing.imgs.concat(imgs).slice(0,15):imgs,seller:profile?cap(profile.name):"",owner:uid,created:cr,bumped:bp,edited,st:stv,op:opv,pd:pdv,ph:phv});
     $("m2").classList.remove("on");editing=null;formMode(false);exRender();
     ["f-make","f-make-o","f-model-o","f-year","f-price","f-km","f-desc","f-img"].forEach(i=>$(i).value="");fillModel();$("f-fuel").selectedIndex=0;$("f-gear").selectedIndex=0;$("f-cc").value="";$("f-pw").value="";$("f-dr").value="";pick();ptv="neg";ptUpd();vbv=true;vbUpd();cmv=false;cmUpd();cvrv=false;cvrUpd();$("f-body").selectedIndex=0;regv="1";ownv="dom";nmv="1";nbv="";ngv="0";$("f-regd").value="";segUpd();eqSel=[];eqKl="";eqSb="";eqRim="";eqBtnUpd();vidSel=[];$("f-vin").value="";vExRender();
   }catch(e){$("msg").style.cssText="color:var(--ac);font-size:14px;font-weight:600";$("msg").textContent="Could not publish: "+(e.code||"")+" "+(e.message||"error");$("msg").scrollIntoView({block:"nearest"})}
@@ -1601,9 +1661,9 @@ var vset={};
 function plAL(n){const l=String(lang||"");
   if(l==="me"||l==="cnr"||l==="bs"){const a=n%10,b=n%100;return n+" "+(a===1&&b!==11?"aktivan oglas":(a>=2&&a<=4&&(b<12||b>14)?"aktivna oglasa":"aktivnih oglasa"))}
   return n+" active listing"+(n===1?"":"s")}
-function sellerRow(x){const n=x.owner?cars.filter(c=>c.owner===x.owner&&c.st!=="sold").length:0,v=!!(x.owner&&vset[x.owner]);
-  if(!x.seller&&!v&&!n)return"";
-  return `<div class="note slr">${x.seller?`<span>${t("Seller:")} <b>${esc(x.seller)}</b></span>`:""}${v?`<span class="vsel">${ic("shield",14)}${esc(t("Verified seller"))}</span>`:""}${n?`<span>${esc(plAL(n))}</span>`:""}</div>`}
+function sellerRow(x){const n=x.owner?cars.filter(c=>c.owner===x.owner&&c.st!=="sold").length:0,v=!!(x.owner&&vset[x.owner]),nm=spName(x.owner,x);
+  if(!nm&&!v&&!n)return"";
+  return `<button type="button" class="slb${v?" v":""}" data-owner="${esc(x.owner||"")}">${avHtml(x.owner,"sm",x)}<span class="slt"><b>${esc(nm)}</b><small>${v?`<span class="vsel">${ic("shield",14)}${esc(t("Verified seller"))}</span>`:""}${n?`<span>${esc(plAL(n))}</span>`:""}</small></span></button>`}
 function devId(){try{let d=localStorage.getItem("dev");if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("dev",d)}return d}catch(e){return "x"+Math.random().toString(36).slice(2)}}
 function reportUi(x,box){if(!box)return;const b=box.querySelector(".rpb"),o=box.querySelector(".rpo");if(!b||!o)return;
   b.onclick=()=>{if(!o.hidden){o.hidden=true;return}
