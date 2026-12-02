@@ -72,7 +72,7 @@ a.call{display:flex;text-decoration:none}
 label.pick{cursor:pointer;width:100%}
 #f-exist{display:flex;gap:6px;overflow-x:auto;margin:6px 0}#f-exist .xi{position:relative;flex:none}#f-exist img{height:60px;aspect-ratio:4/3;object-fit:cover;border-radius:8px}#f-exist b{position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:var(--ac);color:#fff;font-size:14px;line-height:20px;text-align:center;cursor:pointer}
 #f-vex{display:flex;flex-direction:column;gap:6px;margin:6px 0}#f-vex .xv,#f-vprev .xv{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:8px 10px;border:1px solid var(--bd);border-radius:10px}#f-vex .xv span,#f-vprev .xv span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#f-vex b{width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}#f-vprev{display:flex;flex-direction:column;gap:6px;margin:6px 0}
-.vidb{position:absolute;left:6px;bottom:6px;z-index:3;display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 9px 4px 6px;background:rgba(15,17,21,.68);color:#fff;font:700 11px/1 system-ui,-apple-system,sans-serif;pointer-events:none}.vidb .ic{color:#fff}
+.vidb{position:absolute;left:6px;bottom:6px;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;padding:0;background:rgba(15,17,21,.68);color:#fff;font:700 11px/1 system-ui,-apple-system,sans-serif;pointer-events:none}.vidb .ic{color:#fff}
 .dvid{display:flex;flex-direction:column;gap:6px;margin:6px 0 12px}
 .sl{min-width:0}.sl.slv{position:relative}.sl.slv .vp{position:absolute;inset:0;width:auto;height:auto;border-radius:0;aspect-ratio:auto;max-height:none}.vp{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/10;max-height:70vh;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .vp video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#000}
@@ -216,6 +216,15 @@ body.mc .ssbar{display:none}
 #m8 .tg2[disabled]{opacity:.5}
 :root[data-theme="dark"]{color-scheme:dark}#theme{margin-bottom:8px}
 #detail .sc.ok{border-color:rgba(22,163,74,.35)}#detail .sc.ok .ic,#detail .sc.ok b{color:#16a34a}#detail .sc.bad .ic,#detail .sc.bad b{color:var(--ac)}
+
+#detail .sg{grid-template-columns:repeat(3,1fr);gap:8px}
+#detail .sg .sc{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:14px 6px;min-height:92px}
+#detail .sg .sc .ic,#detail .sg .sc .cvlg{width:26px;height:26px}
+#detail .sg .sc b{font-size:12.5px;line-height:1.25}
+#detail .sg .regc.eqd,#detail .sg .regc.eqd[open]{grid-column:1/-1}
+#detail .sg .regc summary{min-height:60px;padding:10px 14px}
+#detail .sg .regc summary .ic{width:24px;height:24px}
+.eqd:not([open]) summary b{display:inline!important}
 </style>
 <style id="hd-icons">
 /* HD ikonice i dugmad u headeru */
@@ -924,7 +933,7 @@ $("f-vprev").onclick=e=>{const b=e.target.closest("b");if(b){vidSel.splice(+b.da
 $("f-vex").onclick=e=>{const b=e.target.closest("b");if(b&&editing){editing.vids.splice(+b.dataset.i,1);vExRender()}};
 $("f-vin").oninput=e=>{const v=vinNorm(e.target.value).replace(/[^A-Z0-9]/g,"").slice(0,17);e.target.value=v;const n=$("vinnote");if(v&&v.length===17&&!vinOk(v)){n.style.color="var(--ac)";n.textContent=t("Invalid VIN.")}else{n.style.color="";n.textContent=t("Optional. Adds trust to your ad and gets a check mark.")}};
 function cvrBadge(x){const r=x.cvr===true,v=!!x.vin&&vinOk(x.vin);return r||v?'<span class="cvbd'+(r&&!v?" lo":"")+'" title="carVertical">'+(r?'<span class="cvlg" role="img" aria-label="carVertical"></span>':"")+(v?'<span class="cvck">'+ic("chk",15)+"</span>":"")+"</span>":""}
-function vidBadge(x){return Array.isArray(x.vids)&&x.vids.length?'<span class="vidb">'+ic("play",14)+esc(t("Video"))+"</span>":""}
+function vidBadge(x){return Array.isArray(x.vids)&&x.vids.length?'<span class="vidb" role="img" aria-label="'+esc(t("Video"))+'">'+ic("play",16)+"</span>":""}
 function vpMk(u){return '<div class="vp muted"><video muted playsinline loop preload="metadata" src="'+esc(u)+'"></video><span class="vpl">'+ic("play",34)+'</span><button type="button" class="vpm" aria-label="Zvuk"><svg class="vo" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path class="w" d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button><div class="vps"><i></i></div></div>'}
 function vidHtml(x){const v=Array.isArray(x.vids)?x.vids.filter(u=>typeof u==="string"&&/^https?:/.test(u)):[];return v.length?'<div class="dvid">'+v.map(u=>vpMk(u)).join("")+"</div>":""}
 function vidInit(root,noTap){root.querySelectorAll(".vp").forEach(b=>{const v=b.querySelector("video"),bar=b.querySelector(".vps"),f=bar.firstChild;
