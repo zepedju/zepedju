@@ -221,10 +221,10 @@ body.mc .ssbar{display:none}
 #detail .sg .sc{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:14px 6px;min-height:92px}
 #detail .sg .sc .ic,#detail .sg .sc .cvlg{width:26px;height:26px}
 #detail .sg .sc b{font-size:12.5px;line-height:1.25}
-#detail .sg .regc.eqd,#detail .sg .regc.eqd[open]{grid-column:1/-1}
+#detail .sg .regc.eqd{grid-column:auto}#detail .sg .regc.eqd[open]{grid-column:1/-1}
 #detail .sg .regc summary{min-height:60px;padding:10px 14px}
 #detail .sg .regc summary .ic{width:24px;height:24px}
-.eqd:not([open]) summary b{display:inline!important}
+.eqd:not([open]) summary b{display:block!important;font-size:12.5px}
 
 #detail .sg .regc:not(.eqd){grid-column:auto}
 #detail .sg .regc:not(.eqd):not([open]){display:flex}
@@ -239,6 +239,14 @@ body.mc .ssbar{display:none}
 .car .sl.slv .vp{transform:translateZ(0)}
 .card{display:flex;flex-direction:column}.card .cb{flex:1}.card .hrow{margin-top:auto;min-height:18px;padding-top:4px}
 #detail a.sc.cvbuy{color:var(--tx);text-decoration:none;cursor:pointer;border-color:var(--ac);-webkit-tap-highlight-color:transparent}#detail a.sc.cvbuy:active{transform:scale(.97)}#detail a.sc.cvbuy .cvlg{color:var(--mu)}
+#detail .sg a.sc.cvbuy{grid-column:1/-1;flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;padding:10px 14px;min-height:60px}
+#detail .sg a.sc.cvbuy b{font-size:13.5px;flex:1}
+#detail .sg a.sc.cvbuy::after{content:"";width:9px;height:9px;border:solid var(--mu);border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin-right:4px;flex:none}
+#detail .sg .regc.eqd:not([open]){display:flex}
+#detail .sg .regc.eqd:not([open]) summary{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:14px 6px;min-height:92px;width:100%}
+#detail .sg .regc.eqd:not([open]) summary .ic{width:26px;height:26px}
+#detail .sg .regc.eqd:not([open]) summary span{flex-direction:column;flex:none;gap:2px;font-size:12.5px;line-height:1.25}
+#detail .sg .regc.eqd:not([open]) summary::after{display:none}
 </style>
 <style id="hd-icons">
 /* HD ikonice i dugmad u headeru */
@@ -831,7 +839,8 @@ $("grid").onclick=e=>{if(e.target.closest(".car"))return;const k=e.target.closes
 ["q","fuel","city","maxp","sort"].forEach(i=>$(i).oninput=render);
 
 D["Power"]=D["Power"]||["Snaga"];D["City"]=D["City"]||["Grad"];D["Trade-in"]=["Kompenzacija"];
-function cvTiles(x){return (x.cvr===true?`<div class="sc"><span class="cvlg" role="img" aria-label="carVertical"></span><b>${esc(t("carVertical report available"))}</b></div>`:"")+(x.vin&&vinOk(x.vin)?scx("chk",t("VIN provided"),"")+`<a class="sc cvbuy" href="https://www.carvertical.com/en/precheck/searching?section=checkVehicle&amp;identifier=${encodeURIComponent(x.vin)}&amp;voucher=slow" target="_blank" rel="noopener noreferrer"><span class="cvlg" role="img" aria-label="carVertical"></span><b>${esc(t("Buy report here"))}</b></a>`:"")}
+function cvTiles(x){return (x.cvr===true?`<div class="sc"><span class="cvlg" role="img" aria-label="carVertical"></span><b>${esc(t("carVertical report available"))}</b></div>`:"")+(x.vin&&vinOk(x.vin)?scx("chk",t("VIN provided"),""):"")}
+function cvBuy(x){return x.vin&&vinOk(x.vin)?`<a class="sc cvbuy" href="https://www.carvertical.com/en/precheck/searching?section=checkVehicle&amp;identifier=${encodeURIComponent(x.vin)}&amp;voucher=slow" target="_blank" rel="noopener noreferrer"><span class="cvlg" role="img" aria-label="carVertical"></span><b>${esc(t("Buy report here"))}</b></a>`:""}
 function sc(i,l,v){return v?`<div class="sc">${ic(i,26)}<b>${esc(v)}</b></div>`:""}
 function fillAd(k){const p=adTr().children[k];if(!p||p.dataset.f)return;const x=cars.find(c=>c.id===adList[k]);if(!x)return;p.dataset.f="1";try{adBuild(x,p)}catch(err){console.error(err);p.innerHTML='<div class="empty">Greška pri prikazu oglasa: '+esc(String(err&&err.message||err))+"</div>"}}
 function clearAd(k){const p=adTr().children[k];if(!p||!p.dataset.f)return;p.innerHTML="";delete p.dataset.f}
@@ -873,7 +882,7 @@ function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelect
   <div class="dh"><h2>${esc(dTitle(x))}<span class="dsub">${x.cond==="new"?esc(t("New"))+" \u00b7 ":""}${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2>${cpDetBtn(x)}<button class="ib shr" aria-label="${esc(t("Share"))}" title="${esc(t("Share"))}">${ic("share",22)}</button>${sb(x,22)}</div><div class="pr"><div class="p">${prc(x)}</div>${mine?`<button class="ib ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
   <div class="note agod">${ago(bumpT(x))}</div>${mine?`<div class="note stt"></div>`:""}
   ${stbadge(x,"stb-d")}${dropbadge(x,"stb-d")}${mine?`<div class="fs"><div class="fl">${esc(t("Listing status"))}</div><div class="seg stsg" style="grid-template-columns:repeat(3,1fr)">${[["",t("Active")],["urgent",t("Urgent")],["sold",t("Sold")]].map(([v,l])=>`<button type="button" data-v="${v}" class="${((x.st==="res"?"":x.st)||"")===v?"on":""}">${esc(l)}</button>`).join("")}</div></div>${x.st!=="sold"?bumpBtn(x):""}`:""}
-  <div class="sg">${sc("engine",t("Power"),x.pw?x.pw+" kW ("+Math.round(x.pw*1.35962)+" "+t("hp")+")":"")}${sc("shift",t("Transmission"),t(x.gear)+(x.gn?" \u00b7 "+x.gn:""))}${sc("car",t("Body type"),x.body?t(x.body):"")}${sc("drive",t("Drive"),x.dr?t(DRN[x.dr]||x.dr):"")}${typeof x.cmp==="boolean"?sc("swap",t("Trade-in"),t(x.cmp?"Trade-in OK":"No trade-in")):""}${sc("pin",t("City"),x.city)}${infoB(x)}${cvTiles(x)}${regCalc(x)}${eqHtml(x)}</div>
+  <div class="sg">${sc("engine",t("Power"),x.pw?x.pw+" kW ("+Math.round(x.pw*1.35962)+" "+t("hp")+")":"")}${sc("shift",t("Transmission"),t(x.gear)+(x.gn?" \u00b7 "+x.gn:""))}${sc("car",t("Body type"),x.body?t(x.body):"")}${sc("drive",t("Drive"),x.dr?t(DRN[x.dr]||x.dr):"")}${typeof x.cmp==="boolean"?sc("swap",t("Trade-in"),t(x.cmp?"Trade-in OK":"No trade-in")):""}${sc("pin",t("City"),x.city)}${infoB(x)}${cvTiles(x)}${regCalc(x)}${eqHtml(x)}${cvBuy(x)}</div>
   ${phHtml(x)}${sellerRow(x)}${x.desc?`<p class="desc">${esc(x.desc)}</p><button class="more" hidden>${t("Show more")}</button>`:""}
   ${false?`<div class="cvh"></div>`:""}${x.phone?`<button class="btn call">${ic("phone",18)}${esc(x.phone)}</button>`:""}${(()=>{const p2=spOf(x.owner).p2;return p2&&p2!==x.phone?`<button class="btn ghost call2" data-p="${esc(p2)}" style="margin-top:8px">${ic("phone",18)}${esc(p2)}</button>`:""})()}
   ${mine?"":`<div class="scam">${ic("warn",18)}<span>${esc(t("Beware: never send money in advance. Inspect the car and documents in person before paying."))}</span></div><div class="rpt"><button type="button" class="rpb">${ic("rflag",16)}${esc(t("Report"))}</button><div class="rpo" hidden></div></div>`}
