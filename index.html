@@ -808,7 +808,7 @@ $("grid").onclick=e=>{if(e.target.closest(".car"))return;const k=e.target.closes
   const ph=e.target.closest(".ph,.car"),card=ph&&ph.closest(".card");if(!card)return;
   const x=cars.find(c=>c.id===card.dataset.id);if(!x||!x.imgs||!x.imgs.length)return;
   stop();fired=false;sx=e.clientX;sy=e.clientY;
-  tm=setTimeout(()=>{tm=0;fired=true;lpBlock=Date.now()+1500;openLb(x.imgs,0)},450)});
+  tm=setTimeout(()=>{tm=0;fired=true;lpBlock=Date.now()+1500;openLb(gmOf(x),0)},450)});
  g.addEventListener("pointermove",e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)stop()});
  ["pointerup","pointercancel","pointerleave"].forEach(t=>g.addEventListener(t,t==="pointerleave"?stop:done));
  document.addEventListener("pointerup",done);document.addEventListener("pointercancel",done);
@@ -854,7 +854,7 @@ function simList(x){const g=x.gen?String(x.gen).split(" ")[0]:"",pr=Number(x.pri
 function simHtml(x,top){const l=simList(x);if(!l.length)return"";
   return`<div class="sim${top?" top":""}"><h3>${esc(t("Similar ads"))}</h3><div class="simr">${l.map(c=>`<div class="simc" data-id="${esc(c.id)}"><div class="si" style="${c.imgs&&c.imgs[0]?`background-image:url('${esc(c.imgs[0])}')`:""}">${c.imgs&&c.imgs[0]?"":ic("car",32)}</div><b>${esc(cTitle(c))}</b><small>${esc(cEng(c))}</small><em>${eur(c.price)}</em></div>`).join("")}</div></div>`}
 function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelector(s);
-  const gm=(x.imgs||[]).concat((Array.isArray(x.vids)?x.vids:[]).filter(u=>typeof u==="string"&&/^https?:/.test(u)).map(u=>VPFX+u));
+  const gm=gmOf(x);
   const simTop=false;p.innerHTML=`${gm.length?`<div class="gal"></div>`:""}${simTop?simHtml(x,1):""}
   <div class="dh"><h2>${esc(dTitle(x))}<span class="dsub">${x.cond==="new"?esc(t("New"))+" \u00b7 ":""}${esc(x.year)}${" \u00b7 "+Number(x.km||0).toLocaleString("en-US")+" km"}${" \u00b7 "+esc(t(x.fuel))}</span></h2>${cpDetBtn(x)}<button class="ib shr" aria-label="${esc(t("Share"))}" title="${esc(t("Share"))}">${ic("share",22)}</button>${sb(x,22)}</div><div class="pr"><div class="p">${prc(x)}</div>${mine?`<button class="ib ed" aria-label="${esc(t("Edit"))}" title="${esc(t("Edit"))}">${ic("edit",22)}</button><button class="ib del" aria-label="${esc(t("Delete"))}" title="${esc(t("Delete"))}">${ic("trash",22)}</button>`:""}</div>
   <div class="note agod">${ago(bumpT(x))}</div>${mine?`<div class="note stt"></div>`:""}
@@ -867,7 +867,7 @@ function adBuild(x,p){const id=x.id,mine=!!uid&&x.owner===uid,q=s=>p.querySelect
   p.querySelectorAll(".simc").forEach(el=>el.onclick=()=>open(el.dataset.id));
   {const de=q(".desc"),mo=q(".more");if(de&&de.scrollHeight>de.clientHeight+2){mo.hidden=false;mo.onclick=()=>{const o=de.classList.toggle("open");mo.textContent=t(o?"Show less":"Show more")}}}
   {const ew=q(".eqw"),eb=q(".eqmore");if(ew&&eb)eb.onclick=()=>{const o=ew.classList.toggle("open");eb.textContent=o?t("Show less"):t("Show more")+" ("+eb.dataset.n+")"}}
-  if(gm.length)carousel(q(".gal"),gm,{onTap:k=>{if(k<(x.imgs||[]).length)openLb(x.imgs,k);else{const sl=q(".gal .trk").children[1];sl&&vpToggle(sl.querySelector(".vp"))}}});
+  if(gm.length)carousel(q(".gal"),gm,{onTap:k=>{if(k<(x.imgs||[]).length)openLb(gm,k);else{const sl=q(".gal .trk").children[1];sl&&vpToggle(sl.querySelector(".vp"))}}});
   {const sb2=q(".slb");if(sb2&&sb2.dataset.owner)sb2.onclick=()=>openProfile(sb2.dataset.owner);const c2=q(".call2");if(c2)c2.onclick=()=>{phCar=x;phHit=false;openPhone(c2.dataset.p,false)}}
   if(q(".call"))q(".call").onclick=()=>{phCar=x;phHit=false;openPhone(x.phone,x.viber)};
   q(".shr").onclick=()=>shareAd(x);
@@ -1017,6 +1017,7 @@ $("save").onclick=async()=>{
 };
 
 const VPFX="\u0001";
+function gmOf(x){return (x.imgs||[]).concat((Array.isArray(x.vids)?x.vids:[]).filter(u=>typeof u==="string"&&/^https?:/.test(u)).map(u=>VPFX+u))}
 function vpToggle(b){const v=b.querySelector("video");if(!v)return;if(v.paused){v.play().catch(()=>{})}else v.pause()}
 function carousel(el,imgs,o){
   o=o||{};let i=o.start||0,x0=null,y0=0,dx=0,dy=0,w=0,busy=false,ft=0,started=false,axis=null;
@@ -1101,7 +1102,7 @@ function carousel(el,imgs,o){
 let lbCar=null;
 function openLb(imgs,k){
   const host=document.createElement("div");host.style.height="100%";$("lbc").innerHTML="";$("lbc").appendChild(host);
-  lbCar=carousel(host,imgs,{start:k,zoom:true,onDown:closeLb,onChange:j=>{$("lbn").textContent=imgs.length>1?(j+1)+" / "+imgs.length:""}});
+  lbCar=carousel(host,imgs,{start:k,zoom:true,onDown:closeLb,onTap:()=>{const sl=host.querySelector(".trk");const c=sl&&sl.children[1];c&&c.querySelector(".vp")&&vpToggle(c.querySelector(".vp"))},onChange:j=>{$("lbn").textContent=imgs.length>1?(j+1)+" / "+imgs.length:""}});
   $("lb").classList.add("on");
 }
 function closeLb(){$("lb").classList.remove("on");$("lbc").innerHTML="";lbCar=null}
