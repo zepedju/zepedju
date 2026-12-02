@@ -713,7 +713,7 @@ function infoB(x){const has=typeof x.reg==="boolean";let r="";
   const fo=x.own==="for"||x.own==="tr",nmb=()=>typeof x.nm==="boolean"?scx("user",t(x.nm?"In seller's name: Yes":"In seller's name: No"),""):"";
   if(x.reg===true)r+=nmb();
   else{if(x.own)r+=scx("plate",t(fo?"Foreign plate":"Domestic plate"),"");
-    if(fo){if(typeof x.nb==="boolean")r+=scx("user",t(x.nb?"In buyer's name: Yes":"In buyer's name: No"),"")}else r+=nmb()}
+    if(fo){if(typeof x.nb==="boolean")r+=scx("user",t(x.nb?"In buyer's name":"Customs clearance needed"),"")}else r+=nmb()}
   if(x.ng===true&&!((x.reg===false&&fo)||x.nm===false))r+=scx("tag",t("Bought new in Montenegro"),"")
   return r}
 const ptl=x=>x.pt==="fix"?`<span class="pl">${esc(t("Fixed price"))}</span>`:x.pt==="neg"?`<span class="pl">${esc(t("Negotiable"))}</span>`:"";
@@ -1514,7 +1514,7 @@ var EQG=[
 var EQI={},EQRX={};EQG.forEach(g=>g.it.forEach(i=>{EQI[i[0]]={g:g.k,me:i[1],en:i[2]};EQRX[i[0]]=new RegExp(i[3])}));
 var KLL={man:["Manuelna klima","Manual A/C"],auto:["Automatska klima","Automatic A/C"],z2:["Dvozonska klima","Dual-zone A/C"],z3:["Trozonska klima","Three-zone A/C"],z4:["Četvorozonska klima","Four-zone A/C"]},KLR={man:1,auto:2,z2:3,z4:5,z3:4};
 var EQSB=["Sonos","Burmester","Bose","Harman Kardon","B&O","Meridian","Focal"];
-Object.assign(D,{"Extra equipment":["Dodatna oprema"],"Must have":["Mora imati"],"Done":["Gotovo"],"Clear":["Očisti"]});
+Object.assign(D,{"Customs clearance needed":["Treba carinjenje"],"Extra equipment":["Dodatna oprema"],"Must have":["Mora imati"],"Done":["Gotovo"],"Clear":["Očisti"]});
 P.chev='<path d="m6 9 6 6 6-6"/>';
 var EQPK={audi:["sline","rspaket","blackpk"],bmw:["mpaket","shadow"],mercedes:["amgline","nightpk"],volkswagen:["rline","blackpk"],skoda:["sportline","montecarlo","vrs"],ford:["stline","vignale"],opel:["gsline","opcline"],seat:["frpk"],cupra:["frpk"],peugeot:["gtline"],kia:["gtline"],hyundai:["nline"],volvo:["rdesign","inscription"],toyota:["grsport"],mini:["jcw"]};
 function eqPkIds(){let m="";try{m=nrm(mk())}catch(e){}if(!m)return null;for(const k in EQPK)if(m.includes(k))return EQPK[k].concat("sportpk");return null}
@@ -2308,7 +2308,7 @@ function cmpTray(){let el=$("cptray");if(!el){el=document.createElement("div");e
 .cptgo{flex:none}.cptgo[disabled]{background:var(--bd);color:var(--mu);cursor:default}
 @media(max-width:400px){.cpti{width:38px;height:30px}.cptt small{display:none}}
 body.cpup #m1.on{z-index:21}
-.regc{margin:12px 0;border:1px solid var(--bd);border-radius:14px;background:var(--card);overflow:hidden}.sg .regc{margin:0;border-radius:12px;background:var(--in);min-width:0}.sg .regc[open]{grid-column:1/-1}.eqd .eqbody{padding:10px 14px 4px;border-top:1px solid var(--bd)}.eqd summary b{color:var(--mu)!important}.sg .regc summary{padding:6px 10px;min-height:38px;gap:8px;font-weight:400}.sg .regc summary .ic{width:20px;height:20px;flex:none;color:var(--mu)}.sg .regc summary span{display:flex;flex-direction:column;font-size:13.5px;line-height:1.2;font-weight:700;min-width:0}.sg .regc summary span b{font-size:12.5px;margin-top:1px}.sg .regc summary::after{margin:-4px 0 0 auto;flex:none}.sg .sc .cvlg{width:20px;height:20px;flex:none;color:var(--mu)}
+.regc{margin:12px 0;border:1px solid var(--bd);border-radius:14px;background:var(--card);overflow:hidden}.sg .regc{margin:0;border-radius:12px;background:var(--in);min-width:0}.sg .regc{grid-column:1/-1}.sg .regc summary span{flex-direction:row;align-items:center;justify-content:space-between;flex:1;gap:8px}.sg .regc summary span b{margin:0;font-size:13.5px}.eqd .eqbody{padding:10px 14px 4px;border-top:1px solid var(--bd)}.eqd summary b{color:var(--mu)!important}.sg .regc summary{padding:6px 10px;min-height:38px;gap:8px;font-weight:400}.sg .regc summary .ic{width:20px;height:20px;flex:none;color:var(--mu)}.sg .regc summary span{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;line-height:1.2;font-weight:700;min-width:0}.sg .regc summary span b{font-size:13.5px;margin:0}.sg .regc summary::after{margin:-4px 0 0 auto;flex:none}.sg .sc .cvlg{width:20px;height:20px;flex:none;color:var(--mu)}
 .regc summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font-weight:700}
 .regc summary::-webkit-details-marker{display:none}.regc summary span{flex:1}.regc summary b{color:var(--ac);white-space:nowrap}
 .regc summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);margin:-4px 2px 0 4px;transition:transform .2s}
