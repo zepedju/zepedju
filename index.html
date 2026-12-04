@@ -1211,11 +1211,11 @@ const GOOGLE_CLIENT_ID="528780687945-oafcqi6vhsggle5oldjg8sn4of4do1hs.apps.googl
 $("login").onclick=()=>{setMode("in");$("m3").classList.add("on");gInit()};
 $("a-x").onclick=()=>$("m3").classList.remove("on");
 $("m3").onclick=e=>{if(e.target===$("m3"))$("m3").classList.remove("on")};
-function setMode(m){if(m){mode=m;gcred=""}$("a-user").hidden=$("a-pass").hidden=false;$("a-tin").className="btn"+(mode==="in"?"":" ghost");$("a-tup").className="btn"+(mode==="up"?"":" ghost");$("a-phone").hidden=mode!=="up";$("a-city").hidden=!(mode==="up"||needCity);const l=t(mode==="up"?"Sign up":"Log in");$("a-go").textContent=l;$("a-title").textContent=l;$("a-msg").textContent=""}
+function setMode(m){$("a-tin").hidden=false;$("a-tin").parentElement.style.gridTemplateColumns="";if(m){mode=m;gcred="";$("g-box").hidden=!GOOGLE_CLIENT_ID}$("a-user").hidden=$("a-pass").hidden=false;$("a-tin").className="btn"+(mode==="in"?"":" ghost");$("a-tup").className="btn"+(mode==="up"?"":" ghost");$("a-phone").hidden=mode!=="up";$("a-city").hidden=!(mode==="up"||needCity);const l=t(mode==="up"?"Sign up":"Log in");$("a-go").textContent=l;$("a-title").textContent=l;$("a-msg").textContent=""}
 $("a-tin").onclick=()=>setMode("in");$("a-tup").onclick=()=>setMode("up");
 async function hashPw(p,salt){const e=new TextEncoder(),k=await crypto.subtle.importKey("raw",e.encode(p),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:e.encode(salt),iterations:100000,hash:"SHA-256"},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function setUser(name,d){uid=name;profile={name,phone:d.phone||"",city:d.city||"",email:d.email||""};try{localStorage.setItem("sess",name)}catch(e){}$("m3").classList.remove("on");try{window.dbRefresh&&window.dbRefresh()}catch(e){}acct();render();ntCheck();if(VAPID_PUBLIC&&db&&pushSupported()&&Notification.permission==="granted")setTimeout(()=>pushSetup(true).catch(()=>{}),500)}
-function gShow(on){$("a-user").hidden=$("a-pass").hidden=on;$("a-phone").hidden=!on;$("a-city").hidden=!on}
+function gShow(on){const tr=$("a-tin").parentElement;$("a-tin").hidden=on;tr.style.gridTemplateColumns=on?"1fr":"";if(on)$("a-tup").className="btn";$("g-box").hidden=on||!GOOGLE_CLIENT_ID;$("a-user").hidden=$("a-pass").hidden=on;$("a-phone").hidden=!on;$("a-city").hidden=!on}
 async function gSend(extra){
   const msg=$("a-msg");msg.textContent="";
   try{
