@@ -1219,7 +1219,7 @@ function gShow(on){$("a-user").hidden=$("a-pass").hidden=on;$("a-phone").hidden=
 async function gSend(extra){
   const msg=$("a-msg");msg.textContent="";
   try{
-    const r=await window.apiCall(Object.assign({action:"google",access_token:gcred},extra||{}));
+    const r=await window.apiCall(Object.assign({action:"google",credential:gcred},extra||{}));
     if(r.needSignup){gShow(true);$("a-user").hidden=false;if(!$("a-user").value)$("a-user").value=r.suggest||"";$("a-go").textContent=t("Continue");$("a-title").textContent=t("Finish sign up");msg.textContent=t("Choose a username, phone and city to finish.");return}
     if(r.needCity){gShow(true);$("a-user").hidden=true;$("a-phone").hidden=true;$("a-go").textContent=t("Continue");msg.textContent=t("Choose your city to continue.");return}
     try{localStorage.setItem("tok",r.token)}catch(x){}needCity=false;gcred="";setUser(r.u,r.profile);gShow(false);
@@ -1227,13 +1227,16 @@ async function gSend(extra){
 }
 function gInit(){
   if(!GOOGLE_CLIENT_ID)return;$("g-box").hidden=false;$("g-or").textContent=t("or");$("g-lbl").textContent=t("Continue with Google");
-  const load=()=>new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();let sc=document.getElementById("gsi");if(!sc){sc=document.createElement("script");sc.id="gsi";sc.src="https://accounts.google.com/gsi/client";sc.async=true;document.head.appendChild(sc)}sc.addEventListener("load",ok);sc.addEventListener("error",()=>no(new Error("Google script blocked")))});
-  load().catch(()=>{});
-  $("g-btn").onclick=()=>{const msg=$("a-msg");msg.textContent="";
-    if(!(window.google&&google.accounts&&google.accounts.oauth2)){msg.textContent=t("Google is loading, tap again in a second.");load().catch(e=>{msg.textContent=String(e.message||e)});return}
-    try{
-      const c=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:"openid email profile",callback:r=>{if(r.error){msg.textContent="Google: "+r.error+(r.error_description?" - "+r.error_description:"");return}msg.textContent=t("Checking Google account...");gcred=r.access_token;gSend()},error_callback:e=>{msg.textContent="Google: "+(e&&(e.type||e.message)||"error")}});
-      c.requestAccessToken()}catch(e){msg.textContent=String(e.message||e)}}}
+  $("g-btn").onclick=()=>{const st=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());try{localStorage.setItem("gst",st)}catch(e){}
+    const ru=location.origin+location.pathname;
+    location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:GOOGLE_CLIENT_ID,redirect_uri:ru,response_type:"id_token",scope:"openid email profile",state:st,nonce:st,prompt:"select_account"}).toString()}}
+(function(){const h=location.hash;if(!/id_token=|error=/.test(h))return;const q=new URLSearchParams(h.slice(1));try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+  let st="";try{st=localStorage.getItem("gst")||""}catch(e){}
+  if(q.get("state")!==st||!st)return;
+  const run=()=>{if(!window.apiCall){return setTimeout(run,200)}setMode("in");$("m3").classList.add("on");gInit();
+    if(q.get("error")){$("a-msg").textContent="Google: "+q.get("error");return}
+    gcred=q.get("id_token");$("a-msg").textContent=t("Checking Google account...");gSend()};
+  setTimeout(run,300)})();
 $("a-go").onclick=async()=>{
   if(gcred){
     const u=$("a-user").value.trim().toLowerCase(),ph=$("a-phone").value.trim(),c=$("a-city").value;
