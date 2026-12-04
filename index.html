@@ -1683,7 +1683,7 @@ $("m12").onclick=e=>{if(e.target===$("m12"))$("m12").classList.remove("on")};
   const end=()=>{if(y0===null)return;y0=null;sh.style.transition="transform .2s";if(dy>110){sh.style.transform="translateY(100%)";setTimeout(()=>{m.classList.remove("on");sh.style.transition="";sh.style.transform=""},200)}else{sh.style.transform="";setTimeout(()=>{sh.style.transition=""},220)}};
   hd.addEventListener("touchend",end);hd.addEventListener("touchcancel",end)})();
 function eqHtml(x){const s=Array.isArray(x.eq)?x.eq.filter(k=>EQI[k]):[],kl=KLL[x.kl]?x.kl:"";if(!s.length&&!kl)return"";let n=0;
-  const gs=EQG.map(g=>{const labs=[];if(g.k==="comf"&&kl)labs.push(klL(kl));g.it.forEach(i=>{if(s.includes(i[0]))labs.push(eqLab(x,i))});if(!labs.length)return"";n+=labs.length;
+  const gs=EQG.map(g=>{const labs=[];if(g.k==="comf"&&kl)labs.push(klL(kl));g.it.forEach(i=>{if(!s.includes(i[0]))return;if(i[0]==="psnaz"&&s.includes("psnap"))return;if(i[0]==="psnap"&&s.includes("psnaz")){labs.push(lang==="me"?"Parking senzori naprijed i pozadi":"Front and rear parking sensors");return}labs.push(eqLab(x,i))});if(!labs.length)return"";n+=labs.length;
     return `<div class="eqgr"><div class="eqgl">${esc(eqGL(g))}</div><div class="eqts">${labs.map(l=>`<span class="eqt">${esc(l)}</span>`).join("")}</div></div>`}).join("");
   return `<details class="regc eqd"><summary>${ic("eqi",26)}<span>${esc(t("Extra equipment"))}<b>${n}</b></span></summary><div class="eqbody">${gs}</div></details>`}
 function eqFilterHtml(ch){const sel=F.eq||[];return `<div class="fs"><div class="fl">${esc(t("Must have"))}</div><div class="eqfk"><div class="eqgl">${esc(eqT("Klima","Air conditioning"))}</div><div class="chips">${["auto","z2","z3","z4"].map(k=>ch("kl",k,klMin(k),F.kl===k)).join("")}</div></div>${EQG.map(g=>{const open=eqFo.has(g.k),n=g.it.filter(i=>sel.includes(i[0])).length;
@@ -2667,7 +2667,7 @@ body.cpoff .cpb,body.cpoff .cpd,body.cpoff #cptray,body.cpoff #m11{display:none!
   if(ex.length)out.push(ex.join(", ")+".");
   if(regv==="1"){const ym=v("f-regd")?regYM(v("f-regd")):"";if(ym){const p=String(ym).split("-");out.push(T("Registrovan do ","Registered until ")+(p[1]?p[1]+"/":"")+p[0]+".")}else out.push(T("Registrovan.","Registered."))}
   else out.push(T("Vozilo nije registrovano","The vehicle is not registered")+(ownv==="for"?T(" (strane tablice)"," (foreign plates)"):"")+".");
-  const eq=(eqSel||[]).filter(k=>EQI[k]).map(k=>eqL(k));
+  const eq=(eqSel||[]).filter(k=>EQI[k]&&!(k==="psnaz"&&eqSel.includes("psnap"))).map(k=>k==="psnap"&&eqSel.includes("psnaz")?T("Parking senzori naprijed i pozadi","Front and rear parking sensors"):eqL(k));
   if(eq.length)out.push(T("Oprema: ","Equipment: ")+eq.slice(0,10).join(", ")+(eq.length>10?T(" i još mnogo toga"," and much more"):"")+".");
   const mi=[];if(cvrv)mi.push(T("Dostupan carVertical izvještaj.","A carVertical report is available."));if(cmv)mi.push(T("Moguća kompenzacija.","Trade-in possible."));
   mi.push(ptv==="fix"?T("Cijena fiksna.","Fixed price."):T("Cijena po dogovoru.","Price negotiable."));
