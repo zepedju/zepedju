@@ -1230,6 +1230,7 @@ function gInit(){
   $("g-btn").onclick=()=>{const st=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());try{localStorage.setItem("gst",st)}catch(e){}
     const ru=location.origin+location.pathname;
     location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:GOOGLE_CLIENT_ID,redirect_uri:ru,response_type:"id_token",scope:"openid email profile",state:st,nonce:st,prompt:"select_account"}).toString()}}
+new MutationObserver(()=>{if($("m3").classList.contains("on"))gInit()}).observe($("m3"),{attributes:true,attributeFilter:["class"]});
 (function(){const h=location.hash;if(!/id_token=|error=/.test(h))return;const q=new URLSearchParams(h.slice(1));try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
   let st="";try{st=localStorage.getItem("gst")||""}catch(e){}
   if(q.get("state")!==st||!st)return;
@@ -2667,7 +2668,7 @@ body.cpoff .cpb,body.cpoff .cpd,body.cpoff #cptray,body.cpoff #m11{display:none!
   if(regv==="1"){const ym=v("f-regd")?regYM(v("f-regd")):"";if(ym){const p=String(ym).split("-");out.push(T("Registrovan do ","Registered until ")+(p[1]?p[1]+"/":"")+p[0]+".")}else out.push(T("Registrovan.","Registered."))}
   else out.push(T("Vozilo nije registrovano","The vehicle is not registered")+(ownv==="for"?T(" (strane tablice)"," (foreign plates)"):"")+".");
   const eq=(eqSel||[]).filter(k=>EQI[k]).map(k=>eqL(k));
-  if(eq.length)out.push(T("Oprema: ","Equipment: ")+eq.slice(0,10).join(", ")+(eq.length>10?T(" i još "," and ")+(eq.length-10)+T(""," more"):"")+".");
+  if(eq.length)out.push(T("Oprema: ","Equipment: ")+eq.slice(0,10).join(", ")+(eq.length>10?T(" i još mnogo toga"," and much more"):"")+".");
   const mi=[];if(cvrv)mi.push(T("Dostupan carVertical izvještaj.","A carVertical report is available."));if(cmv)mi.push(T("Moguća kompenzacija.","Trade-in possible."));
   mi.push(ptv==="fix"?T("Cijena fiksna.","Fixed price."):T("Cijena po dogovoru.","Price negotiable."));
   out.push(mi.join(" "));out.push(T("Za sve dodatne informacije pozovite.","Call for any additional information."));
