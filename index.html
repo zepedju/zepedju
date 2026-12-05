@@ -387,10 +387,19 @@ header #mine.dot::after{top:7px;right:7px;border-color:var(--card)}
 @media (max-width:700px) and (pointer:coarse){
 html.reel{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,60px) + 8px)}
 html.reel main{scroll-snap-align:start}
-html.reel #grid:not(.fb):not(.ssv)>.card{scroll-snap-align:start;scroll-snap-stop:always;height:calc(100vh - var(--hh,60px) - 16px);height:calc(100svh - var(--hh,60px) - 16px);min-height:360px}
-html.reel #grid:not(.fb):not(.ssv)>.card .phw{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-html.reel #grid:not(.fb):not(.ssv)>.card .phw>.ph,html.reel #grid:not(.fb):not(.ssv)>.card .phw>.car{aspect-ratio:auto;flex:1 1 auto;min-height:0;height:auto}
-html.reel #grid:not(.fb):not(.ssv)>.card .cb{flex:none}
+html.reel #grid:not(.fb):not(.ssv)>.card{scroll-snap-align:start;scroll-snap-stop:always;min-height:calc(100vh - var(--hh,60px) - 16px);min-height:calc(100svh - var(--hh,60px) - 16px)}
+/* dio ispod slike popunjava ekran: krupniji naslov, cijena i podaci */
+html.reel #grid:not(.fb):not(.ssv)>.card .cb{flex:1 1 auto;display:flex;flex-direction:column;padding:14px 16px 14px}
+html.reel #grid:not(.fb):not(.ssv)>.card .t{font-size:27px;font-size:clamp(24px,3.9svh,34px);line-height:1.2}
+html.reel #grid:not(.fb):not(.ssv)>.card .p{font-size:27px;font-size:clamp(24px,3.9svh,34px);margin:6px 0 2px}
+html.reel #grid:not(.fb):not(.ssv)>.card .p .pl{font-size:16px;font-size:clamp(15px,2.3svh,20px)}
+html.reel #grid:not(.fb):not(.ssv)>.card .ct{flex:1 1 auto;align-content:space-evenly;gap:4px 10px;margin:8px 0 6px}
+html.reel #grid:not(.fb):not(.ssv)>.card .ct span{font-size:19px;font-size:clamp(17px,3svh,25px);padding:8px 0;gap:8px}
+html.reel #grid:not(.fb):not(.ssv)>.card .ct .ic{width:20px;height:20px;width:clamp(18px,3svh,25px);height:clamp(18px,3svh,25px)}
+html.reel #grid:not(.fb):not(.ssv)>.card .hrow{min-height:32px;padding-top:6px}
+html.reel #grid:not(.fb):not(.ssv)>.card .hago,html.reel #grid:not(.fb):not(.ssv)>.card .hcty{font-size:17px;font-size:clamp(16px,2.4svh,20px)}
+html.reel #grid:not(.fb):not(.ssv)>.card .hrow .hcty .ic{width:19px;height:19px}
+html.reel #grid:not(.fb):not(.ssv)>.card .hrow .sb,html.reel #grid:not(.fb):not(.ssv)>.card .hrow .sb .ic{width:30px;height:30px}
 }
 </style>
 <header>
