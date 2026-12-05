@@ -382,6 +382,17 @@ header #mine.dot::after{top:7px;right:7px;border-color:var(--card)}
 .eqfg .chips{margin:0 0 12px}.eqfk{margin-bottom:12px}.eqfk .chips{margin-top:4px}#eq-ta{margin:0}
 #eq-n{margin-left:4px}
 </style>
+<style id="reel-css">
+/* telefon, veći prikaz: oglasi kao reels - jedan oglas po ekranu, skrol staje na sljedećem */
+@media (max-width:700px) and (pointer:coarse){
+html.reel{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,60px) + 8px)}
+html.reel main{scroll-snap-align:start}
+html.reel #grid:not(.fb):not(.ssv)>.card{scroll-snap-align:start;scroll-snap-stop:always;height:calc(100vh - var(--hh,60px) - 16px);height:calc(100svh - var(--hh,60px) - 16px);min-height:360px}
+html.reel #grid:not(.fb):not(.ssv)>.card .phw{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+html.reel #grid:not(.fb):not(.ssv)>.card .phw>.ph,html.reel #grid:not(.fb):not(.ssv)>.card .phw>.car{aspect-ratio:auto;flex:1 1 auto;min-height:0;height:auto}
+html.reel #grid:not(.fb):not(.ssv)>.card .cb{flex:none}
+}
+</style>
 <header>
   <div class="logo" id="home" role="link" tabindex="0" aria-label="Home" style="cursor:pointer"><span class="lg" data-ic="car" data-s="22"></span><span>Auto<b>Plac</b></span></div>
   <button class="lang" id="lang2" aria-label="Language"></button>
@@ -862,6 +873,8 @@ for(const c of CITIES){$("city").add(new Option(c,c));$("a-city").add(new Option
 
 
 
+function rlH(){const h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--hh",Math.round(h.getBoundingClientRect().height+(parseFloat(getComputedStyle(h).top)||0))+"px")}
+addEventListener("resize",rlH);addEventListener("orientationchange",rlH);
 var vmode=(function(){try{return localStorage.getItem("ap_vm")||"fb"}catch(e){return"fb"}})();
 function ago(ts){if(!ts)return"";const s=Math.max(0,(Date.now()-ts)/1e3),me=lang==="me",pl=(n,a,b,c)=>n%10===1&&n%100!==11?a:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?b:c;
  if(s<60)return me?"Upravo objavljen":"Just now";
@@ -892,10 +905,10 @@ function isHid(x){return !!x&&hidGet().has(x.id)&&x.owner!==uid}
 function mapUrl(sp){sp=sp||{};const ml=String(sp.ml||"");if(/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)\//i.test(ml))return ml;const q=[[sp.st,sp.no].filter(Boolean).join(" "),sp.c,"Crna Gora"].filter(Boolean);return(sp.st||sp.c)?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q.join(", ")):""}
 function dlHtml(sp,v){if(!sp||!sp.dl)return"";const u=mapUrl(sp);return(v?`<div class="pfs dlb">${ic("car",14)} ${esc(t("Car dealership"))}</div>`:"")+(sp.wh?`<div class="pfs">${ic("clock",14)} ${esc(sp.wh)}</div>`:"")+(u?`<div class="pfph"><a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${ic("pin",18)}${esc(t("Open in Google Maps"))}</a></div>`:"")}
 function render(){
-  mineUi();ssUi();if(view==="searches"){ssRender();fUi();return}
+  mineUi();ssUi();if(view==="searches"||view==="notifs")document.documentElement.classList.remove("reel");if(view==="searches"){ssRender();fUi();return}
   if(view==="notifs"){ntRender();fUi();return}
   $("grid").classList.remove("ssv");
-  $("grid").classList.toggle("fb",vmode==="fb");vmIcon();
+  $("grid").classList.toggle("fb",vmode==="fb");vmIcon();document.documentElement.classList.toggle("reel",vmode!=="fb");rlH();
   const q=$("q").value.trim().toLowerCase(),f=$("fuel").value,c=$("city").value,mp=+$("maxp").value||0;
   let l=cars.filter(x=>(!q||srchMatch(q,x))&&(!f||x.fuel===f)&&(!c||x.city===c)&&(!mp||x.price<=mp)&&(!ownerF||x.owner===ownerF)&&(view!=="mine"||x.owner===uid)&&(view!=="saved"||isSaved(x.id))&&!(view==="all"&&isHid(x))&&passF(x));
   const s=$("sort").value;
