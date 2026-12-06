@@ -382,29 +382,6 @@ header #mine.dot::after{top:7px;right:7px;border-color:var(--card)}
 .eqfg .chips{margin:0 0 12px}.eqfk{margin-bottom:12px}.eqfk .chips{margin-top:4px}#eq-ta{margin:0}
 #eq-n{margin-left:4px}
 </style>
-<style id="reel-css">
-/* telefon, veći prikaz: oglasi kao reels - jedan oglas po ekranu, skrol staje na sljedećem */
-@media (max-width:700px) and (pointer:coarse){
-html.reel{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,60px) + 8px)}
-html.reel main{scroll-snap-align:start}
-html.reel #grid:not(.fb):not(.ssv)>.card{scroll-snap-align:start;scroll-snap-stop:always;min-height:calc(100vh - var(--hh,60px) - 16px);min-height:calc(100svh - var(--hh,60px) - 16px)}
-/* dio ispod slike popunjava ekran: krupniji naslov, cijena i podaci */
-html.reel #grid:not(.fb):not(.ssv)>.card .cb{flex:1 1 auto;display:flex;flex-direction:column;padding:14px 16px 14px}
-html.reel #grid:not(.fb):not(.ssv)>.card .t{font-size:27px;font-size:clamp(24px,3.9svh,34px);line-height:1.2}
-html.reel #grid:not(.fb):not(.ssv)>.card .p{font-size:27px;font-size:clamp(24px,3.9svh,34px);margin:6px 0 2px}
-html.reel #grid:not(.fb):not(.ssv)>.card .p .pl{font-size:16px;font-size:clamp(15px,2.3svh,20px)}
-html.reel #grid:not(.fb):not(.ssv)>.card .ct{gap:8px;margin:12px 0 14px;grid-template-columns:repeat(2,minmax(0,1fr))}
-html.reel #grid:not(.fb):not(.ssv)>.card .ct span{font-size:17px;font-size:clamp(15px,2.4svh,20px);padding:10px 10px;padding:clamp(8px,1.5svh,15px) 10px;gap:8px;background:var(--in);border:1px solid var(--bd);border-radius:11px}
-html.reel #grid:not(.fb):not(.ssv)>.card .ct .ic{width:20px;height:20px;width:clamp(18px,3svh,25px);height:clamp(18px,3svh,25px)}
-html.reel #grid:not(.fb):not(.ssv)>.card .hrow{min-height:32px;padding-top:6px;margin-top:10px}
-.rcall{display:none}
-html.reel #grid:not(.fb):not(.ssv)>.card .rcall{display:flex;width:100%;margin-top:auto;min-height:52px;font-size:18px}
-html.reel #grid:not(.fb):not(.ssv)>.card .ct+.hrow{margin-top:auto}
-html.reel #grid:not(.fb):not(.ssv)>.card .hago,html.reel #grid:not(.fb):not(.ssv)>.card .hcty{font-size:17px;font-size:clamp(16px,2.4svh,20px)}
-html.reel #grid:not(.fb):not(.ssv)>.card .hrow .hcty .ic{width:19px;height:19px}
-html.reel #grid:not(.fb):not(.ssv)>.card .hrow .sb,html.reel #grid:not(.fb):not(.ssv)>.card .hrow .sb .ic{width:30px;height:30px}
-}
-</style>
 <header>
   <div class="logo" id="home" role="link" tabindex="0" aria-label="Home" style="cursor:pointer"><span class="lg" data-ic="car" data-s="22"></span><span>Auto<b>Plac</b></span></div>
   <button class="lang" id="lang2" aria-label="Language"></button>
@@ -885,8 +862,6 @@ for(const c of CITIES){$("city").add(new Option(c,c));$("a-city").add(new Option
 
 
 
-function rlH(){const h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--hh",Math.round(h.getBoundingClientRect().height+(parseFloat(getComputedStyle(h).top)||0))+"px")}
-addEventListener("resize",rlH);addEventListener("orientationchange",rlH);
 var vmode=(function(){try{return localStorage.getItem("ap_vm")||"fb"}catch(e){return"fb"}})();
 function ago(ts){if(!ts)return"";const s=Math.max(0,(Date.now()-ts)/1e3),me=lang==="me",pl=(n,a,b,c)=>n%10===1&&n%100!==11?a:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?b:c;
  if(s<60)return me?"Upravo objavljen":"Just now";
@@ -917,16 +892,16 @@ function isHid(x){return !!x&&hidGet().has(x.id)&&x.owner!==uid}
 function mapUrl(sp){sp=sp||{};const ml=String(sp.ml||"");if(/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)\//i.test(ml))return ml;const q=[[sp.st,sp.no].filter(Boolean).join(" "),sp.c,"Crna Gora"].filter(Boolean);return(sp.st||sp.c)?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q.join(", ")):""}
 function dlHtml(sp,v){if(!sp||!sp.dl)return"";const u=mapUrl(sp);return(v?`<div class="pfs dlb">${ic("car",14)} ${esc(t("Car dealership"))}</div>`:"")+(sp.wh?`<div class="pfs">${ic("clock",14)} ${esc(sp.wh)}</div>`:"")+(u?`<div class="pfph"><a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${ic("pin",18)}${esc(t("Open in Google Maps"))}</a></div>`:"")}
 function render(){
-  mineUi();ssUi();if(view==="searches"||view==="notifs")document.documentElement.classList.remove("reel");if(view==="searches"){ssRender();fUi();return}
+  mineUi();ssUi();if(view==="searches"){ssRender();fUi();return}
   if(view==="notifs"){ntRender();fUi();return}
   $("grid").classList.remove("ssv");
-  $("grid").classList.toggle("fb",vmode==="fb");vmIcon();document.documentElement.classList.toggle("reel",vmode!=="fb");rlH();
+  $("grid").classList.toggle("fb",vmode==="fb");vmIcon();
   const q=$("q").value.trim().toLowerCase(),f=$("fuel").value,c=$("city").value,mp=+$("maxp").value||0;
   let l=cars.filter(x=>(!q||srchMatch(q,x))&&(!f||x.fuel===f)&&(!c||x.city===c)&&(!mp||x.price<=mp)&&(!ownerF||x.owner===ownerF)&&(view!=="mine"||x.owner===uid)&&(view!=="saved"||isSaved(x.id))&&!(view==="all"&&isHid(x))&&passF(x));
   const s=$("sort").value;
   l.sort((a,b)=>((a.st==="sold")-(b.st==="sold"))||(view==="all"?(isFeat(b)-isFeat(a)):0)||(s==="pa"?a.price-b.price:s==="pd"?b.price-a.price:s==="ya"?b.year-a.year:bumpT(b)-bumpT(a)));
   const ksOf=x=>x.pw?Math.round(x.pw*1.35962)+"\u00a0"+t("hp"):"\u2013",ccOf2=x=>x.cc?String(x.cc):"\u2013",kmOf=x=>Number(x.km||0).toLocaleString("en-US")+" km";
-  curList=l.map(x=>x.id);$("grid").innerHTML=l.map(x=>`<div class="card${x.st==="sold"?" sold":""}${isFeat(x)?" feat":""}" data-id="${esc(x.id)}">${cardBadges(x)}${cpCardBtn(x)}<div class="phw">${vidBadge(x)}<div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div></div><div class="cb">${view==="saved"?bellBtn(x.id):""}<div class="t">${esc(nameL(x))}</div><div class="t2">${esc(bmwNum(x)?[mkShort(x.make),verL(x)].filter(Boolean).join(" "):cTitle(x))} <span class="ty">${esc(x.year)}</span></div><div class="t3">${esc(cEng(x))}</div><div class="c2"><div>${esc([ccOf2(x),t(x.fuel),ksOf(x)].join("\u2003"))}</div><div>${esc([kmOf(x),t(x.gear)].join("\u2003"))}</div></div><div class="p">${prc(x)}</div><div class="ago">${x.cond==="new"?esc(t("New"))+" \u00b7 ":""}${ago(bumpT(x))}</div><div class="cty">${ic("pin",14)}${esc(x.city)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="ct"><span>${ic("calendar",16)}${esc(x.year)}</span><span>${ic("engine",16)}${esc(ccOf2(x))}</span><span>${ic("fuel",16)}${esc(t(x.fuel))}</span><span>${ic("gauge",16)}${esc(kmOf(x))}</span><span>${ic("shift",16)}<i class="gf">${esc(t(x.gear))}</i><i class="gs">${esc(x.gear==="Semi-automatic"?(lang==="me"?"Polu-aut.":"Semi-auto"):t(x.gear))}</i></span><span>${ic("bolt",16)}${esc(ksOf(x))}</span><span class="ctl">${ic("pin",16)}${esc(x.city)}</span></div>${x.phone?`<button type="button" class="btn call rcall">${ic("phone",18)}${esc(x.phone)}</button>`:""}<div class="hrow"><span class="hago">${x.cond==="new"?esc(t("New"))+" \u00b7 ":""}${ago(bumpT(x))}</span><span class="hcty">${ic("pin",16)}${esc(x.city)}</span>${cvrBadge(x)}${sb(x,16)}</div></div></div>`).join("");
+  curList=l.map(x=>x.id);$("grid").innerHTML=l.map(x=>`<div class="card${x.st==="sold"?" sold":""}${isFeat(x)?" feat":""}" data-id="${esc(x.id)}">${cardBadges(x)}${cpCardBtn(x)}<div class="phw">${vidBadge(x)}<div class="ph" style="${x.imgs&&x.imgs[0]?`background-image:url('${esc(x.imgs[0])}')`:""}">${x.imgs&&x.imgs[0]?"":ic("car",52)}</div></div><div class="cb">${view==="saved"?bellBtn(x.id):""}<div class="t">${esc(nameL(x))}</div><div class="t2">${esc(bmwNum(x)?[mkShort(x.make),verL(x)].filter(Boolean).join(" "):cTitle(x))} <span class="ty">${esc(x.year)}</span></div><div class="t3">${esc(cEng(x))}</div><div class="c2"><div>${esc([ccOf2(x),t(x.fuel),ksOf(x)].join("\u2003"))}</div><div>${esc([kmOf(x),t(x.gear)].join("\u2003"))}</div></div><div class="p">${prc(x)}</div><div class="ago">${x.cond==="new"?esc(t("New"))+" \u00b7 ":""}${ago(bumpT(x))}</div><div class="cty">${ic("pin",14)}${esc(x.city)}</div><div class="m mi"><span>${ic("calendar",14)}${esc(x.year)}</span><span>${ic("gauge",14)}${Number(x.km||0).toLocaleString("en-US")} km</span><span>${ic("fuel",14)}${esc(t(x.fuel))}</span><span>${ic("shift",14)}${esc(t(x.gear))}</span><span>${ic("pin",14)}${esc(x.city)}</span></div><div class="ct"><span>${ic("calendar",16)}${esc(x.year)}</span><span>${ic("engine",16)}${esc(ccOf2(x))}</span><span>${ic("fuel",16)}${esc(t(x.fuel))}</span><span>${ic("gauge",16)}${esc(kmOf(x))}</span><span>${ic("shift",16)}<i class="gf">${esc(t(x.gear))}</i><i class="gs">${esc(x.gear==="Semi-automatic"?(lang==="me"?"Polu-aut.":"Semi-auto"):t(x.gear))}</i></span><span>${ic("bolt",16)}${esc(ksOf(x))}</span><span class="ctl">${ic("pin",16)}${esc(x.city)}</span></div><div class="hrow"><span class="hago">${x.cond==="new"?esc(t("New"))+" \u00b7 ":""}${ago(bumpT(x))}</span><span class="hcty">${ic("pin",16)}${esc(x.city)}</span>${cvrBadge(x)}${sb(x,16)}</div></div></div>`).join("");
   l.forEach(x=>{if(x.imgs&&x.imgs.length>1){const el=document.querySelector('.card[data-id="'+CSS.escape(x.id)+'"] .ph');if(el){el.removeAttribute("style");el.className="";carousel(el,x.imgs,{fade:true,onTap:()=>open(x.id)})}}});
   $("empty").textContent=t(view==="mine"?"You haven't posted any cars yet.":view==="saved"?"You haven't saved any vehicles yet.":"No cars found yet. Be the first to post one!");{const oh=view==="all"&&!!ownerF;$("mytitle").hidden=view==="all"&&!ownerF;$("mytitle").classList.toggle("ownh",oh);if(oh)$("mytitle").innerHTML=`<span class="own-t">${esc(t("Ads of"))} ${esc(spName(ownerF,cars.find(c=>c.owner===ownerF)))}</span><button type="button" class="ownx">${esc(t("Show all ads"))} ×</button>`;else $("mytitle").textContent=t(view==="saved"?"Saved vehicles":"My cars");const ox=$("mytitle").querySelector(".ownx");if(ox)ox.onclick=()=>{ownerF="";render();window.scrollTo(0,0)}}$("empty").hidden=l.length>0;fUi();cmpTray();
 }
@@ -974,7 +949,7 @@ function adGo(dir){if(!$("m1").classList.contains("on"))return;const i=curIdx+di
  window.addEventListener("resize",()=>{if($("m1").classList.contains("on"))pgPut(-curIdx*pgW(),0)});
  document.addEventListener("keydown",e=>{if($("m1").classList.contains("on")&&!$("lb").classList.contains("on")&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))){if(e.key==="ArrowRight")adGo(1);else if(e.key==="ArrowLeft")adGo(-1)}})})();
 $("vm").onclick=()=>{vmode=vmode==="fb"?"list":"fb";try{localStorage.setItem("ap_vm",vmode)}catch(e){}render()};
-$("grid").onclick=e=>{const rc=e.target.closest(".rcall");if(rc){e.stopPropagation();const x=cars.find(c=>c.id===rc.closest(".card").dataset.id);if(x){phCar=x;phHit=false;openPhone(x.phone,x.viber)}return}if(e.target.closest(".car"))return;const k=e.target.closest(".card");if(k)open(k.dataset.id)};
+$("grid").onclick=e=>{if(e.target.closest(".car"))return;const k=e.target.closest(".card");if(k)open(k.dataset.id)};
 /* Dugi klik/touch na sliku na početnoj otvara galeriju; zatvaranje galerije vraća na početnu */
 (function(){const g=$("grid");let tm=0,sx=0,sy=0,fired=false;
  const stop=()=>{clearTimeout(tm);tm=0};
