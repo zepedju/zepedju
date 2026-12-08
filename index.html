@@ -881,7 +881,7 @@ for(const c of CITIES){$("city").add(new Option(c,c));$("a-city").add(new Option
 
 var vmode=(function(){try{return localStorage.getItem("ap_vm")||"fb"}catch(e){return"fb"}})();
 function ago(ts){if(!ts)return"";const s=Math.max(0,(Date.now()-ts)/1e3),me=lang==="me",pl=(n,a,b,c)=>n%10===1&&n%100!==11?a:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?b:c;
- if(s<60)return me?"Upravo objavljen":"Just now";
+ if(s<60)return me?"Upravo":"Just now";
  const m=Math.floor(s/60);if(m<60)return me?"Prije "+m+" min":m+" min ago";
  const h=Math.floor(m/60);if(h<24)return me?"Prije "+h+" "+pl(h,"sat","sata","sati"):h+(h===1?" hour ago":" hours ago");
  const d=Math.floor(h/24);if(d<7)return me?"Prije "+d+" "+pl(d,"dan","dana","dana"):d+(d===1?" day ago":" days ago");
