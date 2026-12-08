@@ -884,10 +884,12 @@ function ago(ts){if(!ts)return"";const s=Math.max(0,(Date.now()-ts)/1e3),me=lang
  if(s<60)return me?"Upravo":"Just now";
  const m=Math.floor(s/60);if(m<60)return me?"Prije "+m+" min":m+" min ago";
  const h=Math.floor(m/60);if(h<24)return me?"Prije "+h+" "+pl(h,"sat","sata","sati"):h+(h===1?" hour ago":" hours ago");
- const d=Math.floor(h/24);if(d<7)return me?"Prije "+d+" "+pl(d,"dan","dana","dana"):d+(d===1?" day ago":" days ago");
- const w=Math.floor(d/7);if(d<30)return me?"Prije "+w+" "+pl(w,"sedmicu","sedmice","sedmica"):w+(w===1?" week ago":" weeks ago");
- const mo=Math.floor(d/30);if(d<365)return me?"Prije "+mo+" "+pl(mo,"mjesec","mjeseca","mjeseci"):mo+(mo===1?" month ago":" months ago");
- const y=Math.floor(d/365);return me?"Prije "+y+" "+pl(y,"godinu","godine","godina"):y+(y===1?" year ago":" years ago")}
+ const d=Math.floor(h/24);
+ if(d===1)return me?"Ju\u010de":"Yesterday";
+ if(d===2)return me?"Prekju\u010de":"2 days ago";
+ if(d<=30)return me?"Prije "+d+" dana":d+" days ago";
+ if(d<365){const mo=Math.min(11,Math.max(1,Math.floor(d/30)));return me?(mo===1?"Prije mjesec":"Prije "+mo+" "+pl(mo,"mjesec","mjeseca","mjeseci")):mo+(mo===1?" month ago":" months ago")}
+ const y=Math.floor(d/365);return me?(y===1?"Prije godinu":"Prije "+y+" "+pl(y,"godinu","godine","godina")):y+(y===1?" year ago":" years ago")}
 function vmIcon(){const b=$("vm");if(b)b.innerHTML=vmode==="fb"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>'}
 /* === X7 pomoćne funkcije (prije render: hoistovane) === */
 Object.assign(D,{"Featured":["Istaknuto"],"Days left":["još dana"],"Hide ad":["Sakrij oglas"],"Ad hidden":["Oglas je sakriven"],"Hidden ads":["Sakriveni oglasi"],"Show":["Vrati"],"No hidden ads.":["Nema sakrivenih oglasa."],
